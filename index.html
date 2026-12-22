@@ -458,6 +458,54 @@ section li{margin-bottom:12px}
 .slides .sliderTile:enabled{touch-action:none}
 .motionPlay .magnified .sliderTile:enabled{touch-action:pan-x pan-y pinch-zoom}
 @media(max-width:370px){.filters button{font-size:12px;padding-inline:4px}}
+.workshop #board{border:5px solid #fffbec}
+#board.ceramic,#board.alignment{display:block;position:relative;background:radial-gradient(ellipse,#fffbee,#e4cfaa);overflow:visible}
+.ceramic canvas{filter:drop-shadow(1px 5px 4px #583f3355)}
+.ceramic .repairPoint{width:clamp(30px,13cqw,60px);aspect-ratio:1;padding:0;position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:transparent}
+.ceramic .repairPoint:after{content:'';display:block;width:18%;aspect-ratio:1;border-radius:50%;margin:auto;border:1.5px solid #8e6f4b;background:#f8efd1}
+.ceramic .repairPoint.landing:after{background:#28867d;box-shadow:0 0 0 6px #fff6d9}
+.parts,.viewPad{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;width:min(92vw,430px)}
+.parts button{padding:0;height:clamp(50px,8.5dvh,74px);min-width:36px;font-size:26px}
+.parts .part{width:21%;border-radius:12px;background:#eddfc5;touch-action:none}
+.part.selected{background:#fff5de;outline:3px solid #267469}
+.part canvas{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px #6e502858)}
+.part.lift{position:relative;z-index:8}
+#board.packing{background:#714e3b;gap:1px;border-color:#986546;box-shadow:0 5px #644432,0 12px 22px #7d5b433d}
+.packCell{border:0;background:#e4c69d;box-shadow:inset 1px 2px 5px #5d3c223d;border-radius:0;padding:0;color:#fff8dc;font:700 calc(35cqw / var(--n)) Georgia}
+.packCell.packed,.packCell.packed:enabled:hover{border-top:2px solid #674736;border-left:2px solid #674736;background:linear-gradient(135deg,#ffffff22 50%,transparent 50%),var(--piece)!important;text-shadow:0 1px 2px #44352c;box-shadow:none}
+.packCell.landing{background:#99c6a9!important}
+.packCell.blocked,.packCell.blocked.packed{background:repeating-linear-gradient(45deg,#b75a43 0 5px,#ffd6ae 5px 9px)!important}
+#board.alignment{touch-action:none;cursor:grab;background:repeating-linear-gradient(45deg,#725b3220 0 1px,transparent 1px 18px),radial-gradient(#fffaed,#ecdfc4)}
+.alignment canvas{filter:drop-shadow(1px 6px 4px #61432740)}
+.workshop progress{margin-top:12px;width:var(--size);height:9px;accent-color:#33776d}
+.viewPad button{min-height:44px;min-width:48px;padding:4px 8px;border-radius:14px;background:#e2d2b3;font-size:23px}
+.red .part,.red .viewPad button{background:#4c1309}
+.red .part canvas{filter:grayscale(1) brightness(.66) sepia(1) saturate(6) hue-rotate(320deg)}
+.red .part.selected{outline-color:#ffae8b}
+.red .workshop progress{accent-color:#bd4636}
+@media(orientation:portrait) and (max-width:540px){
+  main.workshop{--size:clamp(193px,100dvh - 386px,90vw)}
+  main.workshop h1{font-size:clamp(23px,7vw,32px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .parts,.viewPad{width:46vw;margin-top:5px}
+  .parts button{height:44px}
+  .workshop progress{width:44vw}
+  .workshop #tools button{min-width:0}
+}
+@media(max-height:660px) and (orientation:portrait){
+  main.workshop{--size:clamp(184px,100dvh - 362px,90vw)}
+  .workshop #tools button{min-width:0;padding-inline:8px}
+  .workshop .viewPad{margin-top:4px}
+}
+.workshop .frame{touch-action:pan-x pan-y pinch-zoom}
+.workshop .frame.magnified .repairPoint{width:44px}
+.workshop .frame.magnified .packCell{min-height:44px}
+.workshop #tools button{padding-inline:9px;min-width:44px}
+@media(max-width:360px),(orientation:landscape) and (max-height:540px){
+  .workshop #tools button{font-size:13px;padding-inline:6px}
+  .workshop #tools{flex-wrap:nowrap}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -547,13 +595,13 @@ function cat(skin=0){
 }
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
-const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference']
+const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference','Object restoration','Packing','Perspective alignment']
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
 const state=JSON.parse(localStorage.getItem('paper1')||'null')||{
   credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
 }
-let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3]}
+let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]}
 while(state.enabled.length<names.length)state.enabled.push(true)
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
 function save(){
@@ -623,6 +671,7 @@ function create(kind,level,mode,original){
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
   const record={seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
+  if(kind>=26)return makeWorkshop(record,original)
   if(kind>=21)return makeMotion(record,original)
   if(kind>=12)return makeLogic(record,original)
   if(kind>=10)return prepareBoard(record)
@@ -645,6 +694,7 @@ function start(record){
   trayPage=0
   zoomed=false
   picture=record.kind===10?painting(record.seed,true):null
+  if(record.kind===26)picture=plateArt(record.seed)
   p=record
   state.active=p.date
   selected=-1
@@ -663,6 +713,7 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
+  if(p.kind>=26)return workshopSolved()
   if(p.kind>=21)return motionSolved()
   if(p.kind===17)return p.answer.every((v,i)=>v!==1||p.tiles[i]===1)
   if(p.kind>=12)return logicSolved()
@@ -720,6 +771,7 @@ function act(i){
 function hint(){
   if(p.done||p.mode===4)return
   preview=false
+  if(p.kind>=26)return workshopHint()
   if(p.kind>=21)return motionHint()
   if(p.kind>=16)return deductionHint()
   if(p.kind>=12)return logicHint()
@@ -770,17 +822,18 @@ function render(){
   const scroll=oldFrame?[oldFrame.scrollLeft,oldFrame.scrollTop]:[0,0]
   const focused=play.contains(document.activeElement)?document.activeElement:null
   const focusIndex=focused?Array.from(play.querySelectorAll('button')).indexOf(focused):-1
-  play.className=p.kind>=21?'logicPlay motionPlay':p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
+  play.className=p.kind>=26?'logicPlay motionPlay workshop':p.kind>=21?'logicPlay motionPlay':p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
   clearTimeout(timer)
   const {n,kind}=p
-  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.']
+  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.','Match each shard to its break.','Fit every piece. Place the dot first.','Drag to align the paper facets.']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
   $('#top').append(button(modes[p.mode]+'  ·  '+levels[p.level]+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
   const board=$('#board')
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
   if(kind===2)board.className='shades'
-  if(kind>=21)drawMotion(board)
+  if(kind>=26)drawWorkshop(board)
+  else if(kind>=21)drawMotion(board)
   else if(kind===16||kind===20)drawCards(board)
   else if(kind===17)drawMatches(board)
   else if(kind===18||kind===19)drawArithmetic(board)
@@ -841,7 +894,8 @@ function render(){
   }else tools.append(button('Play again',()=>replay(p)))
   const largeBoard=n>=7&&[0,1,3,4,5,6,12,13,15].includes(kind)
   const denseClues=n>=5&&[17,18,19].includes(kind)
-  if(kind===10||largeBoard||denseClues||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
+  const finePieces=kind===26||kind===27&&n>=4
+  if(kind===10||largeBoard||denseClues||finePieces||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
   $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
   if(zoomed&&[12,13,18,19].includes(kind)&&!p.done){
     const frame=$('.frame')
@@ -2513,7 +2567,10 @@ function showRules(){
     22:'Tap a number beside the empty square or slide it toward the gap. Arrange the numbers from left to right, top to bottom, leaving the lower right corner empty. Hint retraces one move along a known path to the solution.',
     23:'Drag a peg onto another peg, or tap two pegs to swap their connections. Rust threads cross another thread. Keep rearranging the loop until every thread is clear.',
     24:'Move the slider slowly to line up the printed stripes. Choose the shape that emerges. Hint aligns the pattern, then identifies the shape on a second tap.',
-    25:'Compare the sky, shore and lake. Tap a changed object in either scene to circle it in both. Zoom in and drag to inspect smaller details.'
+    25:'Compare the sky, shore and lake. Tap a changed object in either scene to circle it in both. Zoom in and drag to inspect smaller details.',
+    26:'Rebuild the painted plate. Drag a shard into the matching gap, or tap the shard and then its gap. Look for the painted rim and the mountain scene. Gold seams appear as the pieces fit.',
+    27:'Fill every square without overlapping pieces. Select a piece, then tap the square where its white dot should land. You can also drag it there. Rotate turns the selected piece around the dot. Tap a selected piece again to deselect it. Tap a packed piece with nothing selected to return it to the tray. Any complete arrangement counts.',
+    28:'Turn the view until the scattered paper facets meet. Drag in any direction or use the arrows for small adjustments. The bar fills as you get closer. Release near the correct angle to snap into place.'
   }
   show(names[p.kind]+' rules')
   const text=document.createElement('p')
@@ -2996,6 +3053,613 @@ function drawDifferences(board){
   }
   progressText(board,p.pairs.length+' / '+p.changes.length+' found')
 }
+</script><script>const paperColors=['#27736b','#c8553e','#db963d','#4a6993','#996187','#748744','#428f9d','#a36b43']
+
+function makeWorkshop(r,original){
+  if(original){
+    const copy=structuredClone(original)
+    return {...copy,date:r.date,done:false,found:false,tiles:copy.initial.slice(),rot:copy.turnsAtStart.slice(),pairs:[]}
+  }
+  const rand=randomSeed(r.seed)
+  r.version=1
+  r.rot=[]
+  if(r.kind===26){
+    r.n=[4,5,6,8,10,12][r.level]
+    r.order=shuffle(range(r.n),rand)
+    r.tiles=range(r.n).map(()=>0)
+  }else if(r.kind===27){
+    r.n=[3,4,4,5,5,6][r.level]
+    r.shapes=packShapes(r.n,rand)
+    r.tiles=r.shapes.map(()=>-1)
+    r.rot=r.shapes.map(()=>r.level<2?0:Math.floor(rand()*4))
+  }else{
+    r.n=1
+    r.model=Math.floor(rand()*models.length)
+    const angle=()=>Math.round((16+rand()*13+r.level*4)*(rand()<.5?1:-1))
+    r.tiles=[angle(),r.level===0?0:angle()]
+    r.tolerance=[6,6,5,4,3,2][r.level]
+  }
+  r.initial=r.tiles.slice()
+  r.turnsAtStart=r.rot.slice()
+  return r
+}
+
+function workshopSolved(){
+  if(p.kind===26)return p.tiles.every(Boolean)
+  if(p.kind===27)return p.tiles.every(i=>i>=0)
+  return p.tiles.every(v=>v===0)
+}
+
+function workshopHint(){
+  if(p.kind===26){
+    const i=selected<0?p.tiles.indexOf(0):selected
+    return restore(i,i)
+  }
+  if(p.kind===27){
+    const i=p.tiles.findIndex((v,j)=>v!==p.shapes[j][0]||p.rot[j]!==0)
+    snapshot()
+    // Return only obstructing pieces to the tray. One more canonical
+    // placement is guaranteed after each hint, even from an alternate fit.
+    const occupants=packingGrid()
+    for(const cell of p.shapes[i]){
+      const j=occupants[cell]
+      if(j>=0)p.tiles[j]=-1
+    }
+    p.tiles[i]=p.shapes[i][0]
+    p.rot[i]=0
+    return commit()
+  }
+  const [x,y]=p.tiles
+  if(Math.abs(x)>Math.abs(y))alignView(0,y)
+  else alignView(x,0)
+}
+
+function drawWorkshop(board){
+  if(p.kind===26)drawRestoration(board)
+  else if(p.kind===27)drawPacking(board)
+  else drawPerspective(board)
+}
+
+function artCanvas(size){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=size
+  return canvas
+}
+
+function pieceTray(board,available,makeIcon,drop){
+  if(p.done)return
+  const tray=document.createElement('div')
+  tray.setAttribute('role','group')
+  tray.setAttribute('aria-label','Remaining pieces')
+  tray.className='parts'
+  const pages=Math.ceil(available.length/4)
+  trayPage=Math.min(trayPage,pages-1)
+  function arrow(step){
+    const b=button(step<0?'‹':'›',()=>{
+      trayPage=(trayPage+step+pages)%pages
+      selected=-1
+      render()
+    })
+    b.setAttribute('aria-label',step<0?'Previous pieces':'More pieces')
+    b.disabled=pages<2
+    return b
+  }
+  tray.append(arrow(-1))
+  available.slice(trayPage*4,trayPage*4+4).forEach(id=>{
+    const b=button('',()=>{
+      selected=selected===id?-1:id
+      render()
+    },'part'+(selected===id?' selected':''))
+    b.setAttribute('aria-label','Piece '+(id+1)+' of '+p.tiles.length)
+    b.setAttribute('aria-pressed',String(selected===id))
+    b.id='part'+id
+    const icon=makeIcon(id)
+    b.append(icon)
+    b.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
+    b.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return
+      b.setPointerCapture(e.pointerId)
+      let dragging=false
+      b.onpointermove=move=>{
+        const dx=move.clientX-e.clientX,dy=move.clientY-e.clientY
+        if(Math.hypot(dx,dy)<7&&!dragging)return
+        dragging=true
+        b.classList.add('lift')
+        icon.style.transform='translate('+dx+'px,'+(dy-36)+'px) scale(1.35)'
+        drop(id,move.clientX,move.clientY,true)
+      }
+      b.onpointercancel=b.onpointerup=end=>{
+        b.onpointermove=null
+        icon.style.transform=''
+        b.classList.remove('lift')
+        board.querySelectorAll('.landing,.blocked').forEach(el=>el.classList.remove('landing','blocked'))
+        if(!dragging)return
+        b.onclick=null
+        const bounds=(board.closest('.frame')||board).getBoundingClientRect()
+        const inside=end.clientX>=bounds.left&&end.clientX<bounds.right&&end.clientY>=bounds.top&&end.clientY<bounds.bottom
+        if(end.type==='pointerup'&&inside)drop(id,end.clientX,end.clientY,false)
+        if(board.isConnected)render()
+      }
+    }
+    tray.append(b)
+  })
+  tray.append(arrow(1))
+  board.after(tray)
+}
+
+function packShapes(n,rand){
+  const free=new Set(shuffle(range(n*n),rand))
+  const groups=[]
+  for(const first of free){
+    const shape=[first]
+    free.delete(first)
+    const size=n===3?3:3+Math.floor(rand()*3)
+    while(shape.length<size){
+      const next=shape.flatMap(i=>slideNeighbors(i,n)).filter(i=>free.has(i))
+      if(!next.length)break
+      const cell=next[Math.floor(rand()*next.length)]
+      shape.push(cell)
+      free.delete(cell)
+    }
+    if(shape.length===1){
+      const nearby=groups.filter(g=>g.some(i=>slideNeighbors(first,n).includes(i)))
+      nearby.sort((a,b)=>a.length-b.length)
+      nearby[0].push(first)
+    }else groups.push(shape)
+  }
+  return shuffle(groups,rand)
+}
+
+function shapeOffsets(id){
+  const {shapes,rot,n}=p
+  const origin=shapes[id][0]
+  return shapes[id].map(cell=>{
+    let dx=cell%n-origin%n,dy=Math.floor(cell/n)-Math.floor(origin/n)
+    for(let k=0;k<rot[id];k++) [dx,dy]=[-dy,dx]
+    return [dx,dy]
+  })
+}
+
+function occupiedCells(id,at){
+  const n=p.n
+  return shapeOffsets(id).map(([dx,dy])=>{
+    const x=at%n+dx,y=Math.floor(at/n)+dy
+    return x<0||y<0||x>=n||y>=n?-1:y*n+x
+  })
+}
+
+function packingGrid(){
+  const grid=Array(p.n*p.n).fill(-1)
+  p.tiles.forEach((at,id)=>{
+    if(at>=0)for(const cell of occupiedCells(id,at))grid[cell]=id
+  })
+  return grid
+}
+
+function packingIcon(id){
+  const canvas=artCanvas(180),g=canvas.getContext('2d')
+  const cells=shapeOffsets(id)
+  const xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1])
+  const left=Math.min(...xs),top=Math.min(...ys)
+  const w=Math.max(...xs)-left+1,h=Math.max(...ys)-top+1
+  const size=166/Math.max(w,h)
+  g.translate(90-(w/2+left)*size,90-(h/2+top)*size)
+  g.scale(size,size)
+  for(const [x,y] of cells){
+    g.fillStyle=paperColors[id%paperColors.length]
+    g.fillRect(x,y,.99,.99)
+    g.fillStyle='#ffffff40'
+    g.beginPath()
+    g.moveTo(x,y)
+    g.lineTo(x+1,y)
+    g.lineTo(x,y+1)
+    g.fill()
+  }
+  g.fillStyle='#fffbdb'
+  g.beginPath()
+  g.arc(.5,.5,.21,0,2*Math.PI)
+  g.fill()
+  return canvas
+}
+
+function packAt(id,at){
+  if(p.done)return
+  const grid=packingGrid()
+  if(id<0){
+    if(grid[at]<0)return say('Choose a piece below')
+    const piece=grid[at]
+    snapshot()
+    p.tiles[piece]=-1
+    selected=piece
+    trayPage=Math.floor(p.tiles.slice(0,piece).filter(v=>v<0).length/4)
+    save()
+    return render()
+  }
+  if(occupiedCells(id,at).some(i=>grid[i]!==-1))return say('Try another space or rotate the piece')
+  snapshot()
+  p.tiles[id]=at
+  commit()
+}
+
+function drawPacking(board){
+  board.className='packing'
+  const grid=packingGrid()
+  if(!p.done)$('main p').textContent='Place the white dot · '+grid.filter(i=>i<0).length+' squares left'
+  grid.forEach((id,i)=>{
+    const b=button('',()=>packAt(selected,i),'packCell')
+    b.id='pack'+i
+    b.disabled=!!p.done
+    b.setAttribute('aria-label','Row '+(Math.floor(i/p.n)+1)+', column '+(i%p.n+1)+(id<0?', empty':', piece '+(id+1)))
+    if(id>=0){
+      b.style.setProperty('--piece',paperColors[id%paperColors.length])
+      b.classList.add('packed')
+      if(i===p.tiles[id])b.textContent=id+1
+      if(i%p.n&&grid[i-1]===id)b.style.borderLeftColor='transparent'
+      if(grid[i-p.n]===id)b.style.borderTopColor='transparent'
+    }
+    board.append(b)
+  })
+  const available=range(p.tiles.length).filter(i=>p.tiles[i]<0)
+  pieceTray(board,available,packingIcon,(id,x,y,previewOnly)=>{
+    board.querySelectorAll('.landing,.blocked').forEach(el=>el.classList.remove('landing','blocked'))
+    const target=document.elementFromPoint(x,y)?.closest('.packCell')
+    if(!target||!board.contains(target))return
+    const at=Number(target.id.slice(4))
+    if(!previewOnly)return packAt(id,at)
+    const cells=occupiedCells(id,at)
+    const style=cells.every(i=>grid[i]===-1)?'landing':'blocked'
+    for(const i of cells)if(i>=0)$('#pack'+i).classList.add(style)
+  })
+  if(!p.done){
+    const turn=button('↻ Rotate',()=>{
+      snapshot()
+      p.rot[selected]=(p.rot[selected]+1)%4
+      save()
+      render()
+    })
+    turn.disabled=selected<0
+    turn.setAttribute('aria-label','Rotate selected piece')
+    $('#tools').append(turn)
+  }
+}
+</script><script>// Adjacent porcelain shards share the same jagged radial cut.
+function plateCuts(n,seed){
+  const rand=randomSeed(seed)
+  const offset=rand()*2*Math.PI
+  const polar=(r,a)=>[50+r*Math.cos(a),50+r*Math.sin(a)]
+  const seams=range(n).map(i=>{
+    const angle=offset+(i+rand()*.23)*2*Math.PI/n
+    return {angle,points:[14,24,32,40,46].map((r,j)=>{
+      const shift=j===4?0:(rand()-.5)*1.6/n
+      return polar(r,angle+shift)
+    })}
+  })
+  return seams.map(({points,angle},i)=>{
+    const next=seams[(i+1)%n]
+    const path=new Path2D()
+    for(const point of points)path.lineTo(...point)
+    path.arc(50,50,46,angle,next.angle)
+    for(const point of next.points.slice().reverse())path.lineTo(...point)
+    path.closePath()
+    return {path,points:points.concat(next.points,[polar(46,angle+Math.PI/n)]),center:polar(31,angle+Math.PI/n)}
+  })
+}
+
+function plateArt(seed){
+  const canvas=artCanvas(800)
+  const g=canvas.getContext('2d')
+  g.scale(8,8)
+  const rand=randomSeed(seed)
+  const glaze=['#264f73','#275f59','#874c53'][Math.floor(rand()*3)]
+  function ring(radius,color,width){
+    g.beginPath()
+    g.arc(50,50,radius,0,Math.PI*2)
+    g.strokeStyle=color
+    g.lineWidth=width
+    g.stroke()
+  }
+  g.fillStyle='#fff6d8'
+  g.fillRect(0,0,100,100)
+  ring(40,glaze,10)
+  ring(44.8,'#cea04e',.65)
+  ring(34,'#bd8c41',.7)
+  const scene=seed%3===0?painting(seed,true):botanicalArt(seed,glaze)
+  g.save()
+  g.beginPath()
+  g.arc(50,50,32.6,0,Math.PI*2)
+  g.clip()
+  g.drawImage(scene,16,16,68,68)
+  g.restore()
+  g.translate(50,50)
+  for(let i=0;i<32;i++){
+    g.rotate(Math.PI/16)
+    g.fillStyle=i%4?'#f8e7b5':'#ec9a69'
+    g.beginPath()
+    g.moveTo(0,-43.7)
+    g.quadraticCurveTo(5,-40,0,-36.3)
+    g.quadraticCurveTo(-5,-40,0,-43.7)
+    g.fill()
+    g.fillStyle=glaze
+    g.fillRect(-.25,-42,.5,4)
+  }
+  return canvas
+}
+
+function restore(piece,slot){
+  if(p.done||p.tiles[slot])return
+  if(piece<0)return say('Pick a shard below')
+  if(piece!==slot)return say('Try another break')
+  snapshot()
+  p.tiles[slot]=1
+  commit()
+}
+
+function drawRestoration(board){
+  board.className='ceramic'
+  const cuts=plateCuts(p.n,p.seed)
+  if(!p.done)$('main p').textContent='Match the shards · '+p.tiles.filter(Boolean).length+' / '+p.n+' restored'
+  const surface=artCanvas(800),g=surface.getContext('2d')
+  g.scale(8,8)
+  board.append(surface)
+  g.save()
+  g.beginPath()
+  g.arc(50,50,46,0,Math.PI*2)
+  g.clip()
+  g.drawImage(picture,0,0,100,100)
+  g.restore()
+  cuts.forEach(({path,center},i)=>{
+    if(!p.tiles[i]){
+      g.fillStyle='#e9dec5e5'
+      g.fill(path)
+      g.strokeStyle='#806847'
+      g.lineWidth=.35
+      g.stroke(path)
+      const b=button('',()=>restore(selected,i),'repairPoint')
+      b.style.left=center[0]+'%'
+      b.style.top=center[1]+'%'
+      b.id='repair'+i
+      b.setAttribute('aria-label','Gap '+(i+1))
+      board.append(b)
+    }
+  })
+  cuts.forEach(({path},i)=>{
+    if(!p.tiles[i])return
+    g.strokeStyle='#a86d27'
+    g.lineWidth=.85
+    g.stroke(path)
+    g.strokeStyle='#ffdb75'
+    g.lineWidth=.48
+    g.stroke(path)
+  })
+  function hit(x,y){
+    const box=surface.getBoundingClientRect()
+    return cuts.findIndex(c=>g.isPointInPath(c.path,800*(x-box.left)/box.width,800*(y-box.top)/box.height))
+  }
+  board.onclick=e=>{
+    if(e.target!==board||p.done)return
+    const i=hit(e.clientX,e.clientY)
+    if(i>=0)restore(selected,i)
+  }
+  function icon(id){
+    const {points,path}=cuts[id]
+    const image=artCanvas(180),ctx=image.getContext('2d')
+    const xs=points.map(a=>a[0]),ys=points.map(a=>a[1])
+    const left=Math.min(...xs),top=Math.min(...ys)
+    const w=Math.max(...xs)-left,h=Math.max(...ys)-top
+    ctx.translate(90,90)
+    const scale=166/Math.max(w,h)
+    ctx.scale(scale,scale)
+    ctx.translate(-left-w/2,-top-h/2)
+    ctx.clip(path)
+    ctx.drawImage(picture,0,0,100,100)
+    ctx.strokeStyle='#86592f'
+    ctx.lineWidth=.6
+    ctx.stroke(path)
+    return image
+  }
+  pieceTray(board,p.order.filter(i=>!p.tiles[i]),icon,(id,x,y,previewOnly)=>{
+    board.querySelectorAll('.landing').forEach(el=>el.classList.remove('landing'))
+    const i=hit(x,y)
+    if(i<0||p.tiles[i])return
+    if(previewOnly)$('#repair'+i).classList.add('landing')
+    else restore(id,i)
+  })
+}
+
+// Each face is back-projected onto its own depth plane. Only the
+// intended viewpoint restores the original shared edges.
+const models=[
+  {
+    name:'Cat',
+    faces:[
+      [1,17,14,38,29,19,42],[2,83,14,62,29,81,42],
+      [3,38,29,62,29,50,60],[0,19,42,38,29,50,60],[2,62,29,81,42,50,60],
+      [5,19,42,50,60,23,71],[1,81,42,77,71,50,60],
+      [4,23,71,50,60,50,86],[6,77,71,50,86,50,60]
+    ]
+  },
+  {
+    name:'Butterfly',
+    faces:[
+      [1,10,16,45,32,49,55],[2,10,16,49,55,21,54],
+      [3,90,16,55,32,51,55],[0,90,16,51,55,79,54],
+      [4,21,54,49,55,26,81],[1,49,55,26,81,42,76],
+      [5,79,54,51,55,74,81],[2,51,55,74,81,58,76],
+      [3,45,32,55,32,50,71]
+    ]
+  },
+  {
+    name:'Sailboat',
+    faces:[
+      [2,46,10,46,58,15,58],[1,46,10,15,58,32,30],
+      [0,51,19,51,58,82,58],[6,51,19,82,58,72,32],
+      [3,9,62,38,62,28,82],[0,38,62,28,82,64,62],
+      [1,28,82,64,62,72,82],[4,64,62,72,82,91,62]
+    ]
+  },
+  {
+    name:'Tulip',
+    faces:[
+      [1,20,15,47,34,31,50],[2,80,15,53,34,69,50],
+      [4,33,44,50,9,67,44],[2,31,50,50,25,50,56],
+      [1,69,50,50,25,50,56],[0,47,55,53,55,50,92],
+      [5,16,55,45,70,50,89],[0,84,55,55,70,50,89]
+    ]
+  }
+]
+
+function alignView(x,y){
+  if(p.done||x===p.tiles[0]&&y===p.tiles[1])return
+  snapshot()
+  p.tiles=Math.max(Math.abs(x),Math.abs(y))<=p.tolerance?[0,0]:[x,y]
+  commit()
+}
+
+function drawPerspective(board){
+  board.className='alignment'
+  const canvas=artCanvas(800)
+  board.append(canvas)
+  const ctx=canvas.getContext('2d')
+  ctx.scale(8,8)
+  const rand=randomSeed(p.seed)
+  const model=models[p.model]
+  const faces=model.faces.map(([color,...coords],i)=>{
+    const z=(i%2?-1:1)*(9+rand()*(12+p.level*2))
+    const points=[]
+    for(let j=0;j<coords.length;j+=2){
+      points.push([(coords[j]-50)*(1-z/175),(coords[j+1]-50)*(1-z/175),z])
+    }
+    return {color,points}
+  })
+  function draw(yaw,pitch){
+    const a=yaw*Math.PI/180,b=pitch*Math.PI/180
+    ctx.clearRect(0,0,100,100)
+    function project([x,y,z]){
+      const u=x*Math.cos(a)+z*Math.sin(a)
+      const v=z*Math.cos(a)-x*Math.sin(a)
+      const d=v*Math.cos(b)-y*Math.sin(b)
+      const scale=175/(175-d)
+      return [50+u*scale,50+(y*Math.cos(b)+v*Math.sin(b))*scale,d]
+    }
+    const projected=faces.map(({color,points},index)=>{
+      const path=new Path2D()
+      let depth=0
+      for(const point of points){
+        const [x,y,d]=project(point)
+        path.lineTo(x,y)
+        depth+=d
+      }
+      path.closePath()
+      return {depth,color,path,index,z:points[0][2]}
+    })
+    for(const {color,path,index,z} of projected.sort((u,v)=>u.depth-v.depth)){
+      ctx.fillStyle=paperColors[color]
+      ctx.fill(path)
+      ctx.strokeStyle='#fff6db'
+      ctx.lineWidth=.45
+      ctx.stroke(path)
+      if(model.name==='Cat'&&(index===3||index===4)){
+        const [ex,ey]=project([(index===3?-15:15)*(1-z/175),-6*(1-z/175),z])
+        ctx.save()
+        ctx.clip(path)
+        ctx.beginPath()
+        ctx.arc(ex,ey,2.4,0,2*Math.PI)
+        ctx.fillStyle='#243031'
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
+      }
+    }
+    const distance=Math.hypot(yaw,pitch)
+    meter.value=Math.max(0,100-Math.round(distance*1.45))
+  }
+  const meter=document.createElement('progress')
+  meter.max=100
+  meter.setAttribute('aria-label','Alignment')
+  board.after(meter)
+  draw(...p.tiles)
+  if(p.done)return
+  $('main p').textContent='Drag to line up the '+model.name.toLowerCase()+'.'
+  const clamp=v=>Math.max(-55,Math.min(55,Math.round(v)))
+  board.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
+  board.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||e.target.closest('button'))return
+    board.setPointerCapture(e.pointerId)
+    const [x,y]=p.tiles
+    const scale=95/board.clientWidth
+    let view=[x,y]
+    board.onpointermove=move=>{
+      view=[clamp(x+(move.clientX-e.clientX)*scale),clamp(y+(move.clientY-e.clientY)*scale)]
+      draw(...view)
+    }
+    board.onpointerup=board.onpointercancel=end=>{
+      board.onpointermove=null
+      if(end.type==='pointercancel')draw(x,y)
+      else alignView(...view)
+    }
+  }
+  const pad=document.createElement('div')
+  pad.className='viewPad'
+  for(const [symbol,dx,dy,name] of [['←',-1,0,'left'],['↑',0,-1,'up'],['↓',0,1,'down'],['→',1,0,'right']]){
+    const b=button(symbol,()=>alignView(clamp(p.tiles[0]+4*dx),clamp(p.tiles[1]+4*dy)))
+    b.setAttribute('aria-label','Turn '+name)
+    pad.append(b)
+  }
+  meter.after(pad)
+}
+
+function botanicalArt(seed,glaze){
+  const canvas=artCanvas(600)
+  const ctx=canvas.getContext('2d')
+  const rand=randomSeed(seed)
+  ctx.scale(6,6)
+  ctx.fillStyle=seed%3===1?'#f7e9bf':glaze
+  ctx.fillRect(0,0,100,100)
+  const ink=seed%3===1?glaze:'#f8e4b1'
+  ctx.strokeStyle=ink
+  ctx.lineWidth=1.2
+  function flower(x,y,size){
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(rand()*Math.PI)
+    const petals=seed%3===1?5:9
+    for(let i=0;i<petals;i++){
+      ctx.rotate(Math.PI*2/petals)
+      ctx.beginPath()
+      ctx.moveTo(0,0)
+      ctx.bezierCurveTo(-size*.6,-size*.5,-size*.25,-size,0,-size)
+      ctx.bezierCurveTo(size*.25,-size,size*.6,-size*.5,0,0)
+      ctx.fillStyle=i%2?'#eb9568':seed%3===1?'#ca5d4d':'#fff0cb'
+      ctx.fill()
+    }
+    ctx.fillStyle='#dfae4c'
+    ctx.beginPath()
+    ctx.arc(0,0,size*.18,0,Math.PI*2)
+    ctx.fill()
+    ctx.restore()
+  }
+  for(let i=0;i<7;i++){
+    const angle=i*2*Math.PI/7+rand()*.25
+    const x=50+Math.cos(angle)*34,y=50+Math.sin(angle)*34
+    ctx.beginPath()
+    ctx.moveTo(50,50)
+    ctx.quadraticCurveTo(x,50,x,y)
+    ctx.stroke()
+    ctx.save()
+    ctx.translate((50+x)/2,(50+y)/2)
+    ctx.rotate(angle+.6)
+    ctx.beginPath()
+    ctx.moveTo(0,0)
+    ctx.quadraticCurveTo(7,-7,16,0)
+    ctx.quadraticCurveTo(8,7,0,0)
+    ctx.fillStyle=ink
+    ctx.fill()
+    ctx.restore()
+    flower(x,y,8+rand()*6)
+  }
+  flower(50,50,14)
+  return canvas
+}
 </script><script>function show(title){
   stopMarble()
   clearTimeout(timer)
@@ -3011,10 +3675,10 @@ function choices(title,items,current,choose){
 }
 const puzzleFilters={
   All:null,
-  Visual:[0,1,2,3,7,8,10,15,24,25],
-  Motion:[4,9,11,21,22,23],
+  Visual:[0,1,2,3,7,8,10,15,24,25,26,28],
+  Motion:[4,9,11,21,22,23,27,28],
   Words:[6,12,14,16,20],
-  Logic:[5,13,17,18,19]
+  Logic:[5,13,17,18,19,27]
 }
 
 function options(draft={...state}){
@@ -3108,7 +3772,7 @@ $('#library').onclick=()=>library()
 $('#feed').onclick=()=>options()
 let touch
 play.addEventListener('touchstart',e=>{
-  const blocked=e.target.closest('.lens,.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.logicPlay #board')
+  const blocked=e.target.closest('.parts,.viewPad,.lens,.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.logicPlay #board')
   touch=e.touches.length===1&&!blocked?e.touches[0].clientY:null
 })
 play.addEventListener('touchend',e=>{
