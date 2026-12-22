@@ -154,6 +154,75 @@ summary{cursor:pointer;font-weight:600;padding:8px}
 .red .back{color:transparent}
 .red .room,.red .catalog{color:#ffb495}
 .red .catalog .model{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+.frame{width:var(--size);height:var(--size);box-shadow:0 8px 18px #694d302e}
+.frame.magnified{overflow:auto;overscroll-behavior:contain}
+.magnified #board,.magnified button{touch-action:pan-x pan-y pinch-zoom}
+#board canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#board.jigsaw{background:#f3e5c9}
+.socketCell{position:relative;padding:0;border-radius:0}
+.socketCell:hover:enabled{background:#ffffff29!important}
+.tray,.steering{width:var(--size);display:flex;align-items:center;justify-content:center;margin-top:8px;gap:4px;background:#dfcba55e;border-radius:16px}
+.tray button{padding:0;min-width:32px;height:clamp(48px,8dvh,74px);font-size:28px}
+.tray .loose{width:21%;touch-action:none;cursor:grab;border-radius:10px}
+.loose canvas{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(1px 3px 2px #59330c55)}
+.loose.dragging{position:relative;z-index:6;cursor:grabbing}
+.red .tray canvas{filter:grayscale(1) brightness(.65) sepia(1) saturate(6) hue-rotate(320deg)}
+#board.marble{touch-action:none;cursor:crosshair;border:7px solid #894e33;background:repeating-linear-gradient(6deg,#8a4e2110 0 1px,transparent 2px 7px),linear-gradient(125deg,#ffedbe,#e6b978);box-shadow:inset 0 0 10px #62301788,0 6px #603821,0 14px 20px #673e2944;border-radius:8px}
+.ball{position:absolute;width:calc(44% / var(--n));aspect-ratio:1;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 24%,white 0 6%,#8de2d5 12%,#207c7b 40%,#103a4c 70%,#65b1a6 92%);box-shadow:1px 3px 4px #49311b99}
+.steering{margin-top:15px;font-size:14px}
+.steering input{width:28%;accent-color:#236860}
+.steering button{padding:10px}
+#tools{flex-wrap:wrap}
+#tools button,.steering button,#top button,#bottom button{min-height:44px}
+#tools button{padding-inline:10px}
+#prefs,.heart{min-width:44px}
+body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:560px){
+  :root{--size:min(91vw,50dvh)}
+  header{padding:6px 4%}
+  main{min-height:calc(100dvh - 126px)}
+  main.tactile{--size:min(90vw,45dvh)}
+  main.tactile p{margin-bottom:10px}
+  h1{font-size:clamp(26px,4.6dvh,36px)}
+  #tools{min-height:46px}
+  #top,#bottom{width:91vw}
+  #tools button{padding:8px;font-size:14px}
+  nav{gap:0;justify-content:space-evenly}
+  nav button{padding-inline:9px}
+  dialog{max-height:93dvh;width:96vw;padding:16px}
+  dialog button{min-height:42px}
+  #close{position:sticky;top:0;z-index:5;background:var(--paper)}
+}
+@media(max-height:680px){
+  main{min-height:0}
+  header{padding-block:2px}
+  h1{font-size:26px;margin:0}
+  p{margin:3px 5px 7px;font-size:14px}
+  #tools{min-height:44px}
+  .tray{margin-top:4px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  :root,main.tactile{--size:min(45vw,86dvh)}
+  header,nav{width:49%;margin-left:auto;margin-right:0;padding:2px 8px}
+  main{min-height:0;margin-left:50%;padding:0}
+  #top,#bottom,.tray,.steering{width:47vw}
+  #board:not(.frame #board),.frame{position:absolute;left:2vw;top:6dvh}
+  #board{width:var(--size)}
+  h1{font-size:22px}
+  main p{font-size:13px}
+  nav button{padding:0 6px}
+}
+@media(max-height:660px) and (orientation:portrait){
+  main.tactile{--size:min(90vw,calc(100dvh - 383px))}
+  main.tactile #top,main.tactile #bottom{width:94vw}
+  main.tactile p{margin:2px 2px 6px;font-size:13px}
+  main.tactile .tray,main.tactile .steering{width:90vw}
+  main.tactile .tray button{height:46px}
+  main.tactile .steering{margin-top:9px}
+  main.tactile #tools button{padding-inline:7px}
+  main.tactile .frame,main.tactile #board{min-width:180px;min-height:180px}
+  nav{padding:0}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -164,7 +233,7 @@ summary{cursor:pointer;font-weight:600;padding:8px}
   return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 }
 
-function painting(seed){
+function painting(seed,asCanvas=false){
   const c=document.createElement('canvas')
   c.width=c.height=900
   const g=c.getContext('2d'), rand=randomSeed(seed)
@@ -234,6 +303,7 @@ function painting(seed){
     for(let j=0;j<3;j++)pixels.data[i+j]+=grain
   }
   g.putImageData(pixels,0,0)
+  if(asCanvas)return c
   return c.toDataURL('image/jpeg',.94)
 }
 
@@ -242,13 +312,13 @@ function cat(skin=0){
 }
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
-const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox']
+const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze']
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
 const state=JSON.parse(localStorage.getItem('paper1')||'null')||{
   credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
 }
-let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3]}
+let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4]}
 while(state.enabled.length<names.length)state.enabled.push(true)
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
 function save(){
@@ -279,7 +349,7 @@ async function refresh(){
 const range=n=>Array.from({length:n},(_,i)=>i)
 function pick(){
   if(state.mode===1)return state.choice
-  if(state.mode===3)return 0
+  if(state.mode===3)return state.project===10?10:0
   if(state.mode===4)return 2
   let pool=config.weights.flatMap((w,i)=>Array(state.enabled[i]?w:0).fill(i))
   if(!pool.length)pool=state.enabled.flatMap((on,i)=>on?[i]:[])
@@ -318,6 +388,7 @@ function create(kind,level,mode,original){
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
   const record={seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
+  if(kind>=10)return prepareBoard(record)
   return kind>=6?preparePuzzle(record):record
 }
 function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
@@ -329,6 +400,10 @@ function start(record){
     record=create(p?pick():0,level,state.mode)
     state.records.unshift(record)
   }
+  stopMarble()
+  trayPage=0
+  zoomed=false
+  picture=record.kind===10?painting(record.seed,true):null
   p=record
   state.active=p.date
   selected=-1
@@ -347,6 +422,8 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
+  if(p.kind===10)return p.pairs.length===p.tiles.length
+  if(p.kind===11)return p.path.at(-1)===p.n*p.n-1
   if(p.kind>=6)return extraSolved()
   if(p.kind===4)return p.path.at(-1)===p.n*p.n-1
   if(p.kind===3)return p.pairs.length===p.tiles.length
@@ -399,9 +476,10 @@ function act(i){
 function hint(){
   if(p.done||p.mode===4)return
   preview=false
-  if(p.kind>=6)return extraHint()
+  if(p.kind===10)return fitPiece(selected>=0?selected:p.tiles.find(i=>!p.pairs.includes(i)))
+  if(p.kind>=6&&p.kind!==11)return extraHint()
   selected=-1
-  if(p.kind===4){
+  if(p.kind===4||p.kind===11){
     const links=maze(p.n,randomSeed(p.seed)),queue=[[p.path.at(-1),-1]]
     for(const [i,parent] of queue){
       if(i===links.length-1)break
@@ -410,6 +488,12 @@ function hint(){
     let target=links.length-1
     const parents=new Map(queue)
     while(parents.get(target)!==p.path.at(-1))target=parents.get(target)
+    if(p.kind===11){
+      snapshot()
+      if(p.path.at(-2)===target)p.path.pop()
+      else p.path.push(target)
+      return commit()
+    }
     return act(target)
   }
   if(p.kind===3){
@@ -434,16 +518,24 @@ function button(label,fn,cls=''){
   return b
 }
 function render(){
+  stopMarble()
+  const oldFrame=$('.frame')
+  const scroll=oldFrame?[oldFrame.scrollLeft,oldFrame.scrollTop]:[0,0]
+  const focused=play.contains(document.activeElement)?document.activeElement:null
+  const focusIndex=focused?Array.from(play.querySelectorAll('button')).indexOf(focused):-1
+  play.className=p.kind>=10?'tactile':''
   clearTimeout(timer)
   const {n,kind}=p
-  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.']
+  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
   $('#top').append(button(modes[p.mode]+'  ·  '+levels[p.level]+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
   const board=$('#board')
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
   if(kind===2)board.className='shades'
-  if(kind>=6)drawExtra(board)
+  if(kind===10)drawJigsaw(board)
+  else if(kind===11)drawMarble(board)
+  else if(kind>=6)drawExtra(board)
   else p.tiles.forEach((value,i)=>{
     const b=button('',()=>act(i),'tile'+(selected===i?' selected':''))
     b.id='tile'+i
@@ -476,18 +568,25 @@ function render(){
     kitty.style.left=Math.min(96,Math.max(4,(p.spot%n+.76)*100/n))+'%'
     if(kind===6)kitty.style.left=(p.spot%n+.82)*100/n+'%'
     kitty.style.top=kind>=8?'91%':(kind===2?78:(Math.floor(p.spot/n)+.5)*100/n)+'%'
+    if(kind===11){kitty.style.left='97%';kitty.style.top='3%'}
     board.append(kitty)
   }
   const tools=$('#tools')
   if(!p.done){
     if(p.turns&&p.swaps)tools.append(button(turning?'Turn ▾':'Swap ▾',()=>{turning=!turning;selected=-1;render()},'active'))
-    if(art&&kind!==7)tools.append(button(preview?'Resume':'Preview',()=>{preview=!preview;render()}))
+    if((art&&kind!==7)||kind===10)tools.append(button(preview?'Resume':'Preview',()=>{preview=!preview;render()}))
     const back=button('↶ Undo',()=>{[p.tiles,p.rot,p.path,p.pairs]=undo.pop();commit()})
+    back.id='undo'
     back.disabled=!undo.length
     tools.append(back)
     if(p.mode!==4)tools.append(button('✧ Hint',hint))
   }else tools.append(button('Play again',()=>replay(p)))
+  if(kind===10||n>=7&&[0,1,3,4,5,6].includes(kind))enableZoom(board,tools,scroll)
   $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
+  if(focusIndex>=0){
+    const replacement=document.getElementById(focused.id)||play.querySelectorAll('button')[focusIndex]
+    replacement?.focus({preventScroll:true})
+  }
   if(p.done&&state.auto&&!document.hidden&&!dialog.open&&p.mode===0)timer=setTimeout(next,config.delay*1000)
 }
 function replay(record){
@@ -846,7 +945,372 @@ function sanctuary(fold=-1){
   decor.className='finishes'
   choices('Meowigami',['Ginger','Silver','Berry'].map((v,i)=>v+(i&&!state['skin'+i]?' ◆ 15':'')),state.skin,i=>purchase(i&&!state['skin'+i]?15:0,()=>{state['skin'+i]=true;state.skin=i}))
 }
+</script><script>let trayPage=0
+let zoomed=false
+let picture=null
+
+function prepareBoard(record){
+  const {kind,level,seed}=record
+  const n=record.n=(kind===10?[3,4,5,6,8,10]:[4,5,6,8,10,12])[level]
+  record.version=1
+  record.rot=[]
+  record.tiles=kind===10?shuffle(range(n*n),randomSeed(seed)):[]
+  record.spot=seed%(n*n)
+  return record
+}
+
+// Each seam belongs to the piece above or to its left. Its neighbor
+// traverses the same profile backwards, with the opposite outward normal.
+function cutPieces(n,seed){
+  const rand=randomSeed(seed)
+  const edges=range(n*n*2).map(()=>rand()<.5?1:-1)
+  return range(n*n).map(i=>{
+    const col=i%n,row=Math.floor(i/n)
+    const sides=[row?-edges[i-n]:0,col<n-1?edges[n*n+i]:0,
+      row<n-1?edges[i]:0,col?-edges[n*n+i-1]:0]
+    const path=new Path2D()
+    path.moveTo(col,row)
+    const corners=[[col,row],[col+1,row],[col+1,row+1],[col,row+1]]
+    sides.forEach((sign,side)=>{
+      const [x,y]=corners[side]
+      const [u,v]=corners[(side+1)%4]
+      const dx=u-x,dy=v-y
+      const point=(a,b)=>[x+a*dx+b*dy*sign,y+a*dy-b*dx*sign]
+      if(sign){
+        path.lineTo(...point(.36,0))
+        path.bezierCurveTo(...point(.53,0),...point(.28,.21),...point(.5,.21))
+        path.bezierCurveTo(...point(.72,.21),...point(.47,0),...point(.64,0))
+      }
+      path.lineTo(u,v)
+    })
+    path.closePath()
+    return path
+  })
+}
+
+function fitPiece(index){
+  if(p.done||preview||index<0||p.pairs.includes(index))return
+  snapshot()
+  p.pairs.push(index)
+  commit()
+  const piece=$('#socket'+index)
+  if(piece&&!state.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    piece.animate([{background:'#ffdd86aa'},{background:'transparent'}],350)
+  }
+}
+
+function drawJigsaw(board){
+  const {n,seed,tiles,pairs}=p
+  const cuts=cutPieces(n,seed)
+  const sheet=document.createElement('canvas')
+  sheet.width=sheet.height=1000
+  board.className='jigsaw'
+  board.append(sheet)
+  const g=sheet.getContext('2d')
+  g.scale(1000/n,1000/n)
+  g.globalAlpha=preview||p.done?1:.19
+  g.drawImage(picture,0,0,n,n)
+  g.globalAlpha=1
+  function paint(ctx,i){
+    ctx.save()
+    ctx.clip(cuts[i])
+    ctx.drawImage(picture,0,0,n,n)
+    ctx.restore()
+  }
+  if(preview||p.done)return
+  for(const i of pairs)paint(g,i)
+  g.strokeStyle='#66472899'
+  g.lineWidth=.004*n
+  cuts.forEach((cut,i)=>{
+    g.stroke(cut)
+    const slot=button('',()=>{
+      if(selected===i)fitPiece(i)
+      else say(selected<0?'Pick a piece below':'Try another space')
+    },'socketCell')
+    slot.id='socket'+i
+    slot.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+', column '+(i%n+1))
+    slot.disabled=pairs.includes(i)
+    board.append(slot)
+  })
+  const remaining=tiles.filter(i=>!pairs.includes(i))
+  const tray=document.createElement('div')
+  tray.className='tray'
+  board.after(tray)
+  const pages=Math.ceil(remaining.length/4)
+  trayPage=Math.min(pages-1,trayPage)
+  function arrow(step){
+    const b=button(step<0?'‹':'›',()=>{
+      trayPage=(trayPage+step+pages)%pages
+      selected=-1
+      render()
+    })
+    b.disabled=pages===1
+    b.setAttribute('aria-label',step<0?'Previous pieces':'More pieces')
+    return b
+  }
+  tray.append(arrow(-1))
+  for(const i of remaining.slice(trayPage*4,trayPage*4+4)){
+    const piece=button('',()=>{selected=i;render()},'loose'+(selected===i?' selected':''))
+    piece.id='piece'+i
+    piece.setAttribute('aria-label','Loose piece '+(tiles.indexOf(i)+1))
+    const icon=document.createElement('canvas')
+    icon.width=icon.height=160
+    const ctx=icon.getContext('2d')
+    ctx.scale(110,110)
+    ctx.translate(.225-i%n,.225-Math.floor(i/n))
+    paint(ctx,i)
+    piece.append(icon)
+    piece.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return
+      piece.setPointerCapture(e.pointerId)
+      const startX=e.clientX,startY=e.clientY
+      piece.onpointermove=move=>{
+        if(Math.hypot(move.clientX-startX,move.clientY-startY)<6)return
+        icon.style.transform='translate('+(move.clientX-startX)+'px,'+(move.clientY-startY-24)+'px) scale(1.35)'
+        piece.classList.add('dragging')
+      }
+      piece.onpointercancel=piece.onpointerup=end=>{
+        icon.style.transform=''
+        piece.classList.remove('dragging')
+        piece.onpointermove=null
+        if(end.type==='pointercancel')return
+        const frame=board.parentElement.getBoundingClientRect()
+        if(end.clientY<frame.top||end.clientY>frame.bottom||end.clientX<frame.left||end.clientX>frame.right)return
+        const box=sheet.getBoundingClientRect()
+        const x=(end.clientX-box.left)*n/box.width
+        const y=(end.clientY-box.top)*n/box.height
+        if(x>=0&&x<n&&y>=0&&y<n){
+          if(g.isPointInPath(cuts[i],x*1000/n,y*1000/n)||Math.floor(y)*n+Math.floor(x)===i)fitPiece(i)
+          else say('Try another space')
+        }
+      }
+    }
+    tray.append(piece)
+  }
+  tray.append(arrow(1))
+  $('main p').textContent='Drag or tap a piece, then its space · '+pairs.length+'/'+tiles.length
+}
+
+function enableZoom(board,tools,scroll){
+  const frame=document.createElement('div')
+  frame.className='frame'+(zoomed?' magnified':'')
+  board.before(frame)
+  frame.append(board)
+  if(zoomed){
+    board.style.width='max(calc(var(--size)*1.8), '+(p.n*46)+'px)'
+    frame.scrollLeft=scroll[0]
+    frame.scrollTop=scroll[1]
+  }
+  tools.append(button(zoomed?'Fit':'Zoom',()=>{zoomed=!zoomed;render()}))
+}
+</script><script>let stopMarble=()=>{}
+let tiltEnabled=false
+let neutral=null
+
+function drawMarble(board){
+  const record=p
+  const {n,seed,path}=record
+  const links=maze(n,randomSeed(seed))
+  const walls=[]
+  board.className='marble'
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=960
+  board.append(canvas)
+  const ctx=canvas.getContext('2d')
+  ctx.scale(960/n,960/n)
+  function wall(x,y,u,v){
+    walls.push({x,y,u,v})
+    ctx.moveTo(x,y)
+    ctx.lineTo(u,v)
+  }
+  ctx.beginPath()
+  wall(0,0,n,0)
+  wall(0,0,0,n)
+  links.forEach((exits,i)=>{
+    const x=i%n,y=Math.floor(i/n)
+    if(!exits.includes(i+1))wall(x+1,y,x+1,y+1)
+    if(!exits.includes(i+n))wall(x,y+1,x+1,y+1)
+  })
+  ctx.lineCap='round'
+  ctx.lineWidth=.125
+  ctx.strokeStyle='#693c30'
+  ctx.shadowColor='#5a291886'
+  ctx.shadowOffsetY=5
+  ctx.shadowBlur=5
+  ctx.stroke()
+  ctx.shadowBlur=ctx.shadowOffsetY=0
+  ctx.strokeStyle='#b86e48'
+  ctx.lineWidth=.07
+  ctx.stroke()
+  const goal=n-.5
+  ctx.fillStyle='#17594f'
+  ctx.beginPath()
+  ctx.arc(goal,goal,.35,0,Math.PI*2)
+  ctx.fill()
+  ctx.fillStyle='#ffedaa'
+  ctx.font='.45px Georgia'
+  ctx.textAlign='center'
+  ctx.textBaseline='middle'
+  ctx.fillText('◆',goal,goal)
+  const ball=document.createElement('span')
+  ball.className='ball'
+  board.append(ball)
+  let cell=path.at(-1)
+  let x=cell%n+.5,y=Math.floor(cell/n)+.5
+  let vx=0,vy=0,ax=0,ay=0,target=null
+  function draw(){
+    ball.style.left=x*100/n+'%'
+    ball.style.top=y*100/n+'%'
+  }
+  draw()
+  if(record.done)return
+  board.tabIndex=0
+  board.setAttribute('aria-label','Marble maze. Hold on the board to steer or use arrow keys.')
+  const controls=document.createElement('div')
+  controls.className='steering'
+  board.after(controls)
+  let active=true,frame,last=0,timeout
+  const keys=new Set()
+  function move(e){
+    const rect=canvas.getBoundingClientRect()
+    target=[(e.clientX-rect.left)*n/rect.width,(e.clientY-rect.top)*n/rect.height]
+  }
+  board.onpointerdown=e=>{
+    if(!e.isPrimary||e.target.closest('button'))return
+    board.setPointerCapture(e.pointerId)
+    move(e)
+  }
+  board.onpointermove=e=>{if(board.hasPointerCapture(e.pointerId))move(e)}
+  board.onlostpointercapture=()=>{target=null}
+  board.onpointercancel=()=>{target=null}
+  board.onkeydown=e=>{
+    if(e.key.startsWith('Arrow')){
+      e.preventDefault()
+      keys.add(e.key)
+    }
+  }
+  board.onkeyup=e=>keys.delete(e.key)
+  board.onblur=()=>keys.clear()
+
+  function orientation(e){
+    if(e.gamma==null||e.beta==null||!active||dialog.open)return
+    clearTimeout(timeout)
+    const angle=screen.orientation?.angle??window.orientation??0
+    if(!neutral||neutral.angle!==angle){
+      neutral={gamma:e.gamma,beta:e.beta,angle}
+      say('Tilt centered')
+    }
+    const radians=angle*Math.PI/180
+    const dx=e.gamma-neutral.gamma,dy=e.beta-neutral.beta
+    const scale=(state.sensitivity??1)/16
+    const axis=v=>Math.abs(v)<1.4?0:v*scale
+    ax=axis(dx*Math.cos(radians)+dy*Math.sin(radians))
+    ay=axis(dy*Math.cos(radians)-dx*Math.sin(radians))
+  }
+  function listen(){
+    window.addEventListener('deviceorientation',orientation)
+    timeout=setTimeout(()=>{
+      if(!active)return
+      tiltEnabled=false
+      neutral=null
+      say('No tilt signal. Hold the board to steer.')
+      render()
+    },3000)
+  }
+  async function tilt(){
+    if(tiltEnabled){
+      tiltEnabled=false
+      neutral=null
+      return render()
+    }
+    try{
+      const sensor=window.DeviceOrientationEvent
+      if(!sensor||!window.isSecureContext)throw Error()
+      if(sensor.requestPermission&&await sensor.requestPermission()!=='granted')throw Error()
+      if(!active)return
+      neutral=null
+      tiltEnabled=true
+      render()
+      say('Hold still to set the center')
+    }catch{say('Tilt unavailable. Touch controls are ready.')}
+  }
+  controls.append(button(tiltEnabled?'Use touch':'Enable tilt',tilt))
+  if(tiltEnabled){
+    controls.append(button('Center',()=>{neutral=null;ax=ay=0;say('Hold still to center')}))
+    const sensitivity=document.createElement('input')
+    sensitivity.type='range'
+    sensitivity.min=.5
+    sensitivity.max=2
+    sensitivity.step=.1
+    sensitivity.value=state.sensitivity??1
+    sensitivity.setAttribute('aria-label','Tilt sensitivity')
+    sensitivity.oninput=()=>state.sensitivity=Number(sensitivity.value)
+    sensitivity.onchange=save
+    controls.append(sensitivity)
+  }
+  function step(dt){
+    let dx=ax,dy=ay
+    if(keys.size){
+      dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
+      dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'))
+    }
+    if(target){dx=(target[0]-x)*1.8;dy=(target[1]-y)*1.8}
+    const speed=(3+record.level*.35)/Math.max(1,Math.hypot(dx,dy))
+    vx+=(dx*speed-vx)*dt*10
+    vy+=(dy*speed-vy)*dt*10
+    x+=vx*dt
+    y+=vy*dt
+    // Resolve the marble against the nearest point on each rail, including its rounded ends.
+    for(const w of walls){
+      const rx=x-Math.max(w.x,Math.min(w.u,x))
+      const ry=y-Math.max(w.y,Math.min(w.v,y))
+      const d2=rx*rx+ry*ry
+      if(d2>=.28**2||!d2)continue
+      const distance=Math.sqrt(d2)
+      const nx=rx/distance,ny=ry/distance
+      x+=nx*(.28-distance)
+      y+=ny*(.28-distance)
+      const impact=Math.min(0,vx*nx+vy*ny)
+      vx-=nx*impact
+      vy-=ny*impact
+    }
+    const next=Math.floor(y)*n+Math.floor(x)
+    if(next!==cell&&links[cell].includes(next)){
+      snapshot()
+      if(path.at(-2)===next)path.pop()
+      else path.push(next)
+      cell=next
+      if(cell===n*n-1)return commit()
+      save()
+      $('#undo').disabled=false
+    }
+  }
+  function tick(time){
+    if(!active)return
+    if(!dialog.open&&!document.hidden){
+      let dt=last?Math.min((time-last)/1000,.05):0
+      while(dt>0&&active){
+        step(Math.min(dt,1/120))
+        dt-=1/120
+      }
+      draw()
+    }
+    last=time
+    if(active)frame=requestAnimationFrame(tick)
+  }
+  stopMarble=()=>{
+    active=false
+    cancelAnimationFrame(frame)
+    clearTimeout(timeout)
+    window.removeEventListener('deviceorientation',orientation)
+  }
+  if(!document.hidden&&!dialog.open){
+    if(tiltEnabled)listen()
+    frame=requestAnimationFrame(tick)
+  }
+}
 </script><script>function show(title){
+  stopMarble()
   clearTimeout(timer)
   panel.innerHTML='<h2>'+title+'</h2>'
   if(!dialog.open)dialog.showModal()
@@ -863,9 +1327,13 @@ function options(draft={...state}){
   const description=['A new puzzle each time. Auto advances after a solve.','Choose a favorite puzzle.','Medium or harder, with no timer.','Large pictures saved after every move.','Play with color without a goal.']
   panel.append(description[draft.mode])
   if(draft.mode===1)choices('Puzzle',names,draft.choice,i=>{draft.choice=i;options(draft)})
+  if(draft.mode===3)choices('Project',[names[0],names[10]],draft.project===10?1:0,i=>{
+    draft.project=i?10:0
+    options(draft)
+  })
   const minimum=[0,0,2,4,0][draft.mode]
   choices('Difficulty',levels.slice(minimum),Math.max(0,draft.level-minimum),i=>{draft.level=i+minimum;options(draft)})
-  panel.append(button('Start puzzle',()=>{Object.assign(state,{mode:draft.mode,choice:draft.choice,level:draft.level});dialog.close();save();start()},'primary'))
+  panel.append(button('Start puzzle',()=>{Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level});dialog.close();save();start()},'primary'))
 }
 function settings(){
   show('Settings')
@@ -903,9 +1371,12 @@ $('#wallet').onclick=$('#home').onclick=()=>sanctuary()
 $('#library').onclick=()=>library()
 $('#feed').onclick=()=>options()
 let touch
-play.addEventListener('touchstart',e=>touch=e.touches[0].clientY)
+play.addEventListener('touchstart',e=>{
+  const blocked=e.target.closest('.tray,.marble,.magnified,.steering')
+  touch=e.touches.length===1&&!blocked?e.touches[0].clientY:null
+})
 play.addEventListener('touchend',e=>{
-  if(touch-e.changedTouches[0].clientY>85){e.preventDefault();next()}
+  if(touch!=null&&touch-e.changedTouches[0].clientY>85){e.preventDefault();next()}
 })
 refresh().finally(()=>start(state.records.find(r=>r.date===state.active)))
 </script></html>
