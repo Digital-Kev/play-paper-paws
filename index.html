@@ -314,6 +314,88 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   .logicPlay #tools button,.logicPlay #top button,.logicPlay #bottom button{min-height:35px;padding-block:3px}
   .logicPlay .keypad{margin-top:5px}
 }
+section input[type=search]{display:block;width:100%;margin:12px 0;padding:12px 15px;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.puzzlePicker{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.puzzlePicker h3{grid-column:span 2;margin-top:0}
+.puzzlePicker button{margin:0;text-align:left;padding:9px 12px;font-size:14px;border-radius:12px}
+section li{margin-bottom:12px}
+#board.wordCard{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;padding:12px;background:linear-gradient(145deg,#fff7e4 65%,#f3e2be 65%);container-type:inline-size}
+.wordCard small{font-size:13px;letter-spacing:.12em}
+.paperClue{font:700 10cqw/1.08 Georgia;white-space:pre;text-align:center}
+.paperClue.riddle{white-space:normal;font:500 clamp(16px,6.5cqw,26px)/1.25 Georgia;text-wrap:balance}
+.paperClue.tiny{font-size:5cqw}
+.paperClue.big{font-size:29cqw}
+.paperClue.reverse,.paperClue.square{transform:scaleX(-1)}
+.paperClue.flip{transform:rotate(180deg)}
+.paperClue.wide{letter-spacing:4cqw}
+.paperClue.split{font-size:8cqw}
+.paperClue.pod{padding:2cqw 10cqw;border:3px solid #458571;border-radius:100% 0 100% 0;background:#d9e5a6}
+.paperClue.square,.paperClue.outside:before{border:3px solid;padding:6cqw 2cqw}
+.paperClue.outside:before{content:"";display:inline-block;width:17cqw;height:9cqw;vertical-align:middle;margin-right:5cqw}
+.paperClue.moon{background:#365e82;color:white;border-radius:50%;padding:12cqw 3cqw;font-size:9cqw}
+.paperClue.middle em{color:#b54d2c}
+.paperClue.cross{position:relative}
+.paperClue.cross:after{content:'ROAD';position:absolute;inset:0;transform:rotate(90deg)}
+.paperClue :is(span){display:inline-block}
+.rise span{transform:translateY(calc(var(--step)*-5cqw))}
+.fall span{transform:translateY(calc(var(--step)*4cqw))}
+.jumble span:nth-child(even){transform:translateY(4cqw) rotate(-16deg)}
+.jumble span:nth-child(odd){transform:translateY(-4cqw) rotate(12deg)}
+.answers{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.answers button{font-size:clamp(12px,4.6cqw,18px);color:#234944;background:#e0e9d9;border:1px solid #c2d1bd;border-radius:12px;min-height:48px;line-height:1.2;padding:6px}
+.answers button.tried{text-decoration:line-through;opacity:.62}
+.answers button:last-child:nth-child(odd){grid-column:span 2}
+.answers button.active{opacity:1}
+#board.matches{background:#dfe8d7;container-type:inline-size}
+.matches strong{font:600 clamp(10px,calc(20cqw / var(--n)),16px) system-ui;margin:auto}
+.matches .logicCell{font-size:clamp(17px,6cqw,26px)}
+.matches .matchYes,.matches .matchYes:enabled:hover{background:#287167;color:#fff}
+#board.kakuro,#board.cages{container-type:inline-size;border:3px solid #294f4e}
+.sumBlock{position:relative;background:#264f4c;color:#fff6da;font:600 clamp(10px,calc(36cqw / var(--n)),24px)/1 system-ui}
+.sumBlock:has(span){background:linear-gradient(45deg,#264f4c 49%,#8da59a 49% 51%,#264f4c 51%)}
+.sumBlock span{position:absolute}
+.sumBlock .across{top:10%;right:10%}
+.sumBlock .down{bottom:10%;left:10%}
+.sumBlock .lit{color:#ffcd76}
+.mathStatus{font-size:14px;white-space:pre;font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.cages small{position:absolute;top:4%;left:5%;font:700 clamp(11px,calc(28cqw / var(--n)),22px)/1 system-ui;color:#77512d}
+.cages .logicCell{padding-top:15%;font-size:calc(46cqw / var(--n))}
+.cages .boxLeft{border-left:3px solid #264f4c}
+.cages .boxTop{border-top:3px solid #264f4c}
+.logicPlay:has(.wordCard){--size:min(91vw,49dvh,450px)}
+.logicPlay:has(.matches) .marks button{width:31%;font-size:14px}
+.logicPlay:has(.matches) .clueStrip{margin-top:1px}
+@media(max-width:540px) and (orientation:portrait){
+  main.logicPlay:has(.kakuro,.cages){--size:clamp(220px,100dvh - 376px,90vw)}
+  main.logicPlay:has(.matches){--size:clamp(215px,100dvh - 392px,90vw)}
+  main.logicPlay:has(.wordCard){--size:min(92vw,100dvh - 306px)}
+}
+@media(max-height:720px) and (orientation:portrait){
+  main.logicPlay:has(.matches){--size:clamp(194px,100dvh - 376px,90vw)}
+  main.logicPlay:has(.matches) .clueStrip{margin:0 0 4px}
+  .logicPlay:has(.matches) .marks button{font-size:13px}
+  main.logicPlay:has(.kakuro,.cages){--size:clamp(185px,100dvh - 387px,90vw)}
+  .mathStatus{font-size:12px;margin:0}
+  main.logicPlay:has(.kakuro,.cages){padding-bottom:0}
+  .answers button{min-height:40px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  main.logicPlay:has(.wordCard){--size:min(45vw,86dvh)}
+  .logicPlay:has(.matches) .marks button{font-size:12px}
+}
+#board.cages .logicCell{padding-top:21%}
+#board.kakuro .logicCell{font-size:clamp(14px,calc(54cqw / var(--n)),32px)}
+#board .sumBlock .down{left:4%;bottom:5%}
+#board .sumBlock .across{right:4%;top:5%}
+.logicPlay:has(.matches,.cages,.kakuro) #tools button{min-width:54px}
+.logicPlay:has(.matches,.cages,.kakuro) #tools{margin-top:3px}
+@media(max-height:720px) and (orientation:portrait){
+  main.logicPlay:has(.kakuro,.cages){--size:clamp(186px,100dvh - 374px,90vw)}
+  .logicPlay:has(.matches,.cages,.kakuro) #tools{margin-top:0}
+  .logicPlay:has(.matches) p{display:none}
+  .logicPlay:has(.matches) .clueStrip{min-height:46px}
+  .matches strong{font-size:10px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -403,13 +485,13 @@ function cat(skin=0){
 }
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
-const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms']
+const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles']
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
 const state=JSON.parse(localStorage.getItem('paper1')||'null')||{
   credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
 }
-let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3]}
+let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3]}
 while(state.enabled.length<names.length)state.enabled.push(true)
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
 function save(){
@@ -486,6 +568,8 @@ function create(kind,level,mode,original){
 function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
 function start(record){
   clearTimeout(timer)
+  clearTimeout(notice)
+  $('#toast').textContent=''
   const t=performance.now()
   if(!record){
     const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
@@ -493,6 +577,7 @@ function start(record){
     state.records.unshift(record)
   }
   stopMarble()
+  excludeMode=false
   markMode=1
   trayPage=0
   zoomed=false
@@ -515,6 +600,7 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
+  if(p.kind===17)return p.answer.every((v,i)=>v!==1||p.tiles[i]===1)
   if(p.kind>=12)return logicSolved()
   if(p.kind===10)return p.pairs.length===p.tiles.length
   if(p.kind===11)return p.path.at(-1)===p.n*p.n-1
@@ -524,7 +610,7 @@ function won(){
   return p.tiles.every((v,i)=>v===i&&!p.rot[i])
 }
 function snapshot(){
-  undo.push([p.tiles.slice(),p.rot.slice(),p.path.slice(),p.pairs.slice()])
+  undo.push([p.tiles.slice(),p.rot.slice(),p.path.slice(),p.pairs.slice(),p.cursor,p.entry])
 }
 function commit(){
   selected=-1
@@ -570,6 +656,7 @@ function act(i){
 function hint(){
   if(p.done||p.mode===4)return
   preview=false
+  if(p.kind>=16)return deductionHint()
   if(p.kind>=12)return logicHint()
   if(p.kind===10)return fitPiece(selected>=0?selected:p.tiles.find(i=>!p.pairs.includes(i)))
   if(p.kind>=6&&p.kind!==11)return extraHint()
@@ -621,14 +708,17 @@ function render(){
   play.className=p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
   clearTimeout(timer)
   const {n,kind}=p
-  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.']
+  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
   $('#top').append(button(modes[p.mode]+'  ·  '+levels[p.level]+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
   const board=$('#board')
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
   if(kind===2)board.className='shades'
-  if(kind>=12)drawLogic(board)
+  if(kind===16||kind===20)drawCards(board)
+  else if(kind===17)drawMatches(board)
+  else if(kind===18||kind===19)drawArithmetic(board)
+  else if(kind>=12)drawLogic(board)
   else if(kind===10)drawJigsaw(board)
   else if(kind===11)drawMarble(board)
   else if(kind>=6)drawExtra(board)
@@ -668,6 +758,7 @@ function render(){
     if(kind>=12){
       kitty.style.left=kind===14?'90%':'1%'
       kitty.style.top=kind===14?'7%':'1%'
+      if(kind===19){kitty.style.left='99%';kitty.style.top='0%'}
     }
     board.append(kitty)
   }
@@ -675,15 +766,18 @@ function render(){
   if(!p.done){
     if(p.turns&&p.swaps)tools.append(button(turning?'Turn ▾':'Swap ▾',()=>{turning=!turning;selected=-1;render()},'active'))
     if((art&&kind!==7)||kind===10)tools.append(button(preview?'Resume':'Preview',()=>{preview=!preview;render()}))
-    const back=button('↶ Undo',()=>{[p.tiles,p.rot,p.path,p.pairs]=undo.pop();commit()})
+    const back=button('↶ Undo',()=>{[p.tiles,p.rot,p.path,p.pairs,p.cursor,p.entry]=undo.pop();commit()})
     back.id='undo'
     back.disabled=!undo.length
     tools.append(back)
     if(p.mode!==4)tools.append(button('✧ Hint',hint))
+    if(kind>=16)tools.append(button('Rules',showRules))
   }else tools.append(button('Play again',()=>replay(p)))
-  if(kind===10||n>=7&&[0,1,3,4,5,6,12,13,15].includes(kind))enableZoom(board,tools,scroll)
+  const largeBoard=n>=7&&[0,1,3,4,5,6,12,13,15].includes(kind)
+  const denseClues=n>=5&&[17,18,19].includes(kind)
+  if(kind===10||largeBoard||denseClues)enableZoom(board,tools,scroll)
   $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
-  if(zoomed&&(kind===12||kind===13)&&!p.done){
+  if(zoomed&&[12,13,18,19].includes(kind)&&!p.done){
     const frame=$('.frame')
     const cell=$('#cell'+p.cursor)
     if(cell){
@@ -1644,6 +1738,9 @@ function makeLogic(r,original){
     r.tiles=Array(r.n).fill('')
   }
   if(r.kind===15)nonogram(r,rand)
+  if(r.kind===16||r.kind===20)prepareCards(r,rand)
+  if(r.kind===17)makeMatches(r,rand)
+  if(r.kind===18||r.kind===19)prepareArithmetic(r,rand)
   r.initial=r.tiles.slice()
   return r
 }
@@ -1682,8 +1779,8 @@ function advanceCursor(i){
       const other=p.entries.findIndex(e=>e.line.some(j=>!p.tiles[j]))
       if(other>=0)chooseEntry(other)
     }
-  }else if(p.kind===13){
-    const next=p.tiles.findIndex((v,j)=>!v&&j>i)
+  }else if([13,18,19].includes(p.kind)){
+    const next=p.tiles.findIndex((v,j)=>v===0&&j>i)
     p.cursor=next>=0?next:p.tiles.indexOf(0)
     if(p.cursor<0)p.cursor=i
   }
@@ -1909,12 +2006,449 @@ document.addEventListener('keydown',e=>{
   const key=e.key.toUpperCase()
   const clear=key==='BACKSPACE'||key==='DELETE'
   if(p.kind===12&&(/^[A-Z]$/.test(key)||clear))enterValue(clear?'':key)
-  else if(p.kind===13&&(clear||/^[1-9]$/.test(key)&&Number(key)<=p.n))enterValue(clear?0:Number(key))
+  else if([13,18,19].includes(p.kind)&&(clear||/^[1-9]$/.test(key)&&Number(key)<=(p.kind===18?9:p.n)))enterValue(clear?0:Number(key))
   else if(p.kind===14&&clear)returnLetter(p.tiles.findLastIndex(Boolean))
   else if(p.kind===14&&availableLetters().includes(key))addLetter(key)
   else return
   e.preventDefault()
 })
+</script><script>function arrangements(values){
+  if(!values.length)return [[]]
+  return values.flatMap(v=>arrangements(values.filter(x=>x!==v)).map(rest=>[v,...rest]))
+}
+
+function makeMatches(r,rand){
+  const n=r.n=[3,3,4,4,5,6][r.level]
+  r.cats=shuffle(['Pip','Sora','Nori','Miso','Luna','Taro','Mochi','Ivy','Kit','Ash'],rand).slice(0,n)
+  r.toys=shuffle(['Kite','Ball','Fish','Yarn','Bell','Leaf','Star','Mouse','Bow','Bird'],rand).slice(0,n)
+  let possible=arrangements(range(n))
+  const answer=shuffle(range(n),rand)
+  const clues=[]
+  for(let a=0;a<n;a++){
+    for(let b=0;b<n;b++){
+      if(answer[a]!==b)clues.push({text:r.cats[a]+' did not pick the '+r.toys[b]+'.',test:x=>x[a]!==b})
+      if(a===b||r.level===0)continue
+      if(answer[a]<answer[b])clues.push({text:r.cats[a]+' chose to the left of '+r.cats[b]+'.',test:x=>x[a]<x[b]})
+      if(Math.abs(answer[a]-answer[b])===1&&a<b)clues.push({text:r.cats[a]+' and '+r.cats[b]+' chose neighboring toys.',test:x=>Math.abs(x[a]-x[b])===1})
+    }
+  }
+  r.hints=[]
+  for(const clue of shuffle(clues,rand)){
+    const reduced=possible.filter(clue.test)
+    if(reduced.length===possible.length)continue
+    possible=reduced
+    r.hints.push(clue.text)
+    if(possible.length===1)break
+  }
+  r.answer=answer.flatMap(col=>range(n).map(j=>j===col?1:0))
+  r.tiles=r.answer.map(()=>0)
+}
+
+function arithmetic(values,op){
+  if(op==='−')return Math.abs(values[0]-values[1])
+  if(op==='÷')return Math.max(...values)/Math.min(...values)
+  if(op==='×')return values.reduce((x,y)=>x*y)
+  return values.reduce((x,y)=>x+y)
+}
+
+function makeKakuro(r,rand){
+  const n=r.n=[3,4,5,6,7,8][r.level]
+  // The masks keep both directions at least two squares long.
+  const masks=[
+    ['..','..'],
+    ['...','...','...'],
+    ['..##','....','....','##..'],
+    ['..#..','.....','#...#','.....','..#..'],
+    ['...###','...###','......','......','###...','###...'],
+    ['...##..','...##..','##.....','##.....','....###','..#....','..#....']
+  ]
+  const mask=masks[r.level].slice()
+  if(rand()<.5)mask.reverse()
+  if(rand()<.5)mask.forEach((row,i)=>mask[i]=[...row].reverse().join(''))
+  const digits=shuffle(range(9),rand)
+  const rows=shuffle(range(n-1),rand),cols=shuffle(range(n-1),rand)
+  r.answer=range(n*n).map(i=>{
+    const x=i%n-1,y=Math.floor(i/n)-1
+    if(mask[y]?.[x]!=='.')return null
+    return digits[(rows[y]+cols[x])%9]+1
+  })
+  r.groups=[]
+  r.answer.forEach((v,i)=>{
+    if(v!==null)return
+    for(const step of [1,n]){
+      const cells=[]
+      for(let j=i+step;r.answer[j];j+=step)cells.push(j)
+      if(cells.length)r.groups.push({cells,origin:i,step,op:'+',target:arithmetic(cells.map(j=>r.answer[j]),'+')})
+    }
+  })
+}
+
+function makeCages(r,rand){
+  const n=r.n=[3,4,4,5,5,6][r.level]
+  const digits=shuffle(range(n),rand)
+  const rows=shuffle(range(n),rand),cols=shuffle(range(n),rand)
+  r.answer=rows.flatMap(y=>cols.map(x=>digits[(x+y)%n]+1))
+  const unused=new Set(shuffle(range(n*n),rand))
+  r.groups=[]
+  for(const start of unused){
+    const cells=[start]
+    unused.delete(start)
+    const size=r.level>=2&&rand()<.45?3:2
+    while(cells.length<size){
+      const options=cells.flatMap(i=>[i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1]).filter(i=>unused.has(i))
+      if(!options.length)break
+      const next=options[Math.floor(rand()*options.length)]
+      unused.delete(next)
+      cells.push(next)
+    }
+    cells.sort((a,b)=>a-b)
+    const values=cells.map(i=>r.answer[i])
+    const ops=['+']
+    if(r.level>0&&cells.length===2)ops.push('−')
+    if(r.level>=2){
+      ops.push('×')
+      if(cells.length===2&&Number.isInteger(arithmetic(values,'÷')))ops.push('÷')
+    }
+    const op=cells.length===1?'':ops[Math.floor(rand()*ops.length)]
+    r.groups.push({cells,op,target:arithmetic(values,op)})
+  }
+}
+
+// Keep only tuples that satisfy the printed clue and all known cell domains.
+// When deduction stalls, supply a given so the remaining board has a forced solution.
+function prepareArithmetic(r,rand){
+  const kakuro=r.kind===18
+  if(kakuro)makeKakuro(r,rand)
+  else makeCages(r,rand)
+  const {n,answer,groups}=r
+  const digits=range(kakuro?9:n).map(i=>i+1)
+  const domains=answer.map(v=>v?digits.slice():[])
+  const peers=answer.map((v,i)=>kakuro?[]:range(n*n).filter(j=>i!==j&&(j%n===i%n||Math.floor(j/n)===Math.floor(i/n))))
+  r.tiles=answer.map(v=>v===null?null:0)
+  const tuples=groups.map(({cells,target,op})=>{
+    const rows=[]
+    function visit(values,total){
+      if(op==='+'&&total>target)return
+      if(values.length===cells.length){
+        if(arithmetic(values,op)===target)rows.push(values)
+        return
+      }
+      const next=cells[values.length]
+      for(const digit of digits){
+        if(values.some((v,j)=>v===digit&&(kakuro||peers[next].includes(cells[j]))))continue
+        visit([...values,digit],total+digit)
+      }
+    }
+    visit([],0)
+    return rows
+  })
+  while(domains.some(d=>d.length>1)){
+    let changed=false
+    groups.forEach(({cells},k)=>{
+      tuples[k]=tuples[k].filter(row=>row.every((v,j)=>domains[cells[j]].includes(v)))
+      cells.forEach((i,j)=>{
+        const allowed=new Set(tuples[k].map(row=>row[j]))
+        const before=domains[i]
+        domains[i]=before.filter(v=>allowed.has(v)&&!peers[i].some(other=>domains[other].length===1&&domains[other][0]===v))
+        if(domains[i].length<before.length)changed=true
+      })
+    })
+    if(!changed){
+      const choices=range(n*n).filter(i=>domains[i].length>1)
+      const i=choices[Math.floor(rand()*choices.length)]
+      domains[i]=[answer[i]]
+      r.tiles[i]=answer[i]
+    }
+  }
+  r.fixed=r.tiles.map(v=>v!==0)
+  r.cursor=r.tiles.indexOf(0)
+}
+</script><script>// Each rebus has a visual arrangement and a spoken equivalent.
+const rebuses=[
+  ['Head over heels','HEAD|HEELS','stack','Head above heels'],
+  ['Reading between the lines','━━━━|READING|━━━━','stack','Reading between two horizontal lines'],
+  ['Backward glance','GLANCE','reverse','Glance in a mirror'],
+  ['Split second','SEC   OND','split','A gap splits the word second'],
+  ['Long time','T I M E','wide','Time with very wide spaces'],
+  ['Small talk','TALK','tiny','Talk in very small type'],
+  ['Big deal','DEAL','big','Deal in very large type'],
+  ['Upside down','UP SIDE','flip','The words up side rotated half a turn'],
+  ['Three cheers','CHEER|CHEER|CHEER','stack','Cheer repeated three times'],
+  ['Two peas in a pod','P   P','pod','Two letters P inside a pod'],
+  ['Mind over matter','MIND|MATTER','stack','Mind above matter'],
+  ['A step up','S T E P','rise','The letters in step climb upwards'],
+  ['Broken heart','HE   ART','split','Heart broken into two parts'],
+  ['Mixed feelings','F E E L S I N G','jumble','A scramble of the letters in feelings'],
+  ['Crossroads','ROAD','cross','Two copies of road cross each other'],
+  ['Back to square one','ONE','square','One written backwards inside a square'],
+  ['Falling leaves','L E A V E S','fall','The letters of leaves descend'],
+  ['Middle of nowhere','NOW HERE','middle','The middle letters of nowhere stand out'],
+  ['Once in a blue moon','ONCE','moon','Once inside a blue moon'],
+  ['Under the weather','WEATHER|YOU','stack','You below weather'],
+  ['One in a million','MILL 1 ION','split','A single digit one sits inside million'],
+  ['Water under the bridge','BRIDGE|WATER','stack','Bridge above water'],
+  ['Out of the box','BOX','outside','The word box sits outside an empty square'],
+  ['Side by side','SIDE  SIDE','split','Two copies of side next to each other']
+]
+
+const riddles=[
+  ['A candle','I grow shorter while I light your room. A breath puts me to bed.'],
+  ['A shadow','I follow your feet on sunny walks. I stretch at dusk and vanish in the dark.'],
+  ['A book','I have a spine and many leaves, but no bones or roots.'],
+  ['A comb','I have a row of teeth. My favorite path runs through your hair.'],
+  ['A clock','My hands go around all day, yet I never clap.'],
+  ['A snail','I carry my home along a silver trail and tuck my eyes away.'],
+  ['A cloud','I float above your roof and turn gray before I water your garden.'],
+  ['A pillow','I spend the night beneath your head and sometimes wear a case.'],
+  ['A mirror','I smile exactly when you smile, and my left is your right.'],
+  ['A rainbow','Rain and sunshine paint my stripes across the sky.'],
+  ['A zipper','Two rows of teeth meet when you pull my little tab.'],
+  ['A snowflake','I have six arms and disappear on a warm palm.'],
+  ['An echo','I borrow your voice in a canyon and give it back a moment later.'],
+  ['A map','My rivers are dry and my roads are flat. Fold me up after the trip.'],
+  ['A needle','I have one eye and a pointed end. A thread follows wherever I go.'],
+  ['A piano','I have black and white keys and sing beneath your fingers.'],
+  ['A kite','I dance above a field while a string keeps me close to your hand.'],
+  ['A seed','Bury me in the dark and give me water. I will reach toward the sun.'],
+  ['A sponge','My many holes let me carry water from the sink to the table.'],
+  ['A stamp','I travel on the corner of an envelope and help it reach a friend.'],
+  ['A teapot','I wear a lid and have a spout. Leaves steep in my warm belly.'],
+  ['A compass','Turn my case around. My little arrow still seeks north.'],
+  ['A whisker','I grow beside a tiny pink nose and sense the edges of narrow spaces.'],
+  ['A hammock','Two trees hold me up while I rock you to sleep.'],
+  ['A footprint','Each step on wet sand leaves me behind until the tide returns.'],
+  ['A bookmark','I wait between two pages so you can find your place tomorrow.'],
+  ['A bell','I have a mouth and a swinging tongue. A gentle shake makes me sing.'],
+  ['An umbrella','I bloom above your head when it rains and fold when skies clear.'],
+  ['A bridge','My feet stand on opposite banks so yours can cross the water.'],
+  ['A waterfall','I tumble down a cliff all day, yet the river keeps me whole.']
+]
+
+function prepareCards(r,rand){
+  const bank=r.kind===16?rebuses:riddles
+  const count=[1,1,2,3,4,5][r.level]
+  const options=r.level===0?3:4
+  r.n=1
+  r.cards=shuffle([...bank],rand).slice(0,count).map(([answer,prompt,style,spoken])=>{
+    const others=shuffle(bank.map(item=>item[0]).filter(v=>v!==answer),rand)
+    const choices=shuffle([answer,...others.slice(0,options-1)],rand)
+    return {prompt,style,spoken,choices,answer}
+  })
+  r.answer=r.cards.map(card=>card.answer)
+  r.tiles=r.cards.map(()=>'')
+}
+
+function drawCards(board){
+  const index=p.done?p.cards.length-1:p.tiles.findIndex(v=>!v)
+  const {prompt,choices,style,spoken,answer}=p.cards[index]
+  board.className='wordCard'
+  const count=document.createElement('small')
+  count.textContent=(index+1)+' / '+p.cards.length
+  const clue=document.createElement('div')
+  clue.className='paperClue '+(style||'riddle')
+  if(spoken){
+    clue.setAttribute('role','img')
+    clue.setAttribute('aria-label',spoken)
+  }
+  if(['rise','fall','jumble'].includes(style)){
+    prompt.split(' ').forEach((letter,i)=>{
+      const span=document.createElement('span')
+      span.textContent=letter
+      span.style.setProperty('--step',i-(prompt.split(' ').length-1)/2)
+      clue.append(span)
+    })
+  }else if(style==='middle'){
+    clue.innerHTML='NO<em>WHE</em>RE'
+  }else clue.textContent=prompt.replaceAll('|','\n')
+  const answers=document.createElement('div')
+  answers.className='answers'
+  for(const choice of choices){
+    const b=button(choice,()=>{
+      if(choice!==answer){
+        b.classList.add('tried')
+        b.setAttribute('aria-label',choice+', try another')
+        return
+      }
+      snapshot()
+      p.tiles[index]=choice
+      commit()
+    })
+    b.disabled=!!p.done
+    if(p.done&&choice===answer)b.className='active'
+    answers.append(b)
+  }
+  board.append(count,clue,answers)
+}
+</script><script>let excludeMode=false
+
+function drawMatches(board){
+  const {cats,toys,n,tiles}=p
+  board.className='matches'
+  const tracks='1.4fr repeat('+n+',1fr)'
+  board.style.gridTemplateColumns=board.style.gridTemplateRows=tracks
+  board.append(document.createElement('span'))
+  function label(text){
+    const tag=document.createElement('strong')
+    tag.textContent=text
+    board.append(tag)
+  }
+  toys.forEach(label)
+  tiles.forEach((value,i)=>{
+    const row=Math.floor(i/n),col=i%n
+    if(col===0)label(cats[row])
+    const b=button(value===1?'✓':value===-1?'×':'',()=>{
+      snapshot()
+      const next=excludeMode?-1:1
+      if(next===1&&value!==1){
+        tiles.forEach((other,j)=>{
+          if(other===1&&(Math.floor(j/n)===row||j%n===col))tiles[j]=0
+        })
+      }
+      tiles[i]=value===next?0:next
+      commit()
+    },'logicCell'+(value===1?' matchYes':''))
+    b.id='cell'+i
+    b.disabled=!!p.done
+    b.setAttribute('aria-label',cats[row]+', '+toys[col]+(value===1?', chosen':value===-1?', excluded':''))
+    board.append(b)
+  })
+  if(p.done)return
+  const strip=document.createElement('div')
+  strip.className='clueStrip'
+  const pos=p.entry??0
+  const text=document.createElement('span')
+  text.setAttribute('aria-live','polite')
+  text.textContent=(pos+1)+'/'+p.hints.length+' · '+p.hints[pos]
+  function turn(step){
+    const b=button(step<0?'‹':'›',()=>{
+      p.entry=(pos+step+p.hints.length)%p.hints.length
+      render()
+    })
+    b.setAttribute('aria-label',step<0?'Previous clue':'Next clue')
+    return b
+  }
+  strip.append(turn(-1),text,turn(1))
+  board.before(strip)
+  const controls=document.createElement('div')
+  controls.className='keypad marks'
+  controls.append(button('✓ Match',()=>{excludeMode=false;render()},excludeMode?'':'active'),
+    button('× Rule out',()=>{excludeMode=true;render()},excludeMode?'active':''),
+    button('All clues',()=>{
+      show('Match each cat to one toy')
+      const list=document.createElement('ol')
+      p.hints.forEach(clue=>{
+        const li=document.createElement('li')
+        li.textContent=clue
+        list.append(li)
+      })
+      panel.append(list)
+    }))
+  board.after(controls)
+}
+
+function arithmeticInfo(group){
+  const values=group.cells.map(i=>p.tiles[i]).filter(Boolean)
+  if(p.kind===18)return values.reduce((sum,v)=>sum+v,0)+' of '+group.target
+  const clue=group.target+group.op
+  const numbers=values.join(' · ')
+  return 'Cage '+clue+(numbers?'     Entered '+numbers:'')
+}
+
+function drawArithmetic(board){
+  const {n,tiles,groups,fixed}=p
+  const kakuro=p.kind===18
+  board.className=kakuro?'kakuro':'cages'
+  if(p.cursor==null)p.cursor=tiles.indexOf(0)
+  const active=groups.filter(group=>group.cells.includes(p.cursor))
+  const conflicts=new Set()
+  function duplicates(cells){
+    cells.forEach(i=>{
+      if(tiles[i]&&cells.some(j=>i!==j&&tiles[j]===tiles[i]))conflicts.add(i)
+    })
+  }
+  if(!kakuro){
+    for(let i=0;i<n;i++){
+      duplicates(range(n).map(j=>i*n+j))
+      duplicates(range(n).map(j=>j*n+i))
+    }
+  }
+  for(const group of groups){
+    if(kakuro)duplicates(group.cells)
+    const values=group.cells.map(i=>tiles[i])
+    if(values.every(Boolean)&&arithmetic(values,group.op)!==group.target)group.cells.forEach(i=>conflicts.add(i))
+  }
+  tiles.forEach((value,i)=>{
+    if(value===null){
+      const block=document.createElement('div')
+      block.className='sumBlock'
+      for(const group of groups.filter(g=>g.origin===i)){
+        const total=document.createElement('span')
+        total.textContent=group.target
+        total.className=group.step===1?'across':'down'
+        total.setAttribute('aria-label',(group.step===1?'Across ':'Down ')+group.target)
+        block.append(total)
+        if(active.includes(group))total.classList.add('lit')
+      }
+      board.append(block)
+      return
+    }
+    const b=button(value||'',()=>selectSquare(i),'logicCell')
+    b.id='cell'+i
+    b.disabled=p.done||fixed[i]
+    if(!p.done&&active.some(g=>g.cells.includes(i)))b.classList.add('related')
+    if(!p.done&&i===p.cursor)b.classList.add('current')
+    if(conflicts.has(i))b.classList.add('conflict')
+    const belongs=groups.filter(g=>g.cells.includes(i))
+    if(!kakuro){
+      const group=belongs[0]
+      if(i===group.cells[0]){
+        const clue=document.createElement('small')
+        clue.textContent=group.target+group.op
+        b.append(clue)
+      }
+      if(i%n&&!group.cells.includes(i-1))b.classList.add('boxLeft')
+      if(i>=n&&!group.cells.includes(i-n))b.classList.add('boxTop')
+    }
+    const description=belongs.map(g=>kakuro?(g.step===1?'Across ':'Down ')+g.target:g.target+g.op).join(', ')
+    b.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+', column '+(i%n+1)+', '+description+', '+(value||'blank')+(conflicts.has(i)?', check this cell':''))
+    board.append(b)
+  })
+  if(p.done)return
+  const status=document.createElement('div')
+  status.className='mathStatus'
+  status.setAttribute('aria-live','polite')
+  status.textContent=active.map(g=>(kakuro?(g.step===1?'→ ':'↓ '):'')+arithmeticInfo(g)).join('     ')
+  board.before(status)
+  keypad(board,range(kakuro?9:n).map(i=>i+1))
+}
+
+function deductionHint(){
+  const i=p.answer.findIndex((v,i)=>p.kind===17?v===1&&p.tiles[i]!==1:v!==p.tiles[i])
+  if(i<0)return
+  snapshot()
+  if(p.kind===17){
+    p.tiles.forEach((v,j)=>{
+      if(v===1&&(i%p.n===j%p.n||Math.floor(i/p.n)===Math.floor(j/p.n)))p.tiles[j]=0
+    })
+  }
+  p.tiles[i]=p.answer[i]
+  if(p.kind===18||p.kind===19)advanceCursor(i)
+  commit()
+}
+
+function showRules(){
+  const help={
+    16:'Look at the size, spacing and position of the words. Read them aloud and choose the phrase they suggest. You can try another option freely.',
+    17:'Each cat picked one toy. Each toy belongs to one cat. Left and right refer to the order of the toy columns. Neighbors are in adjacent columns. Tap Match to place a check, or Rule out to mark an impossible pair. Only the checks are required.',
+    18:'Use digits 1 to 9. The top right number in a dark square gives the sum to its right. The bottom left number gives the sum below it. A run stops at a dark square or the edge. Never repeat a digit in a run. The arrows show the selected runs and their current totals.',
+    19:'Use 1 through '+p.n+' exactly once in each row and column. Thick borders group cells into cages. Combine their numbers with the printed operation to reach the target. For subtraction and division, start with the larger number. A target alone gives the value of a single cell.',
+    20:'Read the first-person clue and choose the object that could be speaking. Try another answer whenever you like. Finish all cards to earn the puzzle reward.'
+  }
+  show(names[p.kind]+' rules')
+  const text=document.createElement('p')
+  text.textContent=help[p.kind]
+  panel.append(text,button('Resume',()=>dialog.close(),'primary'))
+}
 </script><script>function show(title){
   stopMarble()
   clearTimeout(timer)
@@ -1923,6 +2457,7 @@ document.addEventListener('keydown',e=>{
 }
 function choices(title,items,current,choose){
   const row=document.createElement('div')
+  if(title==='Puzzle')row.className='puzzlePicker'
   row.innerHTML='<h3>'+title+'</h3>'
   items.forEach((name,i)=>row.append(button(name,()=>choose(i),current===i?'active':'')))
   panel.append(row)
@@ -1932,7 +2467,22 @@ function options(draft={...state}){
   choices('Mode',modes,draft.mode,i=>{draft.mode=i;options(draft)})
   const description=['A new puzzle each time. Auto advances after a solve.','Choose a favorite puzzle.','Medium or harder, with no timer.','Large pictures saved after every move.','Play with color without a goal.']
   panel.append(description[draft.mode])
-  if(draft.mode===1)choices('Puzzle',names,draft.choice,i=>{draft.choice=i;options(draft)})
+  if(draft.mode===1){
+    const search=document.createElement('input')
+    search.type='search'
+    search.placeholder='Find a puzzle'
+    search.setAttribute('aria-label','Find a puzzle')
+    panel.append(search)
+    choices('Puzzle',names,draft.choice,i=>{
+      draft.choice=i
+      options(draft)
+      $('.startPuzzle').scrollIntoView({block:'nearest'})
+    })
+    search.oninput=()=>{
+      const query=search.value.toLowerCase().trim()
+      panel.querySelectorAll('.puzzlePicker button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(query))
+    }
+  }
   if(draft.mode===3)choices('Project',[names[0],names[10]],draft.project===10?1:0,i=>{
     draft.project=i?10:0
     options(draft)
