@@ -223,6 +223,97 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   main.tactile .frame,main.tactile #board{min-width:180px;min-height:180px}
   nav{padding:0}
 }
+.logicPlay{--size:min(88vw,43dvh,430px)}
+.logicPlay p{margin:4px 8px 9px;max-width:420px;font-size:14px}
+.logicPlay h1{margin:0}
+.logicPlay #board{color:#214b49;border-width:4px;touch-action:pan-y pinch-zoom}
+.logicPlay #top,.logicPlay #bottom{width:min(92vw,430px)}
+.logicPlay #tools{min-height:45px}
+.logicPlay #kitty{font-size:14px}
+.logicCell{position:relative;padding:0;border-radius:0;min-height:0;min-width:0;border:.5px solid #c1b79c;background:#fffaf0;font-size:clamp(14px,calc(var(--size)/var(--n)*.56),32px);font-weight:550;line-height:1;color:#21746e}
+.logicCell:disabled{opacity:1;color:#233d40;font-weight:750}
+.logicCell.related{background:#dceadf}
+.logicCell.current,.logicCell.current:hover:enabled{background:#f7cf89;outline:2px solid #b96431;outline-offset:-2px;z-index:1}
+.logicCell.conflict{color:#9a3022;text-decoration:underline wavy}
+.logicCell.boxLeft{border-left:2px solid #456c65}
+.logicCell.boxTop{border-top:2px solid #456c65}
+#board.crossword{background:linear-gradient(125deg,#335e58,#214745);gap:1px}
+.crossword .logicCell{border:0}
+.keypad,.clueStrip{display:flex;width:min(92vw,422px);align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:10px}
+.keypad button,.clueStrip button{padding:0;min-width:40px;min-height:43px;font-size:18px;background:#e8dec9;color:#214c49;border-radius:10px;box-shadow:0 2px #bdaa8955}
+.keypad:has(button:nth-child(8)) button{width:18%}
+.keypad.marks button{width:29%;font-size:15px}
+.clueStrip{margin:0 0 9px;flex-wrap:nowrap;font-size:15px}
+.clueStrip span{flex:1;line-height:1.25}
+.clueStrip button{font-size:25px}
+#board.anagram{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;background:linear-gradient(145deg,#f8ebcf 54%,#f3dfb9 54%);padding:12px}
+.anagram strong{display:block;margin:0;font-size:clamp(20px,4vw,28px)}
+.answerLine,.rack{display:flex;width:100%;gap:5px;justify-content:center;flex-wrap:wrap}
+.anagram :where(.rack,.answerLine) button{background:#fffaf1;padding:0;border-radius:5px;height:clamp(34px,6dvh,55px);font-size:21px;box-shadow:0 3px #b58f62;color:#2b504d}
+.anagram .rack button{background:linear-gradient(140deg,#397870 55%,#316b65 55%);color:white;box-shadow:0 3px #234c47}
+.anagram button:disabled{opacity:.55}
+.anagram :where(.rack,.answerLine) button:hover:enabled{background:#ae5d36;color:white}
+#board.nonogram{background:#eddfc4;font-size:clamp(10px,calc(var(--size)/(var(--n) + 3)*.48),16px)}
+.run{display:grid;place-items:center;white-space:pre;font-weight:700;line-height:1.08}
+.run.matched{color:#416f65;background:#c0d9bd}
+.nonogram .logicCell{font-size:1.3em}
+.nonogram .logicCell.ink,.nonogram .logicCell.ink:hover{background:linear-gradient(135deg,#25685d 50%,#2e7569 50%)}
+.nonogram .given:before{content:"";position:absolute;top:1px;left:1px;border:4px solid transparent;border-left-color:#e59743;border-top-color:#e59743}
+.red .keypad button,.red .clueStrip button{background:#561a14;color:#ffb38f}
+.red .keypad .active{outline:2px solid #ffb38f}
+.startPuzzle{position:sticky;bottom:0;box-shadow:0 3px 10px #462b2244}
+@media(max-width:540px) and (orientation:portrait){
+  .logicPlay{--size:clamp(215px,100dvh - 403px,90vw)}
+  .logicPlay:has(.anagram,.nonogram,.sudoku){--size:clamp(246px,100dvh - 351px,90vw)}
+  .logicPlay h1{font-size:29px}
+  .logicPlay .keypad button{min-width:37px}
+  .logicPlay .keypad:has(button:nth-child(7)) button{width:18%}
+  .logicPlay .keypad{gap:4px}
+  .logicPlay #board.anagram{padding:6px}
+  .logicPlay p{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  main.logicPlay{--size:min(45vw,86dvh)}
+  .logicPlay #top,.logicPlay #bottom,.keypad,.clueStrip{width:47vw}
+  .logicPlay p{margin:0 4px 4px}
+  .logicPlay .clueStrip{margin:0}
+  .keypad button,.clueStrip button{min-height:36px;min-width:32px}
+  .logicPlay h1{font-size:20px}
+}
+.logicPlay #board.nonogram,.nonogram .logicCell{touch-action:none}
+.logicPlay .magnified #board,.magnified .nonogram .logicCell{touch-action:pan-x pan-y pinch-zoom}
+.magnified .run,.magnified .corner{position:sticky;z-index:3;background:#eddfc4}
+.magnified .colRun,.magnified .corner{top:0}
+.magnified .rowRun,.magnified .corner{left:0}
+.magnified .corner{z-index:4}
+.magnified .run.matched{background:#c0d9bd}
+.magnified .logicCell{font-size:22px}
+.magnified .run{font-size:14px}
+.anagram .answerLine,.anagram .rack{display:grid;grid-template-columns:repeat(min(var(--n),5),1fr)}
+.anagram:has(.rack button:nth-child(6):last-child) :is(.answerLine,.rack){grid-template-columns:repeat(3,1fr)}
+.anagram:has(.rack button:nth-child(7)):not(:has(.rack button:nth-child(9))) :is(.answerLine,.rack){grid-template-columns:repeat(4,1fr)}
+.anagram :is(.answerLine,.rack) button{width:100%;max-width:65px;justify-self:center}
+@media(max-height:720px) and (orientation:portrait){
+  .logicPlay h1{font-size:23px}
+  .logicPlay #tools,.logicPlay #top,.logicPlay #bottom{min-height:34px}
+  .logicPlay #tools button,.logicPlay #top button,.logicPlay #bottom button{min-height:36px;padding-block:4px}
+  .logicPlay .keypad{margin-top:5px}
+  .logicPlay .keypad button{min-height:35px}
+  .logicPlay .clueStrip{font-size:13px;margin-bottom:4px}
+  .logicPlay .clueStrip button{min-height:34px}
+  .logicPlay p{font-size:12px;margin:2px 5px 5px}
+  main.logicPlay{--size:clamp(180px,100dvh - 394px,90vw)}
+  main.logicPlay:has(.anagram,.nonogram){--size:clamp(220px,100dvh - 333px,90vw)}
+  main.logicPlay:has(.sudoku){--size:clamp(196px,100dvh - 370px,90vw)}
+  .logicPlay:has(.crossword) p{display:none}
+  .anagram strong{font-size:17px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .logicPlay:has(.crossword) p{display:none}
+  .logicPlay #tools,.logicPlay #top,.logicPlay #bottom{min-height:35px}
+  .logicPlay #tools button,.logicPlay #top button,.logicPlay #bottom button{min-height:35px;padding-block:3px}
+  .logicPlay .keypad{margin-top:5px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -312,13 +403,13 @@ function cat(skin=0){
 }
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
-const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze']
+const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms']
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
 const state=JSON.parse(localStorage.getItem('paper1')||'null')||{
   credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
 }
-let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4]}
+let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3]}
 while(state.enabled.length<names.length)state.enabled.push(true)
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
 function save(){
@@ -388,6 +479,7 @@ function create(kind,level,mode,original){
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
   const record={seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
+  if(kind>=12)return makeLogic(record,original)
   if(kind>=10)return prepareBoard(record)
   return kind>=6?preparePuzzle(record):record
 }
@@ -401,6 +493,7 @@ function start(record){
     state.records.unshift(record)
   }
   stopMarble()
+  markMode=1
   trayPage=0
   zoomed=false
   picture=record.kind===10?painting(record.seed,true):null
@@ -422,6 +515,7 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
+  if(p.kind>=12)return logicSolved()
   if(p.kind===10)return p.pairs.length===p.tiles.length
   if(p.kind===11)return p.path.at(-1)===p.n*p.n-1
   if(p.kind>=6)return extraSolved()
@@ -476,6 +570,7 @@ function act(i){
 function hint(){
   if(p.done||p.mode===4)return
   preview=false
+  if(p.kind>=12)return logicHint()
   if(p.kind===10)return fitPiece(selected>=0?selected:p.tiles.find(i=>!p.pairs.includes(i)))
   if(p.kind>=6&&p.kind!==11)return extraHint()
   selected=-1
@@ -523,17 +618,18 @@ function render(){
   const scroll=oldFrame?[oldFrame.scrollLeft,oldFrame.scrollTop]:[0,0]
   const focused=play.contains(document.activeElement)?document.activeElement:null
   const focusIndex=focused?Array.from(play.querySelectorAll('button')).indexOf(focused):-1
-  play.className=p.kind>=10?'tactile':''
+  play.className=p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
   clearTimeout(timer)
   const {n,kind}=p
-  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.']
+  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
   $('#top').append(button(modes[p.mode]+'  ·  '+levels[p.level]+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
   const board=$('#board')
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
   if(kind===2)board.className='shades'
-  if(kind===10)drawJigsaw(board)
+  if(kind>=12)drawLogic(board)
+  else if(kind===10)drawJigsaw(board)
   else if(kind===11)drawMarble(board)
   else if(kind>=6)drawExtra(board)
   else p.tiles.forEach((value,i)=>{
@@ -569,6 +665,10 @@ function render(){
     if(kind===6)kitty.style.left=(p.spot%n+.82)*100/n+'%'
     kitty.style.top=kind>=8?'91%':(kind===2?78:(Math.floor(p.spot/n)+.5)*100/n)+'%'
     if(kind===11){kitty.style.left='97%';kitty.style.top='3%'}
+    if(kind>=12){
+      kitty.style.left=kind===14?'90%':'1%'
+      kitty.style.top=kind===14?'7%':'1%'
+    }
     board.append(kitty)
   }
   const tools=$('#tools')
@@ -581,8 +681,17 @@ function render(){
     tools.append(back)
     if(p.mode!==4)tools.append(button('✧ Hint',hint))
   }else tools.append(button('Play again',()=>replay(p)))
-  if(kind===10||n>=7&&[0,1,3,4,5,6].includes(kind))enableZoom(board,tools,scroll)
+  if(kind===10||n>=7&&[0,1,3,4,5,6,12,13,15].includes(kind))enableZoom(board,tools,scroll)
   $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
+  if(zoomed&&(kind===12||kind===13)&&!p.done){
+    const frame=$('.frame')
+    const cell=$('#cell'+p.cursor)
+    if(cell){
+      const box=cell.getBoundingClientRect(),view=frame.getBoundingClientRect()
+      if(box.left<view.left||box.right>view.right)frame.scrollLeft+=box.left-view.left-view.width/2
+      if(box.top<view.top||box.bottom>view.bottom)frame.scrollTop+=box.top-view.top-view.height/2
+    }
+  }
   if(focusIndex>=0){
     const replacement=document.getElementById(focused.id)||play.querySelectorAll('button')[focusIndex]
     replacement?.focus({preventScroll:true})
@@ -1309,6 +1418,503 @@ function drawMarble(board){
     frame=requestAnimationFrame(tick)
   }
 }
+</script><script>const clueBook={
+  CAT:'A pet that purrs',PAW:'A furry foot',NAP:'A short sleep',TEA:'A drink made by steeping leaves',
+  SUN:'Our nearest star',BEE:'Honey maker',OWL:'A bird that hoots',FOX:'Bushy-tailed woodland canine',
+  SEA:'A large body of salt water',ICE:'Frozen water',SKY:'Where clouds drift',BUD:'An unopened flower',
+  FIN:'A fish uses this to steer',NUT:'A squirrel’s snack',DEN:'A bear’s hideaway',LOG:'A cut tree trunk',
+  MOSS:'Velvety green ground cover',LEAF:'A maple has one on its stem',PINE:'An evergreen with needles',
+  MOON:'Earth’s natural satellite',FISH:'Swimmer with gills',MILK:'What a calf drinks',YARN:'Knitting material',
+  PURR:'A contented cat’s rumble',BIRD:'A feathered animal',FERN:'A plant with fronds',POND:'A small lake',
+  RAIN:'Drops from the clouds',STAR:'A point of light in the night sky',SNOW:'Flakes that fall in winter',
+  DAWN:'First light of day',KITE:'A toy flown on a string',BOAT:'A small vessel on water',NEST:'A bird’s home',
+  ROSE:'A flower with thorns',TAIL:'A cat flicks this',LAKE:'Water surrounded by land',WIND:'Moving air',
+  TREE:'A plant with a trunk',FOLD:'Bend paper along a crease',SAND:'Tiny grains on a beach',BELL:'It rings when struck',
+  CLOUD:'A white puff in the sky',RIVER:'Water flowing to the sea',SHELL:'A snail’s portable shelter',
+  LOTUS:'A water flower with broad leaves',MAPLE:'A tree tapped for syrup',HONEY:'Sweet food made by bees',
+  PAPER:'What origami starts with',PEACH:'A fuzzy fruit with a pit',STONE:'A small rock',BLOOM:'What flowers do in spring',
+  ACORN:'An oak tree’s seed',DAISY:'Flower with a golden center',OTTER:'A playful river mammal',
+  CRANE:'A tall bird often folded from paper',OCEAN:'The Pacific is one',TIGER:'A striped big cat',
+  KITTEN:'A baby cat',GARDEN:'A place to grow flowers',PILLOW:'A soft place to rest your head',
+  BAMBOO:'A panda’s favorite food',STREAM:'A small flowing waterway',FOREST:'A large area covered in trees',
+  CANDLE:'Wax with a wick',WINTER:'The coldest season',SUNSET:'When the sun dips below the horizon',
+  PETALS:'Colorful parts of a flower',MEADOW:'An open grassy field',BASKET:'A woven container',
+  ORIGAMI:'The art of folding paper',LANTERN:'A portable light with a cover',BLANKET:'A warm bed covering',
+  WHISKER:'A stiff hair beside a cat’s nose',CUSHION:'A soft pad for a chair',RAINBOW:'An arc of colors after rain',
+  SUNRISE:'The sun appearing in the morning',SEASIDE:'Land beside the ocean',FEATHER:'Part of a bird’s plumage',
+  MOUNTAIN:'A very high landform',SNOWDROP:'A small white flower of early spring',CAMPFIRE:'A place to toast marshmallows',
+  HONEYBEE:'A hive pollinator',RAINDROP:'A single bead of falling rain',SQUIRREL:'A tree climber that stores acorns',
+  BUTTERFLY:'A caterpillar grows into one',SUNFLOWER:'Tall yellow bloom with edible seeds',
+  SANCTUARY:'A safe refuge for animals',MOONLIGHT:'A silvery glow at night',DRAGONFLY:'A pond insect with four long wings',
+  WATERFALL:'A river cascading over a ledge',STARLIGHT:'A distant twinkle from the night sky'
+}
+
+function crossword(r,rand){
+  const n=r.n=[5,7,8,9,11,13][r.level]
+  const target=[3,5,7,9,12,16][r.level]
+  const vocabulary=Object.keys(clueBook).filter(word=>word.length<=Math.min(n,5+r.level))
+  let best=[]
+  for(let attempt=0;attempt<8&&best.length<target;attempt++){
+    const cells=range(n*n).map(()=>'')
+    const entries=[]
+    const words=shuffle([...vocabulary],rand)
+    function place(word,x,y,vertical){
+      const dx=vertical?0:1,dy=1-dx
+      const read=(a,b)=>a>=0&&b>=0&&a<n&&b<n?cells[a+b*n]:null
+      if(read(x-dx,y-dy)||read(x+dx*word.length,y+dy*word.length))return false
+      const line=[]
+      for(let j=0;j<word.length;j++){
+        const a=x+j*dx,b=y+j*dy,c=read(a,b)
+        if(c===null||c&&c!==word[j])return false
+        if(c&&entries.some(e=>e.vertical===vertical&&e.line.includes(a+b*n)))return false
+        if(!c&&(read(a+dy,b+dx)||read(a-dy,b-dx)))return false
+        line.push(a+b*n)
+      }
+      if(line.every(i=>cells[i]))return false
+      line.forEach((i,j)=>cells[i]=word[j])
+      entries.push({line,vertical,clue:clueBook[word]})
+      return true
+    }
+    const first=words.pop()
+    place(first,Math.floor((n-first.length)/2),Math.floor(n/2),false)
+    for(const word of words){
+      if(entries.length===target)break
+      const anchors=shuffle(entries.flatMap(e=>e.line.map(i=>({i,vertical:!e.vertical}))),rand)
+      anchors.some(({i,vertical})=>{
+        for(let j=0;j<word.length;j++){
+          if(word[j]!==cells[i])continue
+          if(place(word,i%n-(vertical?0:j),Math.floor(i/n)-(vertical?j:0),vertical))return true
+        }
+        return false
+      })
+    }
+    if(entries.length>best.length){
+      best=entries
+      r.answer=cells
+    }
+  }
+  r.entries=best
+  r.tiles=r.answer.map(()=>'')
+}
+
+function sudokuGroups(n){
+  const h=n===9?3:2,w=n/h
+  const groups=[]
+  for(let i=0;i<n;i++){
+    groups.push(range(n).map(j=>i*n+j),range(n).map(j=>j*n+i))
+    groups.push(range(n).map(j=>(Math.floor(i/h)*h+Math.floor(j/w))*n+i%h*w+j%w))
+  }
+  return groups
+}
+
+// Each removal must leave a complete sequence of forced single candidates.
+function singlesSolve(grid,peers,n){
+  const work=grid.slice()
+  let changed=true
+  while(changed){
+    changed=false
+    for(let i=0;i<work.length;i++){
+      if(work[i])continue
+      let mask=(1<<n)-1
+      for(const j of peers[i])if(work[j])mask&=~(1<<(work[j]-1))
+      if(mask&&!(mask&(mask-1))){
+        work[i]=Math.log2(mask)+1
+        changed=true
+      }
+    }
+  }
+  return work.every(Boolean)
+}
+
+function sudoku(r,rand){
+  const n=r.n=[4,6,9,9,9,9][r.level]
+  const h=n===9?3:2,w=n/h
+  const permute=size=>shuffle(range(n/size),rand).flatMap(group=>shuffle(range(size),rand).map(i=>group*size+i))
+  const rows=permute(h),cols=permute(w),digits=shuffle(range(n),rand)
+  r.answer=rows.flatMap(y=>cols.map(x=>digits[(y*w+Math.floor(y/h)+x)%n]+1))
+  const groups=sudokuGroups(n)
+  const peers=range(n*n).map(i=>[...new Set(groups.filter(g=>g.includes(i)).flat())])
+  r.tiles=r.answer.slice()
+  let blanks=[4,13,28,39,45,50][r.level]
+  for(const i of shuffle(range(n*n),rand)){
+    r.tiles[i]=0
+    if(!singlesSolve(r.tiles,peers,n))r.tiles[i]=r.answer[i]
+    else if(--blanks===0)break
+  }
+  r.fixed=r.tiles.map(Boolean)
+}
+
+function runs(values){
+  const lengths=[]
+  let count=0
+  for(const v of [...values,0]){
+    if(v===1)count++
+    else if(count){lengths.push(count);count=0}
+  }
+  return lengths.length?lengths:[0]
+}
+
+function pictureLines(n){
+  return [...range(n).map(i=>range(n).map(j=>i*n+j)),...range(n).map(i=>range(n).map(j=>j*n+i))]
+}
+
+function lineOptions(n,lengths){
+  if(!lengths[0])return [Array(n).fill(-1)]
+  const result=[]
+  function append(prefix,k){
+    if(k===lengths.length){
+      result.push(prefix.concat(Array(n-prefix.length).fill(-1)))
+      return
+    }
+    const space=lengths.slice(k).reduce((a,b)=>a+b)+lengths.length-k-1
+    for(let start=prefix.length;start<=n-space;start++){
+      const next=prefix.concat(Array(start-prefix.length).fill(-1),Array(lengths[k]).fill(1))
+      if(k<lengths.length-1)next.push(-1)
+      append(next,k+1)
+    }
+  }
+  append([],0)
+  return result
+}
+
+function nonogram(r,rand){
+  const n=r.n=[5,6,7,8,10,12][r.level]
+  const patterns=[
+    (x,y)=>y>.12&&y<.92&&x<.9&&(y>.38||x>.18&&(x<.68||y>.25))&&x<1.7*(1-y),
+    (x,y)=>y>.08&&y<.9&&x<.88&&(y>.34||x>1.1-y*2)&&!(y>.42&&y<.61&&x>.32&&x<.64),
+    (x,y)=>y<.78?x<y*1.2:x<.21,
+    (x,y)=>x*x+(y-.5)**2*4<.93&&(x>.38||y<.31||y>.66),
+    (x,y)=>x<.17||Math.abs(y-.5)<.12||Math.abs(x+2*y-1)<.17||Math.abs(x-2*y+1)<.17,
+    (x,y)=>y<.48?x<y*2:y<.92&&x<.74&&(x>.18||y<.65)
+  ]
+  const petals=3+Math.floor(rand()*5)
+  const phase=rand()*Math.PI
+  patterns.push(
+    (x,y)=>Math.hypot(x,y*2-1)<.68+.26*Math.cos(petals*Math.atan2(y*2-1,x)+phase),
+    (x,y)=>Math.abs(x-.48)<.42*Math.abs(Math.sin(y*6))||x<.14&&y>.14&&y<.86,
+    (x,y)=>x<.78&&y>.6&&y<.9||x<.16&&y>.1&&y<.7||x<.8&&Math.abs(y-.45)<.08,
+    (x,y)=>x<.15&&y<.8||y>.18&&y<.8&&Math.abs(x-.42)<.32*Math.sin(y*4)
+  )
+  const draw=patterns[Math.floor(rand()*patterns.length)]
+  const stretch=.9+rand()*.2
+  r.answer=range(n*n).map(i=>draw(Math.abs((i%n+.5)/n*2-1)*stretch,(Math.floor(i/n)+.5)/n)?1:-1)
+  const lines=pictureLines(n)
+  r.clues=lines.map(line=>runs(line.map(i=>r.answer[i])))
+  const options=r.clues.map(clue=>lineOptions(n,clue))
+  const known=Array(n*n).fill(0)
+  r.tiles=known.slice()
+  // Supply one starting square whenever row/column deduction stalls.
+  while(known.includes(0)){
+    let changed=false
+    lines.forEach((line,k)=>{
+      const choices=options[k].filter(row=>line.every((i,j)=>!known[i]||known[i]===row[j]))
+      line.forEach((i,j)=>{
+        if(!known[i]&&choices.every(row=>row[j]===choices[0][j])){
+          known[i]=choices[0][j]
+          changed=true
+        }
+      })
+    })
+    if(!changed){
+      const i=known.indexOf(0)
+      known[i]=r.tiles[i]=r.answer[i]
+    }
+  }
+  r.fixed=r.tiles.map(Boolean)
+}
+
+function makeLogic(r,original){
+  if(original?.version===1){
+    const copy=structuredClone(original)
+    return {...copy,tiles:copy.initial.slice(),date:r.date,done:false,found:false,pairs:[],rot:[],cursor:undefined,entry:0}
+  }
+  const rand=randomSeed(r.seed)
+  r.version=1
+  r.rot=[]
+  if(r.kind===12)crossword(r,rand)
+  if(r.kind===13)sudoku(r,rand)
+  if(r.kind===14){
+    const words=Object.keys(clueBook).filter(word=>word.length===4+r.level)
+    const word=words[Math.floor(rand()*words.length)]
+    r.answer=[...word]
+    r.n=word.length
+    r.clue=clueBook[word]
+    r.bank=shuffle([...word],rand)
+    if(r.bank.join('')===word)r.bank.push(r.bank.shift())
+    r.tiles=Array(r.n).fill('')
+  }
+  if(r.kind===15)nonogram(r,rand)
+  r.initial=r.tiles.slice()
+  return r
+}
+</script><script>function logicSolved(){
+  return p.answer.every((v,i)=>p.tiles[i]===v||p.kind===15&&v===-1&&!p.tiles[i])
+}
+
+function chooseEntry(index){
+  p.entry=(index+p.entries.length)%p.entries.length
+  const line=p.entries[p.entry].line
+  p.cursor=line.find(i=>!p.tiles[i])??line[0]
+}
+
+function logicHint(){
+  const wrong=i=>p.tiles[i]!==p.answer[i]&&!(p.kind===15&&p.answer[i]===-1&&!p.tiles[i])
+  let i=p.cursor
+  if(p.kind===12)i=p.entries[p.entry].line.find(wrong)
+  if(i==null||!wrong(i))i=p.answer.findIndex((_,j)=>wrong(j))
+  if(i<0)return
+  snapshot()
+  if(p.kind===14){
+    const j=p.tiles.findIndex((v,j)=>v===p.answer[i]&&v!==p.answer[j])
+    if(j>=0)p.tiles[j]=p.tiles[i]
+  }
+  p.tiles[i]=p.answer[i]
+  advanceCursor(i)
+  commit()
+}
+
+function advanceCursor(i){
+  if(p.kind===12){
+    const active=p.entries[p.entry].line
+    const next=active.find(j=>j>i&&!p.tiles[j])??active.find(j=>!p.tiles[j])
+    if(next!=null)p.cursor=next
+    else{
+      const other=p.entries.findIndex(e=>e.line.some(j=>!p.tiles[j]))
+      if(other>=0)chooseEntry(other)
+    }
+  }else if(p.kind===13){
+    const next=p.tiles.findIndex((v,j)=>!v&&j>i)
+    p.cursor=next>=0?next:p.tiles.indexOf(0)
+    if(p.cursor<0)p.cursor=i
+  }
+}
+
+function enterValue(value){
+  const i=p.cursor
+  if(p.done||i==null||p.fixed?.[i]||p.tiles[i]===value)return
+  snapshot()
+  p.tiles[i]=value
+  if(value)advanceCursor(i)
+  commit()
+}
+
+function selectSquare(i){
+  if(p.done||p.fixed?.[i])return
+  if(p.kind===12){
+    const matches=p.entries.flatMap((e,k)=>e.line.includes(i)?[k]:[])
+    if(!matches.includes(p.entry))p.entry=matches[0]
+    else if(i===p.cursor&&matches.length>1)p.entry=matches.find(j=>j!==p.entry)
+  }
+  p.cursor=i
+  render()
+}
+
+function keypad(parent,values){
+  const keys=document.createElement('div')
+  keys.className='keypad'
+  for(const v of values)keys.append(button(v,()=>enterValue(v)))
+  const erase=button('⌫',()=>enterValue(p.kind===12?'':0))
+  erase.setAttribute('aria-label','Clear square')
+  keys.append(erase)
+  parent.after(keys)
+}
+
+function drawNumbers(board){
+  const {tiles,n}=p
+  const cross=p.kind===12
+  board.className=cross?'crossword':'sudoku'
+  if(cross&&p.cursor==null)chooseEntry(p.entry??0)
+  if(p.cursor==null)p.cursor=tiles.indexOf(0)
+  const entry=cross?p.entries[p.entry]:null
+  const group=cross?entry.line:sudokuGroups(n).filter(line=>line.includes(p.cursor)).flat()
+  const conflicts=new Set()
+  if(!cross){
+    for(const line of sudokuGroups(n)){
+      for(const i of line)if(tiles[i]&&line.some(j=>j!==i&&tiles[j]===tiles[i]))conflicts.add(i)
+    }
+  }
+  tiles.forEach((value,i)=>{
+    if(cross&&!p.answer[i]){
+      board.append(document.createElement('span'))
+      return
+    }
+    const b=button(value||'',()=>selectSquare(i),'logicCell')
+    b.id='cell'+i
+    b.disabled=p.done||p.fixed?.[i]
+    if(!p.done&&group.includes(i))b.classList.add('related')
+    if(!p.done&&p.cursor===i)b.classList.add('current')
+    if(conflicts.has(i))b.classList.add('conflict')
+    if(!cross){
+      if(i%n&&i%(n===4?2:3)===0)b.classList.add('boxLeft')
+      if(i&&i%(n*(n===9?3:2))<n&&i>=n)b.classList.add('boxTop')
+    }
+    b.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+', column '+(i%n+1)+', '+(value||'blank')+(conflicts.has(i)?', repeated':''))
+    board.append(b)
+  })
+  if(p.done)return
+  if(cross&&p.answer.every((v,i)=>!v||tiles[i]))$('main p').textContent='Review the crossings or use a hint.'
+  if(cross){
+    const clue=document.createElement('div')
+    clue.className='clueStrip'
+    const text=document.createElement('span')
+    text.textContent=(p.entry+1)+'/'+p.entries.length+(entry.vertical?' ↓ ':' → ')+entry.clue+' ('+entry.line.length+')'
+    text.setAttribute('aria-live','polite')
+    for(const step of [-1,1]){
+      const control=button(step<0?'‹':'›',()=>{chooseEntry(p.entry+step);render()})
+      control.setAttribute('aria-label',step<0?'Previous clue':'Next clue')
+      if(step===1)clue.append(text)
+      clue.append(control)
+    }
+    board.before(clue)
+    const letters=new Set(entry.line.map(i=>p.answer[i]))
+    const filler=shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],randomSeed(p.seed+p.entry))
+    while(letters.size<Math.max(7,entry.line.length))letters.add(filler.pop())
+    keypad(board,[...letters].sort())
+  }else{
+    $('main p').textContent='Use 1–'+n+' once in each row, column and box.'
+    keypad(board,range(n).map(i=>i+1))
+  }
+}
+
+function availableLetters(){
+  const bank=p.bank.slice()
+  for(const v of p.tiles)if(v)bank[bank.indexOf(v)]=''
+  return bank
+}
+
+function addLetter(v){
+  if(!v||p.done)return
+  const i=p.tiles.indexOf('')
+  if(i<0)return say('Tap a letter above to return it')
+  snapshot()
+  p.tiles[i]=v
+  commit()
+}
+
+function returnLetter(i){
+  if(!p.tiles[i]||p.done)return
+  snapshot()
+  p.tiles[i]=''
+  commit()
+}
+
+function drawAnagram(board){
+  board.className='anagram'
+  const clue=document.createElement('strong')
+  clue.textContent=p.clue
+  if(!p.done&&p.tiles.every(Boolean))$('main p').textContent='Try a different order. Tap a letter to return it.'
+  board.append(clue)
+  for(const [row,letters] of [p.tiles,availableLetters()].entries()){
+    const strip=document.createElement('div')
+    strip.className=row?'rack':'answerLine'
+    letters.forEach((letter,i)=>{
+      const b=button(letter,()=>row?addLetter(letter):returnLetter(i))
+      b.disabled=!letter||p.done
+      b.setAttribute('aria-label',(row?'Use ':'Return ')+(letter||'blank'))
+      strip.append(b)
+    })
+    board.append(strip)
+  }
+}
+
+function enablePainting(board){
+  let stroke=null
+  board.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0||!e.target.matches('.logicCell:enabled'))return
+    const index=Number(e.target.id.slice(4))
+    const value=p.tiles[index]===markMode?0:markMode
+    stroke={value,visited:new Set([index])}
+    board.setPointerCapture(e.pointerId)
+  }
+  board.onpointermove=e=>{
+    if(!stroke||!board.hasPointerCapture(e.pointerId))return
+    const b=document.elementFromPoint(e.clientX,e.clientY)
+    if(!b?.matches('.logicCell:enabled')||!board.contains(b))return
+    stroke.visited.add(Number(b.id.slice(4)))
+    if(stroke.visited.size>1){
+      for(const i of stroke.visited){
+        const cell=$('#cell'+i)
+        cell.classList.toggle('ink',stroke.value===1)
+        cell.textContent=stroke.value===-1?'×':''
+      }
+    }
+  }
+  board.onpointerup=e=>{
+    if(!stroke||!board.hasPointerCapture(e.pointerId))return
+    const {value,visited}=stroke
+    stroke=null
+    snapshot()
+    for(const i of visited)p.tiles[i]=value
+    commit()
+  }
+  board.onpointercancel=()=>{stroke=null;render()}
+}
+
+function markSquare(i,mark){
+  if(p.done||p.fixed[i]||p.tiles[i]===mark)return
+  snapshot()
+  p.tiles[i]=mark
+  commit()
+}
+
+let markMode=1
+function drawNonogram(board){
+  const {n,tiles,clues}=p
+  board.className='nonogram'
+  const depth=Math.max(...clues.map(c=>c.length))
+  const tracks='minmax('+depth+'em,'+Math.max(1.4,depth*.63)+'fr) repeat('+n+',1fr)'
+  board.style.gridTemplateColumns=board.style.gridTemplateRows=tracks
+  const corner=document.createElement('span')
+  corner.className='corner'
+  board.append(corner)
+  const lines=pictureLines(n)
+  function clue(index){
+    const span=document.createElement('span')
+    span.textContent=clues[index].join(index<n?' ':'\n')
+    span.className=index<n?'run rowRun':'run colRun'
+    if(runs(lines[index].map(i=>tiles[i])).join()===clues[index].join())span.classList.add('matched')
+    board.append(span)
+  }
+  for(let i=n;i<n*2;i++)clue(i)
+  tiles.forEach((v,i)=>{
+    if(i%n===0)clue(i/n)
+    const b=button(v===-1&&!p.done?'×':'',event=>{
+      if(zoomed||event.detail===0)markSquare(i,v===markMode?0:markMode)
+    },'logicCell')
+    b.id='cell'+i
+    if(v===1)b.classList.add('ink')
+    b.disabled=p.fixed[i]||p.done
+    if(p.fixed[i])b.classList.add('given')
+    b.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+' clue '+clues[Math.floor(i/n)].join(', ')+', column '+(i%n+1)+' clue '+clues[n+i%n].join(', ')+(v===1?', filled':v===-1?', crossed out':', empty'))
+    board.append(b)
+  })
+  if(p.done)return
+  if(!zoomed)enablePainting(board)
+  const keys=document.createElement('div')
+  keys.className='keypad marks'
+  for(const [mark,label] of [[1,'Fill'],[-1,'× Empty'],[0,'Erase']]){
+    keys.append(button(label,()=>{markMode=mark;render()},markMode===mark?'active':''))
+  }
+  board.after(keys)
+}
+
+function drawLogic(board){
+  if(p.kind===14)drawAnagram(board)
+  else if(p.kind===15)drawNonogram(board)
+  else drawNumbers(board)
+}
+
+document.addEventListener('keydown',e=>{
+  if(!p||p.done||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
+  const key=e.key.toUpperCase()
+  const clear=key==='BACKSPACE'||key==='DELETE'
+  if(p.kind===12&&(/^[A-Z]$/.test(key)||clear))enterValue(clear?'':key)
+  else if(p.kind===13&&(clear||/^[1-9]$/.test(key)&&Number(key)<=p.n))enterValue(clear?0:Number(key))
+  else if(p.kind===14&&clear)returnLetter(p.tiles.findLastIndex(Boolean))
+  else if(p.kind===14&&availableLetters().includes(key))addLetter(key)
+  else return
+  e.preventDefault()
+})
 </script><script>function show(title){
   stopMarble()
   clearTimeout(timer)
@@ -1333,7 +1939,7 @@ function options(draft={...state}){
   })
   const minimum=[0,0,2,4,0][draft.mode]
   choices('Difficulty',levels.slice(minimum),Math.max(0,draft.level-minimum),i=>{draft.level=i+minimum;options(draft)})
-  panel.append(button('Start puzzle',()=>{Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level});dialog.close();save();start()},'primary'))
+  panel.append(button('Start puzzle',()=>{Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level});dialog.close();save();start()},'primary startPuzzle'))
 }
 function settings(){
   show('Settings')
@@ -1372,7 +1978,7 @@ $('#library').onclick=()=>library()
 $('#feed').onclick=()=>options()
 let touch
 play.addEventListener('touchstart',e=>{
-  const blocked=e.target.closest('.tray,.marble,.magnified,.steering')
+  const blocked=e.target.closest('.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.logicPlay #board')
   touch=e.touches.length===1&&!blocked?e.touches[0].clientY:null
 })
 play.addEventListener('touchend',e=>{
