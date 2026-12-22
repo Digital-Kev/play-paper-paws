@@ -396,6 +396,68 @@ section li{margin-bottom:12px}
   .logicPlay:has(.matches) .clueStrip{min-height:46px}
   .matches strong{font-size:10px}
 }
+.motionPlay{--size:min(91vw,48dvh,470px)}
+.motionPlay h1{font-size:clamp(24px,7.5vw,40px)}
+.motionStatus{font-size:14px;font-weight:600;margin:10px 0 1px;min-height:20px}
+.motionPlay #board{container-type:inline-size;border:5px solid #fff9e9}
+#board.gears,#board.knots{display:block;background:repeating-linear-gradient(45deg,#a27d5210 0 1px,transparent 1px 12px),radial-gradient(ellipse,#fff6df,#e4c899)}
+.gear,.peg{position:absolute;padding:0;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.gear{filter:drop-shadow(1px 4px 1px #54372855);container-type:inline-size}
+.gear:before{content:"";position:absolute;top:-4%;width:10%;height:10%;background:#863b2b;clip-path:polygon(0 0,100% 0,50% 100%)}
+.gear .cog{position:absolute;inset:0;background:repeating-conic-gradient(from 15deg,#c86940 0deg 30deg,#df9760 30deg 60deg)}
+.gear .cog:before{content:"";position:absolute;inset:13%;background:linear-gradient(135deg,#b64e2e 50%,#9c442d 50%);border-radius:50%;border:2px solid #f2c181}
+.gear.aligned .cog{background:repeating-conic-gradient(#468477 0deg 30deg,#689e91 30deg 60deg)}
+.gear.aligned .cog:before{background:linear-gradient(135deg,#265a52 50%,#1b4d49 50%)}
+.gear .cog:after{content:"";position:absolute;inset:12% 41% 64%;background:#fff4c8;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.gear b{z-index:1;display:grid;place-items:center;color:#533a26;font:700 18cqw Georgia;background:#ffe1a6;width:30cqw;height:30cqw;border-radius:50%}
+.motionPlay #board button:disabled{opacity:1}
+#board.slides{background:#846044;gap:1.3%;padding:1.5%;box-shadow:inset 0 2px 9px #49392666}
+.sliderTile{border-radius:8%;padding:0;font:600 calc(44cqw / var(--n)) Georgia;color:#653d28;background:linear-gradient(135deg,#ffedbc 50%,#f8d396 50%);box-shadow:inset 0 -3px #ba7f4b,0 2px 3px #5e432d}
+.sliderTile.ordered{color:#174f4b;background:linear-gradient(135deg,#c0dbbf 50%,#9dc8ae 50%);box-shadow:inset 0 -3px #588773,0 2px 3px #5e432d}
+.sliderTile.space{background:transparent;box-shadow:none}
+.sliderTile:enabled:hover{background:#fff4d7!important}
+.sliderTile:enabled{outline:2px solid #fff7df;outline-offset:-4px}
+.peg{width:clamp(34px,14cqw,65px);touch-action:none;cursor:grab;background:radial-gradient(circle at 35% 30%,#fff9e2 0 8%,#e59956 10% 35%,#ab5236 60%);border:3px solid #fff4d6;box-shadow:0 3px 4px #69422c77}
+.peg:enabled:hover,.peg.selected{background:#24675f!important}
+.peg:active{z-index:5;cursor:grabbing}
+#board.knots{touch-action:none;overflow:hidden}
+#board.illusion{display:block;background:#ffedc6}
+.lens{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;width:min(94vw,450px);margin-top:5px}
+.lens input{width:96%;height:40px;accent-color:#24675f;touch-action:pan-y}
+.lens button{min-height:44px;flex:1;padding:4px 2px;background:#e5d8b9;color:#244947;border-radius:10px;font-size:14px}
+.red .lens button{color:#ffc4a1;background:#581b10}
+.red .lens input{accent-color:#8a291d}
+#board.differences{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:5px;background:#fff9e9}
+.village{display:grid;position:relative;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr)}
+.detail{padding:0;position:relative;border-radius:50%}
+.detail.circled:after{content:"";position:absolute;inset:4%;border:3px solid #fff7cd;outline:2px solid #184b4b;border-radius:50%}
+.motionPlay #tools button{min-width:54px}
+@media(orientation:portrait) and (max-width:540px){
+  main.motionPlay{--size:clamp(224px,100dvh - 358px,92vw)}
+  main.motionPlay:has(.illusion){--size:clamp(193px,100dvh - 405px,89vw)}
+  .motionPlay #tools button{padding-inline:10px}
+}
+@media(max-height:680px) and (orientation:portrait){
+  main.motionPlay{--size:clamp(222px,100dvh - 333px,92vw)}
+  main.motionPlay:has(.illusion){--size:clamp(190px,100dvh - 386px,90vw)}
+  .motionPlay h1{font-size:23px}
+  .motionPlay .lens button{min-height:38px;font-size:12px}
+  .motionPlay .lens input{height:32px}
+  .motionStatus{margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  main.motionPlay{--size:min(45vw,86dvh)}
+  .motionPlay .lens{width:48vw}
+  .lens button{min-height:38px;font-size:12px}
+  .motionPlay h1{font-size:22px}
+}
+.filters{display:flex;gap:3px;flex-wrap:wrap}
+.filters button{font-size:13px;line-height:1.1;margin:0;padding:9px 8px;min-height:40px;flex:1}
+.filters+.puzzlePicker h3{display:none}
+.filters+.puzzlePicker{margin-top:10px}
+.slides .sliderTile:enabled{touch-action:none}
+.motionPlay .magnified .sliderTile:enabled{touch-action:pan-x pan-y pinch-zoom}
+@media(max-width:370px){.filters button{font-size:12px;padding-inline:4px}}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -485,13 +547,13 @@ function cat(skin=0){
 }
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
-const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles']
+const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference']
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
 const state=JSON.parse(localStorage.getItem('paper1')||'null')||{
   credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
 }
-let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3]}
+let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3]}
 while(state.enabled.length<names.length)state.enabled.push(true)
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
 function save(){
@@ -561,6 +623,7 @@ function create(kind,level,mode,original){
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
   const record={seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
+  if(kind>=21)return makeMotion(record,original)
   if(kind>=12)return makeLogic(record,original)
   if(kind>=10)return prepareBoard(record)
   return kind>=6?preparePuzzle(record):record
@@ -600,6 +663,7 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
+  if(p.kind>=21)return motionSolved()
   if(p.kind===17)return p.answer.every((v,i)=>v!==1||p.tiles[i]===1)
   if(p.kind>=12)return logicSolved()
   if(p.kind===10)return p.pairs.length===p.tiles.length
@@ -656,6 +720,7 @@ function act(i){
 function hint(){
   if(p.done||p.mode===4)return
   preview=false
+  if(p.kind>=21)return motionHint()
   if(p.kind>=16)return deductionHint()
   if(p.kind>=12)return logicHint()
   if(p.kind===10)return fitPiece(selected>=0?selected:p.tiles.find(i=>!p.pairs.includes(i)))
@@ -705,17 +770,18 @@ function render(){
   const scroll=oldFrame?[oldFrame.scrollLeft,oldFrame.scrollTop]:[0,0]
   const focused=play.contains(document.activeElement)?document.activeElement:null
   const focusIndex=focused?Array.from(play.querySelectorAll('button')).indexOf(focused):-1
-  play.className=p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
+  play.className=p.kind>=21?'logicPlay motionPlay':p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
   clearTimeout(timer)
   const {n,kind}=p
-  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?']
+  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
   $('#top').append(button(modes[p.mode]+'  ·  '+levels[p.level]+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
   const board=$('#board')
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
   if(kind===2)board.className='shades'
-  if(kind===16||kind===20)drawCards(board)
+  if(kind>=21)drawMotion(board)
+  else if(kind===16||kind===20)drawCards(board)
   else if(kind===17)drawMatches(board)
   else if(kind===18||kind===19)drawArithmetic(board)
   else if(kind>=12)drawLogic(board)
@@ -775,7 +841,7 @@ function render(){
   }else tools.append(button('Play again',()=>replay(p)))
   const largeBoard=n>=7&&[0,1,3,4,5,6,12,13,15].includes(kind)
   const denseClues=n>=5&&[17,18,19].includes(kind)
-  if(kind===10||largeBoard||denseClues)enableZoom(board,tools,scroll)
+  if(kind===10||largeBoard||denseClues||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
   $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
   if(zoomed&&[12,13,18,19].includes(kind)&&!p.done){
     const frame=$('.frame')
@@ -2442,12 +2508,493 @@ function showRules(){
     17:'Each cat picked one toy. Each toy belongs to one cat. Left and right refer to the order of the toy columns. Neighbors are in adjacent columns. Tap Match to place a check, or Rule out to mark an impossible pair. Only the checks are required.',
     18:'Use digits 1 to 9. The top right number in a dark square gives the sum to its right. The bottom left number gives the sum below it. A run stops at a dark square or the edge. Never repeat a digit in a run. The arrows show the selected runs and their current totals.',
     19:'Use 1 through '+p.n+' exactly once in each row and column. Thick borders group cells into cages. Combine their numbers with the printed operation to reach the target. For subtraction and division, start with the larger number. A target alone gives the value of a single cell.',
-    20:'Read the first-person clue and choose the object that could be speaking. Try another answer whenever you like. Finish all cards to earn the puzzle reward.'
+    20:'Read the first-person clue and choose the object that could be speaking. Try another answer whenever you like. Finish all cards to earn the puzzle reward.',
+    21:'Tap a gear to turn its pointer clockwise by one step. The next numbered gear turns one step in the opposite direction. Earlier gears stay put. Start with gear 1 and point every marker straight up.',
+    22:'Tap a number beside the empty square or slide it toward the gap. Arrange the numbers from left to right, top to bottom, leaving the lower right corner empty. Hint retraces one move along a known path to the solution.',
+    23:'Drag a peg onto another peg, or tap two pegs to swap their connections. Rust threads cross another thread. Keep rearranging the loop until every thread is clear.',
+    24:'Move the slider slowly to line up the printed stripes. Choose the shape that emerges. Hint aligns the pattern, then identifies the shape on a second tap.',
+    25:'Compare the sky, shore and lake. Tap a changed object in either scene to circle it in both. Zoom in and drag to inspect smaller details.'
   }
   show(names[p.kind]+' rules')
   const text=document.createElement('p')
   text.textContent=help[p.kind]
   panel.append(text,button('Resume',()=>dialog.close(),'primary'))
+}
+</script><script>function slideNeighbors(i,n){
+  return [i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1].filter(j=>j>=0&&j<n*n)
+}
+
+function tangledEdges(nodes){
+  const crossed=new Set()
+  const edges=nodes.map((a,i)=>[a,nodes[(i+1)%nodes.length]])
+  edges.forEach(([a,b],i)=>{
+    const inside=v=>v>Math.min(a,b)&&v<Math.max(a,b)
+    for(let j=i+1;j<edges.length;j++){
+      const [c,d]=edges[j]
+      if(a===c||a===d||b===c||b===d)continue
+      if(inside(c)!==inside(d)){
+        crossed.add(i)
+        crossed.add(j)
+      }
+    }
+  })
+  return crossed
+}
+
+function makeMotion(r,original){
+  if(original){
+    const copy=structuredClone(original)
+    return {...copy,date:r.date,done:false,found:false,tiles:copy.initial.slice(),path:copy.route.slice(),pairs:[],rot:[]}
+  }
+  const {kind,level}=r
+  const rand=randomSeed(r.seed)
+  const pick=n=>Math.floor(rand()*n)
+  r.version=1
+  r.rot=[]
+  r.path=[]
+  if(kind===21){
+    r.n=2+level
+    r.steps=level<2?4:level<4?6:8
+    r.tiles=range(r.n).map(()=>pick(r.steps))
+    if(!r.tiles[0])r.tiles[0]=1+pick(r.steps-1)
+  }
+  if(kind===22){
+    const n=r.n=[3,3,4,4,5,6][level]
+    r.tiles=range(n*n).map(i=>(i+1)%(n*n))
+    let blank=n*n-1
+    r.path.push(blank)
+    const moves=[3,7,12,21,33,48][level]
+    for(let i=0;i<moves||r.tiles.every((v,j)=>v===(j+1)%(n*n));i++){
+      const choices=slideNeighbors(blank,n).filter(j=>j!==r.path.at(-2))
+      const next=choices[pick(choices.length)]
+      swap(r.tiles,blank,next)
+      r.path.push(next)
+      blank=next
+    }
+  }
+  if(kind===23){
+    r.n=[4,5,6,7,9,10][level]
+    r.tiles=shuffle(range(r.n),rand)
+    if(!tangledEdges(r.tiles).size)swap(r.tiles,0,1)
+  }
+  if(kind===24){
+    r.n=1
+    r.targets=shuffle(range(silhouettes.length),rand).slice(0,[1,1,2,3,4,5][level])
+    r.choices=r.targets.map(id=>{
+      const others=shuffle(range(silhouettes.length).filter(i=>i!==id),rand)
+      return shuffle([id,...others.slice(0,level?3:2)],rand)
+    })
+    r.tiles=r.targets.map(()=>0)
+    r.focus=r.targets.map(()=>25+pick(56))
+  }
+  if(kind===25){
+    r.n=6
+    r.tiles=range(18).map(()=>pick(3))
+    r.changes=shuffle(range(18),rand).slice(0,level+2)
+  }
+  r.initial=r.tiles.slice()
+  r.route=r.path.slice()
+  return r
+}
+
+function motionSolved(){
+  if(p.kind===21)return p.tiles.every(v=>v===0)
+  if(p.kind===22)return p.tiles.every((v,i)=>v===(i+1)%p.tiles.length)
+  if(p.kind===23)return !tangledEdges(p.tiles).size
+  if(p.kind===24)return p.pairs.length===p.targets.length
+  return p.pairs.length===p.changes.length
+}
+
+function turnGear(i){
+  snapshot()
+  const {tiles,steps}=p
+  tiles[i]=(tiles[i]+1)%steps
+  if(i+1<tiles.length)tiles[i+1]=(tiles[i+1]+steps-1)%steps
+  commit()
+  if(state.still||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  for(const j of [i,i+1]){
+    const cog=$('#gear'+j+' .cog')
+    if(!cog)continue
+    const end=tiles[j]*360/steps
+    const start=end+(j===i?-1:1)*360/steps
+    cog.animate([{transform:'rotate('+start+'deg)'},{transform:'rotate('+end+'deg)'}],{duration:230,easing:'ease-out'})
+  }
+}
+
+function drawGears(board){
+  const {n,tiles,steps}=p
+  board.className='gears'
+  const spacing=Math.min(Math.PI/2,Math.PI*1.5/(n-1))
+  const radius=n===2?23:Math.min(34,48/(1+Math.sin(spacing/2)*1.065))
+  const diameter=n===2?50:2*radius*Math.sin(spacing/2)*1.065
+  tiles.forEach((v,i)=>{
+    const angle=n===2?(i+1)*Math.PI:-Math.PI/2+(i-(n-1)/2)*spacing
+    const b=button('',()=>turnGear(i),'gear')
+    b.id='gear'+i
+    b.disabled=!!p.done
+    b.style.left=50+radius*Math.cos(angle)+'%'
+    b.style.top=50+radius*Math.sin(angle)+'%'
+    b.style.width=diameter+'%'
+    const cog=document.createElement('span')
+    cog.className='cog'
+    cog.style.transform='rotate('+v*360/steps+'deg)'
+    const tooth=[]
+    for(let j=0;j<48;j++){
+      const a=(j+.5)*Math.PI/24
+      const r=j%4<2?50:43
+      tooth.push((50+r*Math.cos(a))+'% '+(50+r*Math.sin(a))+'%')
+    }
+    cog.style.clipPath='polygon('+tooth.join(',')+')'
+    const number=document.createElement('b')
+    number.textContent=i+1
+    b.append(cog,number)
+    if(!v)b.classList.add('aligned')
+    b.setAttribute('aria-label','Gear '+(i+1)+', '+(v?steps-v+' turns to upright':'upright'))
+    board.append(b)
+  })
+  progressText(board,tiles.filter(v=>!v).length+' / '+n+' upright')
+}
+
+function slideTile(i){
+  const blank=p.tiles.indexOf(0)
+  if(!slideNeighbors(blank,p.n).includes(i))return
+  snapshot()
+  swap(p.tiles,i,blank)
+  if(p.path.at(-2)===i)p.path.pop()
+  else p.path.push(i)
+  commit()
+  if(state.still||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const dx=i%p.n-blank%p.n,dy=Math.floor(i/p.n)-Math.floor(blank/p.n)
+  $('#slide'+blank).animate([{transform:'translate('+dx*100+'%,'+dy*100+'%)'},{transform:'none'}],140)
+}
+
+function drawSlides(board){
+  board.className='slides'
+  const blank=p.tiles.indexOf(0)
+  const legal=slideNeighbors(blank,p.n)
+  p.tiles.forEach((v,i)=>{
+    const b=button(v||'',()=>slideTile(i),'sliderTile')
+    b.id='slide'+i
+    b.disabled=p.done||!legal.includes(i)
+    if(legal.includes(i)&&!p.done&&!zoomed){
+      b.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
+      b.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0)return
+        b.setPointerCapture(e.pointerId)
+        b.onpointerup=end=>{
+          const dx=blank%p.n-i%p.n
+          const dy=Math.floor(blank/p.n)-Math.floor(i/p.n)
+          const distance=dx*(end.clientX-e.clientX)+dy*(end.clientY-e.clientY)
+          if(distance>16)slideTile(i)
+        }
+      }
+    }
+    if(!v)b.classList.add('space')
+    if(v===i+1)b.classList.add('ordered')
+    board.append(b)
+  })
+  progressText(board,p.tiles.filter((v,i)=>v===i+1).length+' / '+(p.tiles.length-1)+' in place')
+}
+
+function exchangeNodes(a,b){
+  if(a===b){selected=-1;return render()}
+  snapshot()
+  swap(p.tiles,p.tiles.indexOf(a),p.tiles.indexOf(b))
+  commit()
+}
+
+function drawKnots(board){
+  const {tiles,n}=p
+  board.className='knots'
+  const crossed=tangledEdges(tiles)
+  const points=range(n).map(i=>[50+38*Math.sin(i*2*Math.PI/n),50-38*Math.cos(i*2*Math.PI/n)])
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=800
+  board.append(canvas)
+  const ctx=canvas.getContext('2d')
+  ctx.scale(8,8)
+  ctx.lineCap='round'
+  function lines(){
+    ctx.clearRect(0,0,100,100)
+    tiles.forEach((v,j)=>{
+      ctx.beginPath()
+      ctx.moveTo(...points[v])
+      ctx.lineTo(...points[tiles[(j+1)%n]])
+      ctx.strokeStyle='#fcf4de'
+      ctx.lineWidth=2.7
+      ctx.stroke()
+      ctx.strokeStyle=crossed.has(j)?'#b94f36':'#236860'
+      ctx.lineWidth=1.45
+      ctx.stroke()
+    })
+  }
+  lines()
+  points.forEach(([x,y],i)=>{
+    const b=button('',()=>{if(selected<0){selected=i;render()}else exchangeNodes(selected,i)},'peg')
+    b.id='peg'+i
+    b.disabled=!!p.done
+    b.setAttribute('aria-label','Peg '+(i+1))
+    b.style.left=x+'%'
+    b.style.top=y+'%'
+    if(i===selected)b.classList.add('selected')
+    b.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
+    b.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return
+      b.setPointerCapture(e.pointerId)
+      const rect=canvas.getBoundingClientRect()
+      b.onpointermove=move=>{
+        const px=100*(move.clientX-rect.left)/rect.width,py=100*(move.clientY-rect.top)/rect.height
+        points[i]=[px,py]
+        b.style.left=px+'%'
+        b.style.top=py+'%'
+        lines()
+      }
+      b.onpointerup=b.onpointercancel=end=>{
+        b.onpointermove=null
+        const [px,py]=points[i]
+        points[i]=[x,y]
+        b.style.left=x+'%'
+        b.style.top=y+'%'
+        lines()
+        const target=points.findIndex(([u,v],j)=>j!==i&&Math.hypot(u-px,v-py)<11)
+        if(end.type==='pointerup'&&target>=0){
+          requestAnimationFrame(()=>{if(board.isConnected)exchangeNodes(i,target)})
+        }
+      }
+    }
+    board.append(b)
+  })
+  progressText(board,crossed.size+' crossed strands')
+}
+
+function progressText(board,text){
+  const status=document.createElement('div')
+  status.className='motionStatus'
+  status.setAttribute('aria-live','polite')
+  status.textContent=text
+  board.after(status)
+}
+
+function motionHint(){
+  if(p.kind===21)return turnGear(p.tiles.findIndex(Boolean))
+  if(p.kind===22)return slideTile(p.path.at(-2))
+  if(p.kind===23){
+    const i=p.tiles.findIndex((v,i)=>i!==v)
+    return exchangeNodes(i,p.tiles[i])
+  }
+  if(p.kind===24){
+    const i=p.pairs.length
+    if(p.tiles[i]===p.focus[i])return chooseSilhouette(p.targets[i])
+    snapshot()
+    p.tiles[i]=p.focus[i]
+    return commit()
+  }
+  spotChange(p.changes.find(i=>!p.pairs.includes(i)))
+}
+
+function drawMotion(board){
+  const draws=[drawGears,drawSlides,drawKnots,drawIllusion,drawDifferences]
+  draws[p.kind-21](board)
+}
+</script><script>const silhouettes=[
+  ['Cat','M18 17 L39 30 Q50 26 61 30 L82 17 L82 63 Q77 84 50 86 Q23 84 18 63 Z M30 49 h10 v8 H30 Z M60 49 h10 v8 H60 Z'],
+  ['Moon','M66 12 A39 39 0 1 0 88 68 A36 36 0 0 1 66 12 Z'],
+  ['Fish','M12 50 Q40 10 70 43 L88 30 V70 L70 57 Q40 90 12 50 Z M30 44 h7 v7 h-7 Z'],
+  ['Star','M50 9 L61 37 L92 39 L68 59 L76 89 L50 72 L24 89 L32 59 L8 39 L39 37 Z'],
+  ['Heart','M50 87 C-24 33 29 -3 50 30 C71 -3 124 33 50 87 Z'],
+  ['Tree','M50 8 L77 41 H65 L85 63 H72 L91 79 H56 V91 H44 V79 H9 L28 63 H15 L35 41 H23 Z'],
+  ['Bird','M9 46 L37 40 L24 13 L62 38 Q78 24 82 39 L94 44 L81 48 Q70 70 53 66 L28 86 L34 65 L10 68 L24 56 Z'],
+  ['House','M9 47 L50 12 L91 47 H82 V85 H59 V60 H41 V85 H18 V47 Z M60 40 h10 v10 H60 Z'],
+  ['Boat','M9 62 H91 L74 82 H27 Z M46 13 V57 H16 Z M52 23 L83 57 H52 Z'],
+  ['Butterfly','M50 44 Q9 -7 12 32 Q11 46 29 54 Q6 84 36 81 L50 64 L64 81 Q94 84 71 54 Q89 46 88 32 Q91 -7 50 44 Z']
+]
+
+function chooseSilhouette(id){
+  const i=p.pairs.length
+  if(p.done)return
+  if(p.targets[i]!==id)return say('Try a different outline')
+  snapshot()
+  p.tiles[i]=p.focus[i]
+  p.pairs.push(id)
+  commit()
+}
+
+function drawIllusion(board){
+  const i=Math.min(p.pairs.length,p.targets.length-1)
+  board.className='illusion'
+  const sheet=document.createElement('canvas')
+  sheet.width=sheet.height=720
+  const ctx=sheet.getContext('2d')
+  const shape=new Path2D(silhouettes[p.targets[i]][1])
+  // The shape and background carry complementary stripe phases. Matching
+  // the moving mask to the print exposes only one of the two patterns.
+  function paint(value){
+    ctx.fillStyle='#ffedc6'
+    ctx.fillRect(0,0,720,720)
+    ctx.fillStyle='#245655'
+    if(!p.done){
+      const pitch=24
+      for(let x=0;x<720;x+=pitch)ctx.fillRect(x,0,pitch/2,720)
+      ctx.save()
+      ctx.scale(7.2,7.2)
+      ctx.clip(shape,'evenodd')
+      ctx.scale(1/7.2,1/7.2)
+      ctx.fillStyle='#ffedc6'
+      ctx.fillRect(0,0,720,720)
+      ctx.fillStyle='#245655'
+      for(let x=12;x<720;x+=pitch)ctx.fillRect(x,0,pitch/2,720)
+      ctx.restore()
+      ctx.fillStyle='#ffedc6'
+      const mismatch=(value-p.focus[i])*.12
+      const gap=pitch+mismatch
+      for(let x=-gap;x<720;x+=gap)ctx.fillRect(x,0,gap*.5,720)
+    }else{
+      ctx.save()
+      ctx.scale(7.2,7.2)
+      ctx.fill(shape,'evenodd')
+      ctx.restore()
+    }
+  }
+  paint(p.tiles[i])
+  board.append(sheet)
+  const control=document.createElement('div')
+  control.className='lens'
+  if(!p.done){
+    const slider=document.createElement('input')
+    slider.type='range'
+    slider.min=0
+    slider.max=100
+    slider.value=p.tiles[i]
+    slider.setAttribute('aria-label','Stripe spacing')
+    slider.oninput=()=>paint(+slider.value)
+    slider.onchange=()=>{
+      snapshot()
+      p.tiles[i]=+slider.value
+      save()
+      $('#undo').disabled=false
+    }
+    control.append(slider)
+    for(const id of p.choices[i])control.append(button(silhouettes[id][0],()=>chooseSilhouette(id)))
+  }else control.textContent=silhouettes[p.targets[i]][0]
+  board.after(control)
+  if(!p.done)$('main p').textContent='Slide to reveal the shape · '+(i+1)+' / '+p.targets.length
+}
+
+function village(seed,tiles){
+  const canvas=document.createElement('canvas')
+  canvas.width=1200
+  canvas.height=600
+  const ctx=canvas.getContext('2d')
+  const rand=randomSeed(seed)
+  ctx.scale(2,2)
+  function polygon(color,...xy){
+    ctx.fillStyle=color
+    ctx.beginPath()
+    for(let j=0;j<xy.length;j+=2)ctx.lineTo(xy[j],xy[j+1])
+    ctx.closePath()
+    ctx.fill()
+  }
+  function circle(x,y,r,color){
+    ctx.fillStyle=color
+    ctx.beginPath()
+    ctx.arc(x,y,r,0,2*Math.PI)
+    ctx.fill()
+  }
+  const sky=ctx.createLinearGradient(0,0,0,190)
+  sky.addColorStop(0,'#93c9c9')
+  sky.addColorStop(1,'#ffdd9f')
+  ctx.fillStyle=sky
+  ctx.fillRect(0,0,600,300)
+  for(let j=0;j<7;j++){
+    const x=j*100,y=70+rand()*38
+    polygon('#609491',x-105,184,x,y,x+110,184)
+    polygon('#416c74',x-7,184,x,y,x+110,184)
+    polygon('#fff3d9',x-31,y+31,x,y,x+32,y+30,x+6,y+17,x,y+24)
+  }
+  ctx.fillStyle='#628569'
+  ctx.fillRect(0,177,600,28)
+  ctx.fillStyle='#70b4b2'
+  ctx.fillRect(0,205,600,95)
+  for(let j=0;j<60;j++){
+    const x=rand()*600,y=210+rand()*90
+    polygon('#fff4cf77',x-24,y,x+24,y,x,y+2)
+  }
+  tiles.forEach((item,i)=>{
+    ctx.save()
+    ctx.translate((i%6)*100+50,Math.floor(i/6)*100+50)
+    if(i<6){
+      if(item===0){
+        polygon('#7b5037',-5,20,5,20,4,28,-4,28)
+        polygon('#b34b36',-18,-10,-11,-24,10,-24,18,-10,12,5,4,16,-4,16,-12,5)
+        polygon('#ffbd69',-4,16,-9,-10,-4,-24,4,-24,9,-10,4,16)
+      }else if(item===1){
+        polygon('#fff9dd',-40,9,-24,-6,-11,-3,2,-17,20,0,28,-4,40,9)
+        polygon('#e6dec3',-40,9,2,-17,-6,9)
+      }else{
+        for(const [x,y] of [[-13,-10],[14,9]])polygon('#284555',x-18,y-5,x,y,x+18,y-8,x,y+7)
+      }
+    }else if(i<12){
+      if(item===0){
+        ctx.fillStyle='#6b4830'
+        ctx.fillRect(-4,13,8,31)
+        polygon('#1d554b',-33,29,0,-43,33,29)
+        polygon('#3f8466',-33,29,0,-43,0,29)
+      }else{
+        ctx.fillStyle='#f9dfac'
+        ctx.fillRect(-32,-4,64,47)
+        ctx.fillStyle='#c29564'
+        ctx.fillRect(8,-4,24,47)
+        polygon(item===1?'#be5440':'#234c5e',-41,-1,-11,-37,41,-1)
+        polygon(item===1?'#e78051':'#417d90',-11,-37,19,-37,41,-1,12,-1)
+        ctx.fillStyle='#614632'
+        ctx.fillRect(-18,17,14,26)
+        ctx.fillStyle='#ffefb1'
+        if(item===1)ctx.fillRect(14,10,12,12)
+        else circle(20,16,7,'#ffefb1')
+      }
+    }else if(item===0){
+      polygon('#35695c',-34,17,4,2,35,17,1,26)
+      for(let j=0;j<5;j++){
+        ctx.rotate(Math.PI*2/5)
+        polygon('#fff7d9',0,4,-10,-10,0,-23,10,-10)
+      }
+      circle(0,0,6,'#f3ac4f')
+    }else{
+      polygon('#883e32',-37,12,37,12,21,28,-19,28)
+      polygon('#e07846',-37,12,37,12,-19,28)
+      polygon(item===1?'#fff4d3':'#da5740',-30,8,0,-35,0,8)
+      if(item===1)polygon('#f8b75e',4,-21,29,8,4,8)
+    }
+    ctx.restore()
+  })
+  return canvas
+}
+
+function spotChange(i){
+  if(p.done||p.pairs.includes(i))return
+  if(!p.changes.includes(i))return say('Those details match')
+  snapshot()
+  p.pairs.push(i)
+  commit()
+}
+
+function drawDifferences(board){
+  board.className='differences'
+  for(let side=0;side<2;side++){
+    const panel=document.createElement('div')
+    panel.className='village'
+    const tiles=p.tiles.map((v,i)=>side&&p.changes.includes(i)?(v+1)%3:v)
+    panel.append(village(p.seed,tiles))
+    tiles.forEach((v,i)=>{
+      const b=button('',()=>spotChange(i),'detail'+(p.pairs.includes(i)?' circled':''))
+      b.disabled=p.done||p.pairs.includes(i)
+      const item=['balloon','cloud','birds','tree','red roof','blue roof','flower','double sail','single sail'][Math.floor(i/6)*3+v]
+      b.setAttribute('aria-label',(side?'Lower':'Upper')+' scene, column '+(i%6+1)+', '+item)
+      panel.append(b)
+    })
+    board.append(panel)
+  }
+  progressText(board,p.pairs.length+' / '+p.changes.length+' found')
 }
 </script><script>function show(title){
   stopMarble()
@@ -2462,6 +3009,14 @@ function choices(title,items,current,choose){
   items.forEach((name,i)=>row.append(button(name,()=>choose(i),current===i?'active':'')))
   panel.append(row)
 }
+const puzzleFilters={
+  All:null,
+  Visual:[0,1,2,3,7,8,10,15,24,25],
+  Motion:[4,9,11,21,22,23],
+  Words:[6,12,14,16,20],
+  Logic:[5,13,17,18,19]
+}
+
 function options(draft={...state}){
   show('Your play style')
   choices('Mode',modes,draft.mode,i=>{draft.mode=i;options(draft)})
@@ -2473,15 +3028,40 @@ function options(draft={...state}){
     search.placeholder='Find a puzzle'
     search.setAttribute('aria-label','Find a puzzle')
     panel.append(search)
+    const filters=document.createElement('div')
+    filters.className='filters'
+    panel.append(filters)
+    let group='All'
+    for(const name of Object.keys(puzzleFilters)){
+      filters.append(button(name,()=>{
+        group=name
+        filterPuzzles()
+      }))
+    }
     choices('Puzzle',names,draft.choice,i=>{
       draft.choice=i
       options(draft)
       $('.startPuzzle').scrollIntoView({block:'nearest'})
     })
-    search.oninput=()=>{
+    const empty=document.createElement('p')
+    empty.textContent='No matches. Try another group or search.'
+    panel.append(empty)
+    function filterPuzzles(){
       const query=search.value.toLowerCase().trim()
-      panel.querySelectorAll('.puzzlePicker button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(query))
+      const ids=puzzleFilters[group]
+      let visible=0
+      for(const b of filters.children){
+        b.classList.toggle('active',b.textContent===group)
+        b.setAttribute('aria-pressed',String(b.textContent===group))
+      }
+      panel.querySelectorAll('.puzzlePicker button').forEach((b,i)=>{
+        b.hidden=!!ids&&!ids.includes(i)||!b.textContent.toLowerCase().includes(query)
+        if(!b.hidden)visible++
+      })
+      empty.hidden=visible>0
     }
+    search.oninput=filterPuzzles
+    filterPuzzles()
   }
   if(draft.mode===3)choices('Project',[names[0],names[10]],draft.project===10?1:0,i=>{
     draft.project=i?10:0
@@ -2528,7 +3108,7 @@ $('#library').onclick=()=>library()
 $('#feed').onclick=()=>options()
 let touch
 play.addEventListener('touchstart',e=>{
-  const blocked=e.target.closest('.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.logicPlay #board')
+  const blocked=e.target.closest('.lens,.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.logicPlay #board')
   touch=e.touches.length===1&&!blocked?e.touches[0].clientY:null
 })
 play.addEventListener('touchend',e=>{
