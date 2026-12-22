@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Paws · Meowigami</title><style>*{box-sizing:border-box}
+:root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
+button,select{cursor:pointer;border:0;font:inherit;font-weight:600;color:inherit;padding:10px 15px;border-radius:24px;background:transparent;touch-action:manipulation}
+button:disabled{opacity:.4}
+button:hover:enabled:not(.tile){background:#ba996a28}
+button:focus-visible,.selected{outline:3px solid #ed9d45;outline-offset:-3px;z-index:2}
+header,nav,#tools,#bottom,#top,main{display:flex;align-items:center;justify-content:center}
+header{max-width:1000px;margin:auto;padding:12px 5%;gap:8px}
+strong,h1,h2{font-family:Georgia,serif;font-weight:500}
+strong{margin-right:auto;font-size:clamp(20px,5vw,28px);display:flex;align-items:center;gap:10px}
+#wallet,#top button:first-child{background:#fffaf0aa;border:1px solid var(--line);font-size:14px}
+#wallet{color:#94561d}
+#prefs,.heart{font-size:26px;padding:3px 8px}
+main{flex-direction:column;min-height:calc(100dvh - 150px);padding-bottom:10px;text-align:center}
+#top,#bottom{width:var(--size);justify-content:space-between}
+h1{font-size:clamp(30px,5dvh,50px);margin:5px 0 0;line-height:1.2;letter-spacing:-.04em}
+p{color:var(--muted);margin:5px 8px 18px;font-size:15px}
+#board{width:var(--size);aspect-ratio:1;position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;background:#fdf4de;border:6px solid #fffcf1;box-shadow:0 16px 28px -10px #694d3045,0 3px 4px #58462733;touch-action:pan-x pinch-zoom}
+.tile,.slot{border-radius:0;min-width:0;min-height:0;padding:0;box-shadow:inset 0 0 0 .6px #fff8e3aa;position:relative;border-color:#275052;border-style:solid;border-width:0;font-size:min(18px,calc(var(--size)/var(--n)*.65))}
+.tile:hover{filter:brightness(1.09)}
+.trail,.face,.peek{background:#a9cebd}
+.back{color:transparent;background:linear-gradient(45deg,#377776 50%,#428983 50%)}
+.back.peek{animation:peek 1.1s}
+@keyframes peek{0%,90%{color:#214644;background:#f6cb91}}
+.shades{background:#eddfc7!important;padding:12% 2%;gap:3px}
+.shades button{clip-path:polygon(50% 0,100% 20%,100% 80%,50% 100%,0 80%,0 20%);color:#24231caa;overflow-wrap:anywhere;line-height:.55}
+.shades button:after,.item:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#fff4,transparent 50%,#1f151829 50%),linear-gradient(90deg,transparent 50%,#ffffff42 50%)}
+.shades .selected{translate:0 -12px}
+#tools{min-height:60px;font-size:14px}
+#tools button{padding:9px 11px}
+.primary,.active{background:var(--accent)!important;color:white!important}
+.primary{padding:12px 26px}
+nav{gap:clamp(3px,4vw,48px);border-top:1px solid var(--line);padding:5px;background:#fff9eb99}
+nav button{font:23px system-ui;padding:4px 16px}
+nav span{display:block;font:600 13px system-ui}
+dialog{width:min(94vw,540px);max-height:90dvh;border:none;background:var(--paper);color:inherit;padding:24px;border-radius:24px}
+dialog::backdrop{background:#142e3090;backdrop-filter:blur(4px)}
+#close{float:right;font-size:23px;padding:0 10px}
+h2{margin:0 0 16px;font-size:30px}
+h3{margin:18px 0 6px;font-size:15px}
+section button,.studio button{margin:3px;background:#dbcba949;font-size:14px}
+section>div{margin-bottom:12px}
+#toast:not(:empty){position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:10px 20px;border-radius:24px;pointer-events:none;width:max-content;max-width:90vw}
+.cat{display:inline-block;position:relative;width:1.45em;height:1.35em;background:linear-gradient(125deg,#ffc272 45%,#ee884a 45% 70%,#c25b36 70%);clip-path:polygon(0 0,32% 22%,68% 22%,100% 0,94% 76%,50% 100%,6% 76%)}
+.cat i,.cat b{position:absolute;top:46%;left:23%;width:10%;height:14%;background:#2a3331;border-radius:50%}
+.cat b{left:68%}
+.cat em{position:absolute;inset:61% 30% 0;background:#fff3d4;clip-path:polygon(50% 0,100% 80%,50% 100%,0 80%)}
+.skin1{filter:grayscale(1)}.skin2{filter:hue-rotate(300deg)}
+#kitty{position:absolute;transform:translate(-50%,-50%);padding:0;font-size:clamp(12px,2.2dvh,20px);opacity:.68;line-height:0;z-index:3}
+#kitty.reveal{opacity:1;outline:4px solid orange}
+.room{background:linear-gradient(#bcd6c8 27%,#988063 27% 29%,transparent 29%),repeating-linear-gradient(120deg,#eacb98 0 32px,#dfb987 33px 34px);padding:60px 8px 6px;display:grid;grid-template-columns:repeat(3,1fr);border:5px solid #886248}
+.stage1{border-top:22px solid #b76345}
+.stage2,.stage3{background:repeating-linear-gradient(90deg,#91614533 0 5px,transparent 5px 26px),linear-gradient(#acd5dc 28%,#bad495 28%)}
+.stage3{border-color:#597349;background:linear-gradient(#a5ccd1,#c8db90 35%,#85b679)}
+.room>div{grid-column:1/-1;text-align:center;font-size:32px}
+.slot{height:58px;background:#fffa;display:grid;place-items:center;color:#79593e}
+.item{display:block;width:56px;height:48px;position:relative;background:#de785d;clip-path:polygon(0 50%,50% 23%,100% 50%,80% 85%,20% 85%)}
+.obj1,.obj5{background:#438673;clip-path:polygon(32% 100%,0 20%,40% 50%,50% 0,63% 46%,100% 20%,70% 100%)}
+.obj2{background:#508da2;clip-path:polygon(0 50%,43% 20%,74% 45%,100% 23%,100% 78%,74% 55%,43% 80%)}
+.obj3{background:#c68846;clip-path:polygon(0 100%,50% 0,100% 100%,65% 100%,50% 50%,35% 100%)}
+.obj4,.obj6{background:#be698f;clip-path:polygon(50% 0,90% 25%,90% 75%,50% 100%,10% 75%,10% 25%)}
+.obj5{background:#895634;clip-path:polygon(10% 0,90% 0,90% 20%,60% 20%,60% 80%,100% 80%,100% 100%,0 100%,0 80%,40% 80%,40% 20%,10% 20%)}
+.obj6{background:#f5b633;width:33px}
+.obj7{background:#507ca5;clip-path:polygon(0 40%,100% 40%,80% 90%,20% 90%)}
+.fold .item{animation:fold .68s ease-out}
+@keyframes fold{0%{transform:perspective(140px) rotateX(80deg) scale(.3);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}50%{transform:perspective(140px) rotateY(-65deg) scale(1.2)}}
+.red{background:#170302;color:#ffab91;--paper:#270603;--muted:#ef9886;--line:#893e36;--accent:#94322d}
+.red #board,.red .room,.red .cat{filter:grayscale(1) brightness(.66) sepia(1) saturate(6) hue-rotate(320deg)}
+.red nav,.red #wallet,.red #top button{background:#320905;color:#ffab91}
+.still .fold .item{animation:none}
+.studio{display:block;max-width:640px;margin:auto;padding:25px;text-align:left}
+label{display:flex;justify-content:space-between;padding:6px}
+@media(max-height:740px){header{padding-block:5px}#tools{min-height:42px}p{margin-bottom:9px}main{min-height:auto}}
+@media(prefers-reduced-motion:reduce){.fold .item{animation:none}}
+</style>
+<header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
+<main id="play"></main>
+<nav><button id="feed">▦ <span>Play</span></button><button id="home">⌂ <span>Sanctuary</span></button><button id="library">♡ <span>Library</span></button></nav>
+<dialog><button id="close" aria-label="Close">×</button><section></section></dialog>
+<div id="toast" role="status"></div>
+<script>function randomSeed(seed){
+  return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+}
+
+function painting(seed){
+  const c=document.createElement('canvas')
+  c.width=c.height=900
+  const g=c.getContext('2d'), rand=randomSeed(seed)
+  g.scale(9,9)
+  function shape(color,...points){
+    g.fillStyle=color
+    g.beginPath()
+    for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
+    g.closePath()
+    g.fill()
+  }
+  const sky=g.createLinearGradient(0,0,0,60)
+  sky.addColorStop(0,'#a1ccc8')
+  sky.addColorStop(.67,'#ffe1b4')
+  sky.addColorStop(1,'#f39475')
+  g.fillStyle=sky
+  g.fillRect(0,0,100,100)
+  let sun=54+rand()*30
+  g.fillStyle='#f07753'
+  g.beginPath()
+  g.arc(sun,22,12,0,7)
+  g.fill()
+  for(let i=0;i<19;i++){
+    let x=rand()*110-10,y=rand()*35
+    shape('#fff7dfaa',x-8,y,x+4,y-1.3,x+15,y)
+  }
+  for(let i=0;i<9;i++){
+    let x=rand()*90,y=4+rand()*22
+    shape('#385057',x,y,x+2,y+.6,x+4,y-.7,x+2,y+1.2)
+  }
+  function peak(x,y,w,light,dark){
+    shape(light,x-w,68,x,y,x+w,68)
+    shape(dark,x,y,x+w,68,x-3,68,x+2,y+14)
+    shape('#fff6e1',x-w*.32,y+(68-y)*.32,x,y,x+w*.35,y+(68-y)*.35,x+3,y+7,x-1,y+10,x-2,y+7)
+  }
+  for(let i=0;i<6;i++)peak(i*20,28+rand()*16,30,'#b5ada1','#838e94')
+  peak(26+rand()*18,15+rand()*9,43,'#69999a','#436778')
+  peak(90,33,36,'#5d8984','#345869')
+  g.fillStyle='#77b4ad'
+  g.fillRect(0,60,100,40)
+  for(let i=0;i<170;i++){
+    const x=rand()*100,y=60+rand()*40
+    shape(Math.abs(x-sun)<8?'#ffdc96':'#fff6cf66',x-6,y,x+6,y,x,y+rand())
+  }
+  for(let side of [0,1]){
+    g.save()
+    if(side){g.translate(100,0);g.scale(-1,1)}
+    for(let j=0;j<3;j++){
+      let end=46-j*11-rand()*8,y=64+j*16
+      shape(['#467871','#285a59','#143e44'][j],0,y-18,end,y,0,y+3)
+      for(let i=0;i<22;i++){
+        let x=rand()*end,h=(end-x)*(.17+rand()*.54)+2,b=y-15*(1-x/end)
+        shape(['#487e73','#275853','#153e42'][j],x-h*.32,b,x,b-h,x+h*.32,b)
+        shape('#102e4244',x,b,x,b-h,x+h*.32,b)
+      }
+    }
+    g.restore()
+  }
+  let x=36+rand()*26
+  shape('#b54636',x-10,83,x+10,83,x+6,87,x-5,87)
+  shape('#ef8551',x-10,83,x+10,83,x-5,87)
+  shape('#fffae6',x-8,82,x,66,x,82)
+  shape('#f7c083',x+1,70,x+8,82,x+1,82)
+  const pixels=g.getImageData(0,0,900,900)
+  for(let i=0;i<pixels.data.length;i+=4){
+    const grain=rand()*15-7
+    for(let j=0;j<3;j++)pixels.data[i+j]+=grain
+  }
+  g.putImageData(pixels,0,0)
+  return c.toDataURL('image/jpeg',.94)
+}
+
+function cat(skin=0){
+  return '<span aria-hidden="true" class="cat skin'+skin+'"><i></i><b></b><em></em></span>'
+}
+</script><script>const $=s=>document.querySelector(s)
+const dialog=$('dialog'), panel=$('section'), play=$('#play')
+const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix']
+const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
+const modes=['Scroll','Relax','Focus','Projects','Zen']
+const state=JSON.parse(localStorage.getItem('paper1')||'null')||{
+  credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
+}
+let config={reward:10,delay:3,swap:3,turn:2,find:1,weights:[4,3,3,3,2,2]}
+let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
+function save(){
+  try{localStorage.setItem('paper1',JSON.stringify(state))}
+  catch{say('Browser storage full. Changes are only in memory.')}
+  $('#wallet').textContent='◆ '+state.credits
+  document.body.className=[state.red?'red':'',state.still?'still':''].join(' ')
+}
+function say(message){
+  const toast=$('#toast')
+  ;(dialog.open?dialog:document.body).append(toast)
+  toast.textContent=message
+  clearTimeout(notice)
+  notice=setTimeout(()=>$('#toast').textContent='',2400)
+}
+const local=location.hostname==='127.0.0.1'
+function eventLog(action,ms=0){
+  if(!local)return
+  fetch('/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,kind:p.kind,ms})}).catch(()=>{})
+}
+async function refresh(){
+  if(!local)return
+  try{
+    const response=await fetch('/config')
+    if(response.ok)config=await response.json()
+  }catch{}
+}
+const range=n=>Array.from({length:n},(_,i)=>i)
+function pick(){
+  if(state.mode===1)return state.choice
+  if(state.mode===3)return 0
+  if(state.mode===4)return 2
+  let pool=config.weights.flatMap((w,i)=>Array(state.enabled[i]?w:0).fill(i))
+  if(!pool.length)pool=state.enabled.flatMap((on,i)=>on?[i]:[])
+  const fresh=pool.filter(k=>k!==p?.kind)
+  if(fresh.length)pool=fresh
+  return pool[Math.floor(Math.random()*pool.length)]
+}
+function maze(n,rand){
+  const links=range(n*n).map(()=>[]), stack=[0]
+  while(stack.length){
+    const i=stack.at(-1)
+    const options=[i-n,i+n,i% n?i-1:-1,i%n<n-1?i+1:-1].filter(j=>links[j]?.length===0)
+    if(!options.length){stack.pop();continue}
+    const j=options[Math.floor(rand()*options.length)]
+    links[i].push(j)
+    links[j].push(i)
+    stack.push(j)
+  }
+  return links
+}
+function create(kind,level,mode,original){
+  const seed=original?.seed??Math.floor(Math.random()*4294967296),rand=randomSeed(seed)
+  const n=kind===2?[5,6,7,8,9,10][level]:kind===4?[5,7,9,12,16,20][level]:
+    kind===3?[2,4,4,6,6,8][level]:[3,4,5,6,8,12][level]
+  const count=kind===2?n:n*n
+  const tiles=range(count),rot=tiles.map(()=>0)
+  const swaps=kind===5?(original?.swaps??config.swap):kind===0||kind===2?Math.floor(count*.4):0
+  const turns=kind===5?(original?.turns??config.turn):kind===1?Math.ceil(count*.6):0
+  const index=()=>Math.floor(rand()*count)
+  if(kind===3){
+    for(let i=0;i<count;i++)tiles[i]=i>>1
+    for(let i=count-1;i>0;i--)swap(tiles,i,Math.floor(rand()*(i+1)))
+  }
+  for(let i=0;i<swaps;i++)swap(tiles,index(),index())
+  if(swaps&&tiles.every((t,i)=>t===i))swap(tiles,0,count-1)
+  for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
+  return {seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
+    spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
+}
+function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
+function start(record){
+  clearTimeout(timer)
+  const t=performance.now()
+  if(!record){
+    const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
+    record=create(p?pick():0,level,state.mode)
+    state.records.unshift(record)
+  }
+  p=record
+  state.active=p.date
+  selected=-1
+  undo=[]
+  turning=!p.swaps
+  preview=false
+  art=[0,1,5].includes(p.kind)?painting(p.seed):''
+  save()
+  render()
+  eventLog('generated',performance.now()-t)
+  refresh()
+}
+function next(){
+  if(!p.done)eventLog('skipped')
+  start()
+}
+function won(){
+  if(p.mode===4||p.need&&!p.found)return false
+  if(p.kind===4)return p.path.at(-1)===p.n*p.n-1
+  if(p.kind===3)return p.pairs.length===p.tiles.length
+  return p.tiles.every((v,i)=>v===i&&!p.rot[i])
+}
+function snapshot(){
+  undo.push([p.tiles.slice(),p.rot.slice(),p.path.slice(),p.pairs.slice()])
+}
+function commit(){
+  selected=-1
+  if(won()){
+    p.done=true
+    if(!p.paid){state.credits+=p.reward;p.paid=true;say('Fold complete · +'+p.reward+' credits')}
+    eventLog('solved')
+  }
+  save()
+  render()
+}
+function act(i){
+  if(p.done||preview)return
+  if(p.kind===4){
+    if(!maze(p.n,randomSeed(p.seed))[p.path.at(-1)].includes(i))return
+    snapshot()
+    if(p.path.includes(i))p.path.pop()
+    else p.path.push(i)
+  }else if(p.kind===3){
+    if(p.pairs.includes(i))return
+    if(selected<0){selected=i;return render()}
+    if(selected===i)return
+    if(p.tiles[selected]!==p.tiles[i]){
+      const first=selected
+      selected=-1
+      render()
+      for(const j of [first,i])$('#tile'+j).classList.add('peek')
+      return
+    }
+    snapshot()
+    p.pairs.push(i,selected)
+  }else if(turning&&p.turns){
+    snapshot()
+    p.rot[i]=(p.rot[i]+1)%4
+  }else if(p.swaps){
+    if(selected<0){selected=i;return render()}
+    snapshot()
+    swap(p.tiles,i,selected)
+    swap(p.rot,i,selected)
+  }
+  commit()
+}
+function hint(){
+  if(p.done||p.mode===4)return
+  preview=false
+  selected=-1
+  if(p.kind===4){
+    const links=maze(p.n,randomSeed(p.seed)),queue=[[p.path.at(-1),-1]]
+    for(const [i,parent] of queue){
+      if(i===links.length-1)break
+      for(const j of links[i])if(j!==parent)queue.push([j,i])
+    }
+    let target=links.length-1
+    const parents=new Map(queue)
+    while(parents.get(target)!==p.path.at(-1))target=parents.get(target)
+    return act(target)
+  }
+  if(p.kind===3){
+    const i=p.tiles.findIndex((_,j)=>!p.pairs.includes(j))
+    selected=i
+    return act(p.tiles.indexOf(p.tiles[i],i+1))
+  }
+  snapshot()
+  const i=p.tiles.findIndex((v,j)=>v!==j||p.rot[j])
+  if(i<0)return $('#kitty')?.classList.add('reveal')
+  const j=p.tiles.indexOf(i)
+  swap(p.tiles,i,j)
+  swap(p.rot,i,j)
+  p.rot[i]=0
+  commit()
+}
+function button(label,fn,cls=''){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.className=cls
+  b.onclick=fn
+  return b
+}
+function render(){
+  clearTimeout(timer)
+  const {n,kind}=p
+  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' ')]
+  play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
+  $('#top').append(button(modes[p.mode]+'  ·  '+levels[p.level]+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
+  const board=$('#board')
+  board.style.setProperty('--n',n)
+  const links=kind===4?maze(n,randomSeed(p.seed)):null
+  if(kind===2)board.className='shades'
+  p.tiles.forEach((value,i)=>{
+    const b=button('',()=>act(i),'tile'+(selected===i?' selected':''))
+    b.id='tile'+i
+    b.setAttribute('aria-label','Piece '+(i+1))
+    if(art){
+      const v=preview?i:value
+      b.style.backgroundImage='url('+art+')'
+      b.style.backgroundSize=n*100+'%'
+      b.style.backgroundPosition=(v%n)*100/(n-1)+'% '+Math.floor(v/n)*100/(n-1)+'%'
+      b.style.transform='rotate('+(preview?0:p.rot[i]*90)+'deg)'
+    }else if(kind===2){
+      b.style.backgroundColor='hsl('+(p.seed%360)+' 49% '+(88-value*63/(n-1))+'%)'
+      b.textContent='·'.repeat(value+1)
+    }else if(kind===3){
+      b.textContent=String.fromCharCode(65+value)
+      b.classList.add(p.pairs.includes(i)||selected===i?'face':'back')
+    }else{
+      b.style.borderWidth=[i-n,i+1,i+n,i-1].map(j=>links[i].includes(j)?'0':'1px').join(' ')
+      if(p.path.includes(i))b.classList.add('trail')
+      b.textContent=i===p.path.at(-1)?'●':i===n*n-1?'◆':''
+    }
+    board.append(b)
+  })
+  if(!p.done&&!p.found&&p.mode!==4&&!preview){
+    const kitty=button('',()=>{p.found=true;if(!p.bonus){p.bonus=true;state.credits+=2;say('Meowigami! +2 credits')}commit()})
+    kitty.id='kitty'
+    kitty.setAttribute('aria-label','Meowigami')
+    kitty.innerHTML=cat(state.skin)
+    kitty.style.left=Math.min(96,Math.max(4,(p.spot%n+.76)*100/n))+'%'
+    kitty.style.top=(kind===2?78:(Math.floor(p.spot/n)+.5)*100/n)+'%'
+    board.append(kitty)
+  }
+  const tools=$('#tools')
+  if(!p.done){
+    if(p.turns&&p.swaps)tools.append(button(turning?'Turn ▾':'Swap ▾',()=>{turning=!turning;selected=-1;render()},'active'))
+    if(art)tools.append(button(preview?'Resume':'Preview',()=>{preview=!preview;render()}))
+    const back=button('↶ Undo',()=>{[p.tiles,p.rot,p.path,p.pairs]=undo.pop();commit()})
+    back.disabled=!undo.length
+    tools.append(back)
+    if(p.mode!==4)tools.append(button('✧ Hint',hint))
+  }else tools.append(button('Play again',()=>replay(p)))
+  $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
+  if(p.done&&state.auto&&!document.hidden&&!dialog.open&&p.mode===0)timer=setTimeout(next,config.delay*1000)
+}
+function replay(record){
+  const fresh=create(record.kind,record.level,record.mode,record)
+  fresh.seed=record.seed
+  fresh.date=Date.now()
+  fresh.paid=fresh.bonus=true
+  fresh.star=false
+  fresh.spot=record.spot
+  fresh.need=record.need
+  fresh.swaps=record.swaps
+  fresh.turns=record.turns
+  state.records.unshift(fresh)
+  start(fresh)
+}
+
+document.addEventListener('visibilitychange',()=>{if(p)render()})
+</script><script>function show(title){
+  clearTimeout(timer)
+  panel.innerHTML='<h2>'+title+'</h2>'
+  if(!dialog.open)dialog.showModal()
+}
+function choices(title,items,current,choose){
+  const row=document.createElement('div')
+  row.innerHTML='<h3>'+title+'</h3>'
+  items.forEach((name,i)=>row.append(button(name,()=>choose(i),current===i?'active':'')))
+  panel.append(row)
+}
+function options(draft={...state}){
+  show('Your play style')
+  choices('Mode',modes,draft.mode,i=>{draft.mode=i;options(draft)})
+  const description=['A new puzzle each time. Auto advances after a solve.','Choose a favorite puzzle.','Medium or harder, with no timer.','Large pictures saved after every move.','Play with color without a goal.']
+  panel.append(description[draft.mode])
+  if(draft.mode===1)choices('Puzzle',names,draft.choice,i=>{draft.choice=i;options(draft)})
+  const minimum=[0,0,2,4,0][draft.mode]
+  choices('Difficulty',levels.slice(minimum),Math.max(0,draft.level-minimum),i=>{draft.level=i+minimum;options(draft)})
+  panel.append(button('Start puzzle',()=>{Object.assign(state,{mode:draft.mode,choice:draft.choice,level:draft.level});dialog.close();save();start()},'primary'))
+}
+function settings(){
+  show('Settings')
+  for(const [key,label] of [['red','Red light'],['still','Reduced motion'],['auto','Auto after solving in Scroll']]){
+    panel.append(button(label+(state[key]?' · On':' · Off'),()=>{state[key]=!state[key];save();settings()},state[key]?'active':''))
+  }
+  choices('Include in Scroll and Focus',[],0)
+  names.forEach((name,i)=>panel.append(button(name,()=>{
+    if(state.enabled[i]&&state.enabled.filter(Boolean).length===1)return say('Keep one puzzle selected')
+    state.enabled[i]=!state.enabled[i]
+    save()
+    settings()
+  },state.enabled[i]?'active':'')))
+  panel.append(document.createElement('hr'),'Look for Meowigami in each puzzle for 2 extra credits. Swipe up to skip. Tap the mode above a puzzle to change difficulty.')
+}
+function library(stars=false){
+  show('Library')
+  choices('Revisit a puzzle',['History','Favorites'],Number(stars),i=>library(!!i))
+  for(const record of state.records.filter(r=>!stars||r.star)){
+    const row=document.createElement('div')
+    row.append(button((record.done?'✓ ':'')+names[record.kind]+' · '+levels[record.level],()=>{
+      dialog.close()
+      start(record)
+    }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save();library(stars)}))
+    row.append(document.createElement('br'),new Date(record.date).toLocaleString())
+    panel.append(row)
+  }
+  if(stars&&!state.records.some(r=>r.star))panel.append('Tap ♡ on a puzzle to save it here.')
+}
+const rooms=['Little room','The house','Sunlit catio','Cat sanctuary']
+const shop=['Cushion','Fern','Fish toy','Tent','Yarn','Cat tree','Lantern','Bowl']
+let moving=-1
+function spend(cost,change){
+  if(state.credits<cost)return say('You need '+(cost-state.credits)+' more credits')
+  state.credits-=cost
+  change()
+  save()
+  sanctuary()
+  eventLog('purchased')
+}
+function sanctuary(fold=-1){
+  show(rooms[state.stage]+' · ◆ '+state.credits)
+  const room=document.createElement('div')
+  room.className='room stage'+state.stage
+  panel.append(room)
+  range(6+state.stage*3).forEach(i=>{
+    const item=state.owned[i]
+    const slot=button('',()=>{
+      if(moving>=0){
+        swap(state.owned,i,moving)
+        moving=-1
+        save()
+        sanctuary(i)
+      }else if(item!=null){
+        moving=i
+        sanctuary()
+      }
+    },'slot'+(moving===i?' selected':'')+(fold===i?' fold':''))
+    slot.setAttribute('aria-label',shop[item]||'Empty space')
+    if(item!=null)slot.innerHTML='<span class="item obj'+item+'"></span>'
+    else slot.textContent='+'
+    room.append(slot)
+  })
+  const cats=document.createElement('div')
+  cats.innerHTML=cat(state.skin)+range(state.stage).map(i=>cat((i+1)%3)).join('')
+  room.append(cats)
+  panel.append(moving>=0?'Choose a space to move or swap.':'Tap furniture to move it.')
+  choices('Furniture',[],0)
+  shop.forEach((label,i)=>{
+    const cost=10+i*3
+    panel.append(button(label+' ◆ '+cost,()=>{
+      const slot=range(6+state.stage*3).find(j=>state.owned[j]==null)
+      if(slot===undefined)return say('All spaces filled')
+      spend(cost,()=>{state.owned[slot]=i;moving=-1})
+      if(state.owned[slot]===i)sanctuary(slot)
+    }))
+  })
+  choices('Meowigami',['Ginger','Silver','Berry'].map((v,i)=>v+(i&&!state['skin'+i]?' ◆ 15':'')),state.skin,i=>spend(i&&!state['skin'+i]?15:0,()=>{state['skin'+i]=true;state.skin=i}))
+  const cost=[30,65,110][state.stage]
+  if(cost)panel.append(button('Expand to '+rooms[state.stage+1]+' ◆ '+cost,()=>spend(cost,()=>state.stage++),'primary'))
+}
+$('#close').onclick=()=>dialog.close()
+dialog.onclose=()=>{moving=-1;render()}
+$('#brand').innerHTML=cat()+' Paper Paws'
+$('#prefs').onclick=settings
+$('#wallet').onclick=$('#home').onclick=()=>sanctuary()
+$('#library').onclick=()=>library()
+$('#feed').onclick=()=>options()
+let touch
+play.addEventListener('touchstart',e=>touch=e.touches[0].clientY)
+play.addEventListener('touchend',e=>{
+  if(touch-e.changedTouches[0].clientY>85){e.preventDefault();next()}
+})
+refresh().finally(()=>start(state.records.find(r=>r.date===state.active)))
+</script></html>
