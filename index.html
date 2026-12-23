@@ -905,6 +905,7 @@ function start(record,resuming=false){
 function next(){
   if(landing||paused||dialog.open||switching)return
   if(!p.done)eventLog('skipped')
+  playEffect('game','swipe')
   advanceFeed()
 }
 function won(){
@@ -924,12 +925,12 @@ function won(){
 function snapshot(){
   undo.push([p.tiles.slice(),p.rot.slice(),p.path.slice(),p.pairs.slice(),p.cursor,p.entry])
 }
-function commit(){
-  playEffect('game')
+function commit(effect='move'){
   selected=-1
   if(p.panorama&&sectionPieces(p).length===sectionSize){
     zoomed=false
     sectionReward()
+    effect='finish'
   }
   if(won()){
     p.done=true
@@ -940,7 +941,9 @@ function commit(){
       say((p.panorama?'Panorama':'Fold')+' complete · +'+earned+' credits')
     }
     eventLog('solved')
+    effect='finish'
   }
+  playEffect('game',effect)
   save()
   render()
 }
@@ -1081,7 +1084,7 @@ function render(){
     board.append(b)
   })
   if(!p.done&&!p.found&&p.mode!==4&&!preview&&(!p.panorama||p.section===p.catSection)){
-    const kitty=button('',()=>{p.found=true;if(!p.bonus){p.bonus=true;state.credits+=2;say('Meowigami! +2 credits')}commit()})
+    const kitty=button('',()=>{p.found=true;if(!p.bonus){p.bonus=true;state.credits+=2;say('Meowigami! +2 credits')}commit('purr')})
     kitty.id='kitty'
     kitty.setAttribute('aria-label','Meowigami')
     kitty.innerHTML=cat(state.skin)
@@ -1149,13 +1152,96 @@ function replay(record){
 }
 
 document.addEventListener('visibilitychange',()=>{if(p)render()})
-</script><script>// Audio is opt-in. Keep user-selected files local, outside progress exports.
+</script><script>// Nonmusical foley. Filtered noise models contact, paper friction and a cat's breath.
+const effects={
+  move:['Tap',.115],finish:['Unfold',.63],swipe:['Page turn',.33],
+  fold:['Fold',.42],place:['Set down',.23],purr:['Purr',1.35]
+}
+const voices=new Set(),samples=new Map()
+let ear,lastTap=-Infinity
+function audioEngine(){
+  const Engine=window.AudioContext||window.webkitAudioContext
+  if(!Engine)return
+  ear??=new Engine()
+  if(ear.state==='suspended')ear.resume().catch(()=>{})
+  return ear
+}
+function makeEffect(ctx,type){
+  const rate=ctx.sampleRate
+  const buffer=ctx.createBuffer(1,Math.ceil(effects[type][1]*rate),rate)
+  const out=buffer.getChannelData(0)
+  let peak=0
+  // Each contact has a short attack and a decaying noise tail.
+  function texture(start,length,cutoff,level,shape){
+    const startFrame=Math.round(start*rate)
+    const count=Math.min(out.length-startFrame,Math.round(length*rate))
+    const blend=1-Math.exp(-2*Math.PI*cutoff/rate)
+    let low=0,smooth=0,rough=0
+    for(let i=0;i<count;i++){
+      low+=blend*(2*Math.random()-1-low)
+      smooth+=blend*(low-smooth)
+      rough+=.003*(Math.random()-rough)
+      const x=i/count,t=i/rate
+      const edge=Math.min(1,t/.004,(length-t)/.015)
+      let gain=Math.exp(-7*x)
+      if(shape==='paper')gain=Math.sin(Math.PI*x)**2*(.25+Math.max(0,rough-.49)*45)
+      if(shape==='breath'){
+        const flutter=(t*24+.35*Math.sin(5*t))%1
+        gain=Math.sin(Math.PI*x)**.7*(.18+.82*Math.exp(-6*flutter))
+      }
+      out[startFrame+i]+=level*edge*gain*smooth
+    }
+  }
+  if(type==='purr'){
+    texture(0,1.35,175,4,'breath')
+    texture(.02,1.3,650,.32,'breath')
+  }else if(type==='move'||type==='place'){
+    texture(0,type==='move'?.085:.21,type==='move'?1250:460,1)
+    texture(.006,.038,3400,.16)
+    if(type==='place')texture(.064,.135,760,.25,'paper')
+  }else{
+    const duration=effects[type][1]
+    texture(0,duration,type==='swipe'?1150:1950,.55,'paper')
+    for(let j=0;j<9;j++)texture(Math.random()*duration*.77,.047,3500,.075)
+    if(type!=='swipe')texture(duration-.125,.12,650,.7)
+  }
+  for(const value of out)peak=Math.max(peak,Math.abs(value))
+  const scale=(type==='purr'?.76:.49)/Math.max(.001,peak)
+  for(let i=0;i<out.length;i++)out[i]*=scale
+  return buffer
+}
+function stopFoley(){
+  for(const voice of voices)voice.stop()
+  voices.clear()
+}
+function foley(type,volume){
+  try{
+    const ctx=audioEngine()
+    if(!ctx||ctx.state==='closed')return
+    if(type==='move'){
+      if(ctx.currentTime-lastTap<.065)return
+      lastTap=ctx.currentTime
+    }
+    if(type==='purr'||voices.size>=4)stopFoley()
+    const id=type+Math.floor(Math.random()*3)
+    if(!samples.has(id))samples.set(id,makeEffect(ctx,type))
+    const voice=ctx.createBufferSource(),gain=ctx.createGain()
+    voice.buffer=samples.get(id)
+    gain.gain.value=volume
+    voice.connect(gain).connect(ctx.destination)
+    voices.add(voice)
+    voice.onended=()=>{voices.delete(voice);voice.disconnect();gain.disconnect()}
+    voice.start()
+  }catch{ /* Audio support must never block a move or a save. */ }
+}
+
 const clips=new Map()
 let soundScene='game',soundDB
 function clipLevel(key){
   return (state[key]??(key.startsWith('house')?18:42))/100
 }
 function setSoundScene(scene){
+  if(scene!==soundScene||document.hidden)stopFoley()
   soundScene=scene
   for(const [key,a] of clips){
     a.volume=clipLevel(key)
@@ -1163,9 +1249,12 @@ function setSoundScene(scene){
     else if(a.loop&&a.paused)a.play().catch(()=>{})
   }
 }
-function playEffect(scene){
+function playEffect(scene,type=scene==='house'?'fold':'move'){
   const a=clips.get(scene+'FX')
-  if(!a||document.hidden||!clipLevel(scene+'FX')||scene!==soundScene)return
+  const volume=clipLevel(scene+'FX')
+  if(document.hidden||!volume||scene!==soundScene)return
+  if(!a)return foley(type,volume)
+  a.volume=volume
   a.currentTime=0
   a.play().catch(()=>{})
 }
@@ -1196,9 +1285,9 @@ function soundSettings(){
   show('Music & effects')
   const section=document.createElement('div')
   section.className='soundPanel'
-  section.textContent='Choose your own audio files. They stay in this browser. Music loops during play.'
+  section.textContent='Try the built-in effects or choose your own files. Music loops from a file you select. Files stay in this browser.'
   panel.append(section)
-  for(const [key,label] of [['gameMusic','Puzzle music'],['gameFX','Puzzle move'],['houseMusic','Sanctuary music'],['houseFX','Building and petting']]){
+  for(const [key,label] of [['gameMusic','Puzzle music'],['gameFX','Puzzle effects'],['houseMusic','Sanctuary music'],['houseFX','Sanctuary effects']]){
     const title=document.createElement('h3')
     title.textContent=label
     const picker=document.createElement('input')
@@ -1209,17 +1298,28 @@ function soundSettings(){
     picker.onchange=()=>{if(picker.files.length)storeClip(key,picker.files[0])}
     const clip=clips.get(key)
     section.append(title,picker,button('Choose file',()=>picker.click()))
-    if(!clip)continue
+    if(!clip&&key.endsWith('Music'))continue
     const volume=document.createElement('input')
     volume.type='range'
     volume.value=Math.round(100*clipLevel(key))
     volume.setAttribute('aria-label',label+' volume')
     volume.oninput=()=>{
       state[key]=Number(volume.value)
-      clip.volume=clipLevel(key)
+      if(clip)clip.volume=clipLevel(key)
+      else stopFoley()
     }
     volume.onchange=()=>{save();setSoundScene(soundScene)}
     const name=document.createElement('p')
+    if(!clip){
+      const kinds=key==='gameFX'?['move','finish','swipe']:['fold','place','purr']
+      for(const type of kinds)section.append(button(effects[type][0],()=>{
+        if(!clipLevel(key))return say('Raise the effect volume to preview.')
+        stopFoley()
+        foley(type,clipLevel(key))
+      }))
+      section.append(volume)
+      continue
+    }
     name.textContent=clip.title
     section.append(button('Preview',()=>{
       for(const a of clips.values())a.pause()
@@ -1230,6 +1330,12 @@ function soundSettings(){
   }
   panel.append(button('Back to Settings',()=>{setSoundScene('game');settings()}))
 }
+// Unlock on a user gesture before deferred actions such as a marble reaching its goal.
+document.addEventListener('click',()=>{
+  if(!document.hidden&&(clipLevel('gameFX')||clipLevel('houseFX'))){
+    try{audioEngine()}catch{}
+  }
+},{once:true,capture:true})
 document.addEventListener('visibilitychange',()=>setSoundScene(soundScene))
 document.addEventListener('click',()=>{if(!$('.soundPanel')||!dialog.open)setSoundScene(soundScene)},true)
 try{
@@ -1625,7 +1731,7 @@ function place(slot){
   moving=null
   save()
   sanctuary(slot)
-  playEffect("house")
+  playEffect('house','place')
 }
 
 const catCosts=[0,18,24,30,20,35,45]
@@ -1670,7 +1776,7 @@ function pet(i,b){
   void b.offsetWidth
   b.classList.add('purr')
   say(residents[i]+[' nudges your hand',' curls up beside you',' gives you a slow blink',' purrs softly'][state.pets[i]%4]+' · ♥ '+state.pets[i])
-  playEffect('house')
+  playEffect('house','purr')
   save()
 }
 function focusRoom(i){
