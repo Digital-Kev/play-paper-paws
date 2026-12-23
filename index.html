@@ -557,10 +557,73 @@ section li{margin-bottom:12px}
   main.panorama .tray{width:94vw}
   main.panorama .tray button{height:48px}
 }
+/* Home and navigation */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+nav{padding-bottom:max(5px,env(safe-area-inset-bottom));background:var(--paper);gap:0;justify-content:center}
+nav button{display:grid;justify-items:center;gap:3px;min-height:48px;width:min(23vw,124px);padding:5px 0;color:var(--muted)}
+nav svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current]{background:#5a9d821c;color:var(--accent);border-radius:16px}
+.landing header,.landing nav{width:100%;margin:auto}
+.landing header{max-width:648px;padding:12px 20px}
+.landing nav{position:sticky;bottom:0;z-index:5}
+.landing body{display:flex;flex-direction:column}
+.landing main.welcome{flex:1;min-height:0}
+main.welcome{margin:auto;max-width:600px;width:92%;padding:0 0 18px;min-height:calc(100dvh - 137px);gap:9px;align-items:stretch}
+.welcome h1{font-size:25px;text-align:left;letter-spacing:-.02em;margin:8px 0 1px}
+.welcomeArt,.lesson{position:relative;isolation:isolate;overflow:hidden;border-radius:22px}
+.welcomeArt{height:clamp(116px,21dvh,185px);max-height:38vw;display:flex;flex-direction:column;align-items:start;justify-content:center;padding:0 5%;gap:10px;color:#163f3c}
+.landscape,.welcomeArt:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.welcomeArt:after{content:"";background:linear-gradient(90deg,#fcf1d8 0%,#fff2d8eb 25%,transparent 65%)}
+.welcomeArt span{font:clamp(21px,5.8vw,34px)/1.1 Georgia,serif;letter-spacing:-.035em}
+.welcomeArt small{background:#205c53;color:#fff9ec;border-radius:30px;padding:9px 16px;font-size:14px}
+.resumeLast{border:1px solid var(--line);font-size:14px;min-height:44px}
+.modeRow{display:flex;text-align:left;align-items:center;gap:16px;background:#fffdf5c9;border:1px solid #e9ddc6;box-shadow:0 3px 5px #614e2710;border-radius:18px;padding:clamp(7px,1.35dvh,14px) 18px;font-size:18px;line-height:1.35}
+.modeRow small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.modeRow i{margin-left:auto;font:25px Georgia}
+.modeRow svg{width:40px;flex:none}
+.lesson{display:flex;margin:15px 0;gap:5px;height:140px}
+.lesson button{flex:1;border-radius:9px;background:linear-gradient(140deg,#ffffff30 50%,transparent 50%),#225550;color:white}
+.lesson button:nth-child(2){background-color:#609e8c}
+.lesson button:nth-child(3){background-color:#bfe5cf;color:#22423c}
+.lesson svg+button{background:transparent;position:absolute;right:11%;top:20%;width:26%;height:68%}
+.red .modeRow,.red .welcomeArt,.red nav button[aria-current]{background:var(--paper);color:inherit;border-color:var(--line)}
+.red :is(.modeRow svg,.landscape,.lesson button,.welcomeArt small){filter:grayscale(1) brightness(.75) sepia(1) saturate(6) hue-rotate(320deg)}
+.red .welcomeArt:after{background:linear-gradient(90deg,#270603 15%,transparent 80%)}
+.autoToggle:before{content:"";display:inline-block;vertical-align:middle;width:30px;height:18px;background:radial-gradient(circle at 9px 50%,white 6px,transparent 7px),#838679;border-radius:16px;margin-right:6px}
+.autoToggle[aria-pressed=true]:before{background:radial-gradient(circle at 21px 50%,white 6px,transparent 7px),var(--accent)}
+#play:not(.welcome) h1,#play:not(.welcome)>p,#bottom{touch-action:pan-x pinch-zoom}
+#bottom button{font-size:14px;padding-inline:14px}
+#bottom button.primary{min-width:105px}
+#close{min-height:44px;min-width:44px}
+@media(max-height:710px){
+  main.welcome{gap:6px}
+  .modeRow{padding:7px 12px;gap:12px;font-size:16px}
+  .modeRow small{font-size:13px}
+  .modeRow svg{width:34px}
+  .welcome h1{font-size:22px;margin:4px 0}
+  nav span{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  nav:not(.landing nav) button{width:12vw;padding:2px 0}
+  .landing nav{position:static}
+  .welcomeArt{max-width:100%}
+}
+@media(max-height:620px) and (orientation:portrait){
+  .landing header{padding-block:4px}
+  .welcomeArt{height:98px}
+  main.welcome{gap:5px;padding-bottom:6px}
+  .modeRow{padding-block:5px}
+  .landing nav{position:static}
+}
+@media(max-width:350px){
+  .modeRow{padding-inline:11px;gap:10px}
+  .modeRow small{font-size:13px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
-<nav><button id="feed">▦ <span>Play</span></button><button id="home">⌂ <span>Sanctuary</span></button><button id="library">♡ <span>Library</span></button></nav>
+<nav aria-label="Main"><button id="feed"><span>Home</span></button><button id="home"><span>Sanctuary</span></button><button id="library"><span>Library</span></button><button id="guide"><span>Tutorial</span></button></nav>
+<div id="announce" role="status" class="srOnly"></div>
 <dialog><button id="close" aria-label="Close">×</button><section></section></dialog>
 <div id="toast" role="status"></div>
 <script>function randomSeed(seed){
@@ -732,13 +795,17 @@ function create(kind,level,mode,original){
 }
 function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
 function start(record,resuming=false){
+  landing=false
+  document.documentElement.classList.remove('landing')
+  $('#feed').removeAttribute('aria-current')
+  try{sessionStorage.setItem('playing','1')}catch{}
   clearTimeout(timer)
   clearTimeout(notice)
   $('#toast').textContent=''
   const t=performance.now()
   if(!record){
     const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
-    record=create(p?pick():0,state.mode===3&&state.project===1000?4:level,state.mode)
+    record=create(pick(),state.mode===3&&state.project===1000?4:level,state.mode)
     state.records.unshift(record)
   }
   stopMarble()
@@ -749,6 +816,10 @@ function start(record,resuming=false){
   picture=record.panorama?lanternBay(record.seed):record.kind===10?painting(record.seed,true):null
   if(record.kind===26)picture=plateArt(record.seed)
   p=record
+  state.mode=p.mode
+  state.level=p.level
+  if(p.mode===1)state.choice=p.kind
+  if(p.mode===3)state.project=p.panorama?1000:p.kind
   state.active=p.date
   selected=-1
   undo=[]
@@ -758,12 +829,15 @@ function start(record,resuming=false){
   if(resuming)updateAppearance()
   else save()
   render()
+  window.scrollTo(0,0)
+  $('#announce').textContent=modes[p.mode]+' · '+names[p.kind]+'. '+$('main p').textContent
   eventLog('generated',performance.now()-t)
   refresh()
 }
 function next(){
+  if(landing||paused||dialog.open||switching)return
   if(!p.done)eventLog('skipped')
-  start()
+  advanceFeed()
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
@@ -886,6 +960,7 @@ function button(label,fn,cls=''){
   return b
 }
 function render(){
+  if(landing||!p)return
   stopMarble()
   const oldFrame=$('.frame')
   const scroll=oldFrame?[oldFrame.scrollLeft,oldFrame.scrollTop]:[0,0]
@@ -896,7 +971,8 @@ function render(){
   const {n,kind}=p
   const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.','Match each shard to its break.','Fit every piece. Place the dot first.','Drag to align the paper facets.']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
-  $('#top').append(button(modes[p.mode]+'  ·  '+levels[p.level]+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
+  $('#top').append(button(modes[p.mode]+'  ·  '+(p.mode===0&&p.level===0?'Quick':levels[p.level])+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
+  $('.heart').setAttribute('aria-label',p.star?'Remove from favorites':'Add to favorites')
   const board=$('#board')
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
@@ -966,7 +1042,13 @@ function render(){
   const denseClues=n>=5&&[17,18,19].includes(kind)
   const finePieces=kind===26||kind===27&&n>=4
   if(kind===10&&!(p.panorama&&p.done)||largeBoard||denseClues||finePieces||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
-  $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
+  const bottom=$('#bottom')
+  if(p.mode===0){
+    const auto=button(state.auto?'Auto on':'Auto off',()=>{state.auto=!state.auto;save();render()},'autoToggle')
+    auto.setAttribute('aria-pressed',String(!!state.auto))
+    bottom.append(auto)
+  }else bottom.append(button('Change mode',homeScreen))
+  bottom.append(button(p.mode===4?'New shades':p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
   if(p.panorama)drawProjectControls()
   if(zoomed&&[12,13,18,19].includes(kind)&&!p.done){
     const frame=$('.frame')
@@ -1006,7 +1088,7 @@ const dirtyRecords=new Set(), sequence=new WeakMap()
 // another tab's committed revision with this tab's pending wallet.
 const pendingKey='paper-paws-pending'
 const writer=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
-let batch=[]
+let batch=[],pendingProfile=false
 function checkpoint(){
   if(!saving||paused)return
   const {records,...preferences}=state
@@ -1050,6 +1132,7 @@ function saveProblem(message,retry){
 }
 function queueProgress(record){
   if(!database)return
+  pendingProfile=true
   if(record){
     if(!sequence.has(record))sequence.set(record,state.records.length)
     dirtyRecords.add(record)
@@ -1072,7 +1155,7 @@ function flushProgress(){
       revision++
       saving=false
       batch=[]
-      if(dirtyRecords.size)flushProgress()
+      if(pendingProfile||dirtyRecords.size)flushProgress()
       else try{sessionStorage.removeItem(pendingKey)}catch{}
     }
     const read=profile.get('current')
@@ -1083,6 +1166,7 @@ function flushProgress(){
         return
       }
       const {records,...preferences}=state
+      pendingProfile=false
       profile.put({writer,revision:revision+1,count:records.length,preferences},'current')
       for(const record of dirtyRecords)history.put(record,sequence.get(record))
       batch=[...dirtyRecords]
@@ -1151,7 +1235,15 @@ async function boot(){
   while(state.enabled.length<names.length)state.enabled.push(true)
   await refresh()
   const record=state.records.find(r=>r.date===state.active)
-  start(record,restored&&!!record)
+  let playing=false
+  try{playing=sessionStorage.getItem('playing')==='1'}catch{}
+  if(record&&playing)start(record,restored)
+  else{
+    p=record
+    updateAppearance()
+    if(!restored&&record)queueProgress(record)
+    homeScreen()
+  }
   document.body.inert=false
 }
 </script><script>const wordBank='CAT PAW NAP SUN TEA SKY FOX BAY OWL BEE MOSS LEAF PINE MOON FISH MILK YARN PURR BIRD FERN POND RAIN STAR SNOW DAWN'.split(' ')
@@ -2394,7 +2486,7 @@ function drawLogic(board){
 }
 
 document.addEventListener('keydown',e=>{
-  if(!p||p.done||paused||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
+  if(landing||switching||!p||p.done||paused||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
   const key=e.key.toUpperCase()
   const clear=key==='BACKSPACE'||key==='DELETE'
   if(p.kind===12&&(/^[A-Z]$/.test(key)||clear))enterValue(clear?'':key)
@@ -4297,8 +4389,7 @@ const puzzleFilters={
 }
 
 function options(draft={...state}){
-  show('Your play style')
-  choices('Mode',modes,draft.mode,i=>{draft.mode=i;options(draft)})
+  show(modes[draft.mode])
   const description=['A new puzzle each time. Auto advances after a solve.','Choose a favorite puzzle.','Medium or harder, with no timer.','Large pictures saved after every move.','Play with color without a goal.']
   panel.append(description[draft.mode])
   if(draft.mode===1){
@@ -4345,7 +4436,7 @@ function options(draft={...state}){
   if(draft.mode===3&&projectMenu(draft))return
   const minimum=[0,0,2,4,0][draft.mode]
   choices('Difficulty',levels.slice(minimum),Math.max(0,draft.level-minimum),i=>{draft.level=i+minimum;options(draft)})
-  panel.append(button('Start puzzle',()=>{Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level});dialog.close();save();start()},'primary startPuzzle'))
+  panel.append(button('Start puzzle',()=>beginMode(draft),'primary startPuzzle'))
 }
 function settings(){
   show('Settings')
@@ -4360,7 +4451,7 @@ function settings(){
     save()
     settings()
   },state.enabled[i]?'active':'')))
-  panel.append(document.createElement('hr'),'Look for Meowigami in each puzzle for 2 extra credits. Swipe up to skip. Tap the mode above a puzzle to change difficulty.')
+  panel.append(document.createElement('hr'),'Look for Meowigami in each puzzle for 2 extra credits. In Scroll, swipe up on the title or tap Skip. Tap the mode above a puzzle to change difficulty.')
 }
 function library(tab=0,page=0){
   show('Library')
@@ -4391,19 +4482,195 @@ function library(tab=0,page=0){
   if(!entries.length&&tab===2)panel.append(button('Start a project',()=>options({...state,mode:3})))
 }
 $('#close').onclick=()=>dialog.close()
-dialog.onclose=()=>{moving=null;dialog.classList.remove('house','mapDialog');render()}
+dialog.onclose=()=>{moving=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
 $('#brand').innerHTML=cat()+' Paper Paws'
 $('#prefs').onclick=settings
 $('#wallet').onclick=$('#home').onclick=()=>sanctuary()
 $('#library').onclick=()=>library()
-$('#feed').onclick=()=>options()
-let touch
+let landing=true,switching=false,touch
+const navPaths=[
+  'M3 11 12 3l9 8v10h-6v-7H9v7H3Z',
+  'M4 4l5 4h6l5-4v11q-8 11-16 0ZM8 12v1m8-1v1m-5 3h2',
+  'M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1ZM12 5v16',
+  'M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'
+]
+document.querySelectorAll('nav button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+navPaths[i]+'"/></svg>'))
+$('#feed').onclick=homeScreen
+$('#guide').onclick=()=>tutorial()
+function beginMode(draft){
+  state.difficulties??={}
+  state.difficulties[draft.mode]=draft.level
+  Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level})
+  dialog.close()
+  start()
+}
+function chooseMode(mode){
+  const draft={...state,mode,level:state.difficulties?.[mode]??[0,0,2,4,0][mode]}
+  if(mode===0)beginMode(draft)
+  else options(draft)
+}
+const modeNotes=['A stream of quick puzzles','Pick a favorite puzzle','Try a harder challenge','Build a picture in stages','Arrange colors freely']
+const folds=[
+  ['#28887f','#83c5b4','M2 19 40 4 24 38 17 24Z','M17 24 40 4 11 28Z'],
+  ['#b75646','#f1a083','M2 15 11 5 21 13 31 5 40 15 21 37Z','M2 15 21 13 21 37Z'],
+  ['#496da5','#9cbada','M21 2 39 18 21 40 3 18Z','M3 18 21 2 15 18 21 40Z'],
+  ['#a26532','#f3bc64','M2 12 21 3 40 12 40 31 21 40 2 31Z','M2 12 21 21 40 12 21 3Z'],
+  ['#836296','#c4a7ce','M2 14 13 18 21 3 29 18 40 14 33 32 21 38 9 32Z','M13 18 21 3 29 18 21 38Z']
+]
+function foldIcon(i){
+  const [dark,light,path,face]=folds[i]
+  return '<svg aria-hidden="true" viewBox="0 0 42 42"><path fill="'+dark+'" d="'+path+'"/><path fill="'+light+'" d="'+face+'"/><path fill="#fff" opacity=".25" d="M21 21 40 '+[4,15,18,12,14][i]+' 21 '+[26,37,40,40,38][i]+'Z"/></svg>'
+}
+function landscape(){
+  return `<svg class="landscape" aria-hidden="true" viewBox="0 0 540 180" preserveAspectRatio="xMaxYMid slice">
+    <defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#aad9d4"/><stop offset=".64" stop-color="#ffe6bc"/><stop offset="1" stop-color="#fca67c"/></linearGradient></defs>
+    <path fill="url(#dawn)" d="M0 0H540V180H0Z"/>
+    <circle cx="343" cy="66" r="37" fill="#fc9566"/>
+    <path fill="#fff8df" d="M210 30h89l-27-6-14-11-17 14ZM370 39h80l-25-4-10-8-12 7Z"/>
+    <path fill="#91b8ab" d="M70 118 263 48 339 104 448 40 552 108v20Z"/>
+    <path fill="#638f89" d="M263 48 315 117H130ZM448 40l-23 72-103 3Z"/>
+    <path fill="#fff4dd" d="m263 48 31 23-22-7-9 8-11-8-28 2ZM448 40l27 18-24-5-10 10-9-8-23 8Z"/>
+    <path fill="#418380" d="M170 109 238 79 312 110 382 110 540 41V153H170Z"/>
+    <path fill="#88c1b5" d="M0 111H540V180H0Z"/>
+    <path fill="#ffe5ad" d="M302 112h79l-55 5 49 3-45 3 19 3-54-2 25-3-27-4 29-2Z"/>
+    <path fill="#437d72" d="M110 110 337 166 504 113 540 113V180H0Z"/>
+    <path fill="#215752" d="M304 180 391 132 484 126 540 97V180Z"/>
+    <path fill="#123f43" d="m488 145 21-47-12 4 14-30-8 3 18-42 20 45-8-3 16 35-10-5 16 38Z"/>
+    <path fill="#f69b55" d="M398 147 440 86 461 146Z"/><path fill="#d16a43" d="M426 144 440 86 461 146Z"/>
+    <path fill="#fff0cd" d="m428 150 8-44 14 44Z"/>
+    <path fill="#ffb967" d="M396 49 417 64 445 61 463 44 460 94 430 113 398 94Z"/>
+    <path fill="#ce6644" d="m396 49 21 15-19 30Zm67-5-18 17 15 33Z"/>
+    <path fill="#ef8b49" d="M445 61 460 94 430 113 423 76Z"/>
+    <path fill="#fff0d2" d="M397 92 426 86 460 94 430 113Z"/>
+    <path fill="#183d3e" d="m422 86 10-1-4 5Z"/><circle cx="413" cy="81" r="3"/><circle cx="444" cy="79" r="3"/>
+    <path fill="#f49756" d="m448 145 33-11 9-22 9 14-9 22-40 6Z"/>
+    <path fill="#103f42" d="M298 180 390 147 457 153 540 127V180Z"/>
+  </svg>`
+}
+function updateHome(){
+  const resume=$('.resumeLast')
+  if(resume)resume.textContent='Resume · '+(p.panorama?projectLabel(p):names[p.kind])+' →'
+}
+function homeScreen(){
+  landing=true
+  clearTimeout(timer)
+  stopMarble()
+  touch=null
+  try{sessionStorage.removeItem('playing')}catch{}
+  document.documentElement.classList.add('landing')
+  $('#feed').setAttribute('aria-current','page')
+  play.className='welcome'
+  play.innerHTML=''
+  const banner=button('',()=>tutorial(),'welcomeArt')
+  banner.innerHTML=landscape()+'<span>Meet Meowigami</span><small>How to play →</small>'
+  play.append(banner)
+  if(p&&!p.done)play.append(button('',()=>start(p),'resumeLast'))
+  const heading=document.createElement('h1')
+  heading.textContent='Choose a mode'
+  play.append(heading)
+  modes.forEach((label,i)=>{
+    const b=button('',()=>chooseMode(i),'modeRow')
+    b.innerHTML=foldIcon(i)+'<span>'+label+'<small>'+modeNotes[i]+'</small></span><i aria-hidden="true">›</i>'
+    play.append(b)
+  })
+  updateHome()
+  window.scrollTo(0,0)
+}
+function tutorial(step=0,selectedShade=-1){
+  show(['Trade two folds','Find Meowigami','Keep scrolling'][step])
+  const note=document.createElement('p')
+  note.textContent=[
+    'Tap the darkest fold, then the lightest one to put them in order from light to dark.',
+    'Nicely done! Tap the little orange cat. In a real puzzle, finding Meowigami earns 2 extra credits.',
+    'Swipe up from the puzzle title or tap Skip for a new puzzle. Turn on Auto in Scroll to move on after each solve.'
+  ][step]
+  const strip=document.createElement('div')
+  strip.className='lesson'
+  panel.prepend('Practice · '+(step+1)+' of 3')
+  panel.append(note,strip)
+  dialog.scrollTop=0
+  if(step===0){
+    ;['Dark','Medium','Light'].forEach((shade,i)=>{
+      const b=button(['•••','••','•'][i],()=>{
+        if(i===0)tutorial(0,0)
+        else if(i===2&&selectedShade===0)tutorial(1)
+        else say(selectedShade===0?'Tap the light fold on the right.':'Start with the dark fold on the left.')
+      },i===selectedShade?'selected':'')
+      b.setAttribute('aria-label',shade+' fold')
+      strip.append(b)
+    })
+    strip.children[selectedShade===0?2:0].focus()
+  }else if(step===1){
+    strip.innerHTML=landscape()
+    const find=button('',()=>tutorial(2))
+    find.setAttribute('aria-label','Find Meowigami')
+    strip.append(find)
+    find.focus()
+  }else{
+    strip.remove()
+    const tips=document.createElement('p')
+    tips.textContent='Hints are free. Tap ♡ to save a favorite in Library. Spend puzzle credits on furniture in Sanctuary.'
+    const go=button('Start scrolling',()=>chooseMode(0),'primary')
+    panel.append(tips,go,button('Home',()=>{dialog.close();homeScreen()}))
+    go.focus()
+  }
+  if(step>0)panel.append(button('Back',()=>tutorial(step-1)))
+  if(step<2)panel.append(button('Skip practice',()=>tutorial(2)))
+}
+function advanceFeed(){
+  const current=p
+  const keyboard=play.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')
+  function enter(){
+    start()
+    if(keyboard){
+      $('main h1').tabIndex=-1
+      $('main h1').focus({preventScroll:true})
+    }
+  }
+  clearTimeout(timer)
+  if(state.still||matchMedia('(prefers-reduced-motion: reduce)').matches||!play.animate)return enter()
+  switching=true
+  play.inert=true
+  const slide=(from,to)=>play.animate([from,to],{duration:145,easing:'ease-out'}).finished
+  slide({transform:'translateY(0)',opacity:1},{transform:'translateY(-48px)',opacity:0}).then(()=>{
+    if(landing||paused||document.hidden||dialog.open||current!==p)return
+    play.inert=false
+    enter()
+    return slide({transform:'translateY(48px)',opacity:0},{transform:'translateY(0)',opacity:1})
+  }).finally(()=>{play.inert=false;switching=false})
+}
+function canScrollFeed(){
+  return !landing&&!paused&&!switching&&!dialog.open&&p?.mode===0
+}
+function blockedGesture(target){
+  return target.closest('.parts,.viewPad,.lens,.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.nonogram,.knots,.slides,.alignment,input,select')
+}
 play.addEventListener('touchstart',e=>{
-  const blocked=e.target.closest('.parts,.viewPad,.lens,.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.logicPlay #board')
-  touch=e.touches.length===1&&!blocked&&!p?.panorama?e.touches[0].clientY:null
-})
+  const t=e.touches[0]
+  touch=canScrollFeed()&&e.touches.length===1&&!blockedGesture(e.target)?
+    {x:t.clientX,y:t.clientY,scroll:scrollY}:null
+},{passive:true})
+play.addEventListener('touchcancel',()=>{touch=null})
 play.addEventListener('touchend',e=>{
-  if(touch!=null&&touch-e.changedTouches[0].clientY>85){e.preventDefault();next()}
-})
+  const t=e.changedTouches[0],origin=touch
+  touch=null
+  if(!origin||!canScrollFeed()||Math.abs(scrollY-origin.scroll)>4)return
+  const dy=origin.y-t.clientY
+  if(dy>60&&dy>1.5*Math.abs(origin.x-t.clientX)){
+    if(e.cancelable)e.preventDefault()
+    next()
+  }
+},{passive:false})
+let wheelDistance=0,lastWheel=0,wheelLocked=false
+play.addEventListener('wheel',e=>{
+  if(switching){lastWheel=performance.now();return}
+  if(!canScrollFeed()||blockedGesture(e.target)||e.ctrlKey||e.deltaY<=0||
+    Math.abs(e.deltaX)>e.deltaY||document.documentElement.scrollHeight>innerHeight+2)return
+  const time=performance.now()
+  if(time-lastWheel>250){wheelDistance=0;wheelLocked=false}
+  lastWheel=time
+  wheelDistance+=e.deltaY*(e.deltaMode?20:1)
+  if(!wheelLocked&&wheelDistance>=85){wheelLocked=true;next()}
+},{passive:true})
 boot()
 </script></html>
