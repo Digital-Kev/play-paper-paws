@@ -506,6 +506,57 @@ section li{margin-bottom:12px}
   .workshop #tools button{font-size:13px;padding-inline:6px}
   .workshop #tools{flex-wrap:nowrap}
 }
+.sectionMap{position:relative;isolation:isolate;aspect-ratio:8/5;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr);background:#184744;overflow:hidden;border-radius:8px}
+.sectionMap canvas{position:absolute;width:100%;height:100%;z-index:-1}
+.sectionMap button{position:relative;margin:0;padding:0;min-height:0;font-size:14px;border-radius:0;background:#16364288;color:white;text-shadow:0 1px 3px #202721;border:1px solid #fff8}
+.sectionMap button:hover:enabled{background:#18363355}
+.sectionMap button.finished{background:transparent;font-size:20px}
+.sectionMap button[aria-current=true]{outline:3px solid #ffd274;outline-offset:-3px}
+.sectionMap button span{position:absolute;bottom:0;left:0;background:#ffda86;height:4px}
+.pictureOnly button{visibility:hidden}
+.resumeProject{display:block;width:100%;margin:6px 0}
+.red .sectionMap canvas{filter:grayscale(1) brightness(.66) sepia(1) saturate(6) hue-rotate(320deg)}
+.red .sectionMap button{background:#33000091;color:#ffc3a2}
+.panorama #bottom{width:min(92vw,450px);gap:4px;justify-content:space-between}
+.panorama #bottom button{padding:8px 14px;font-size:14px}
+.panorama #bottom button:first-child{border:1px solid var(--line)}
+.projectTotal{font-size:14px;font-variant-numeric:tabular-nums}
+.panorama .tray{width:min(92vw,450px)}
+.panorama .tray button{min-width:40px}
+.panorama .tray .loose{background:#af83531c}
+.panorama #board.finishedPicture{aspect-ratio:8/5;display:block}
+.panorama #tools{min-height:46px}
+.panorama .frame{border-radius:3px}
+.panorama #board.jigsaw{border:4px solid #fffbef}
+.panorama #board.jigsaw .socketCell:hover:enabled{background:#ffffff66!important}
+@media(max-width:370px){
+  .sectionMap button{font-size:12px}
+  .panorama #bottom button{padding:6px 10px}
+  .panorama .projectTotal{font-size:13px}
+  .panorama .tray button{min-width:34px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .panorama #bottom,.panorama .tray{width:47vw}
+  .panorama .tray{margin-top:2px}
+  .panorama #board.finishedPicture{top:18dvh}
+  .panorama #bottom button{padding:6px 9px}
+}
+.mapDialog{width:min(98vw,630px);padding:16px}
+.pieceMenu{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.pieceMenu button{aspect-ratio:1;min-height:0;min-width:0;border-radius:8px;padding:2px;margin:0}
+.pieceMenu canvas,.sectionDetail{display:block;width:100%}
+.red .pieceMenu canvas,.red .sectionDetail{filter:grayscale(1) brightness(.66) sepia(1) saturate(6) hue-rotate(320deg)}
+.panorama #tools button{padding-inline:9px}
+@media(max-width:370px),(orientation:landscape) and (max-height:540px){
+  .panorama #tools button{padding-inline:6px;font-size:13px}
+  .mapDialog{padding:10px}
+}
+.panorama ~ #toast:not(:empty){bottom:auto;top:calc(8px + env(safe-area-inset-top));z-index:8;font-size:14px}
+@media(orientation:portrait) and (max-height:660px){
+  main.tactile.panorama{--size:clamp(180px,100dvh - 362px,90vw)}
+  main.panorama .tray{width:94vw}
+  main.panorama .tray button{height:48px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -632,7 +683,7 @@ async function refresh(){
 const range=n=>Array.from({length:n},(_,i)=>i)
 function pick(){
   if(state.mode===1)return state.choice
-  if(state.mode===3)return state.project===10?10:0
+  if(state.mode===3)return state.project===10||state.project===1000?10:0
   if(state.mode===4)return 2
   let pool=config.weights.flatMap((w,i)=>Array(state.enabled[i]?w:0).fill(i))
   if(!pool.length)pool=state.enabled.flatMap((on,i)=>on?[i]:[])
@@ -671,6 +722,7 @@ function create(kind,level,mode,original){
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
   const record={seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
+  if(original?.panorama||!original&&mode===3&&kind===10&&state.project===1000)return makePanorama(record)
   if(kind>=26)return makeWorkshop(record,original)
   if(kind>=21)return makeMotion(record,original)
   if(kind>=12)return makeLogic(record,original)
@@ -685,15 +737,15 @@ function start(record){
   const t=performance.now()
   if(!record){
     const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
-    record=create(p?pick():0,level,state.mode)
+    record=create(p?pick():0,state.mode===3&&state.project===1000?4:level,state.mode)
     state.records.unshift(record)
   }
   stopMarble()
   excludeMode=false
   markMode=1
-  trayPage=0
+  trayPage=record.tray??0
   zoomed=false
-  picture=record.kind===10?painting(record.seed,true):null
+  picture=record.panorama?lanternBay(record.seed):record.kind===10?painting(record.seed,true):null
   if(record.kind===26)picture=plateArt(record.seed)
   p=record
   state.active=p.date
@@ -713,6 +765,7 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
+  if(p.panorama)return p.pairs.length===totalPieces
   if(p.kind>=26)return workshopSolved()
   if(p.kind>=21)return motionSolved()
   if(p.kind===17)return p.answer.every((v,i)=>v!==1||p.tiles[i]===1)
@@ -729,9 +782,18 @@ function snapshot(){
 }
 function commit(){
   selected=-1
+  if(p.panorama&&sectionPieces(p).length===sectionSize){
+    zoomed=false
+    sectionReward()
+  }
   if(won()){
     p.done=true
-    if(!p.paid){state.credits+=p.reward;p.paid=true;say('Fold complete · +'+p.reward+' credits')}
+    if(!p.paid){
+      state.credits+=p.reward
+      p.paid=true
+      const earned=p.reward+(p.panorama?p.sectionReward:0)
+      say((p.panorama?'Panorama':'Fold')+' complete · +'+earned+' credits')
+    }
     eventLog('solved')
   }
   save()
@@ -775,7 +837,12 @@ function hint(){
   if(p.kind>=21)return motionHint()
   if(p.kind>=16)return deductionHint()
   if(p.kind>=12)return logicHint()
-  if(p.kind===10)return fitPiece(selected>=0?selected:p.tiles.find(i=>!p.pairs.includes(i)))
+  if(p.kind===10){
+    const placed=sectionPieces(p)
+    const remaining=p.tiles.filter(i=>!placed.includes(i))
+    if(remaining.length)fitPiece(selected>=0?selected:remaining[0])
+    return
+  }
   if(p.kind>=6&&p.kind!==11)return extraHint()
   selected=-1
   if(p.kind===4||p.kind===11){
@@ -822,7 +889,7 @@ function render(){
   const scroll=oldFrame?[oldFrame.scrollLeft,oldFrame.scrollTop]:[0,0]
   const focused=play.contains(document.activeElement)?document.activeElement:null
   const focusIndex=focused?Array.from(play.querySelectorAll('button')).indexOf(focused):-1
-  play.className=p.kind>=26?'logicPlay motionPlay workshop':p.kind>=21?'logicPlay motionPlay':p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
+  play.className=p.panorama?'tactile panorama':p.kind>=26?'logicPlay motionPlay workshop':p.kind>=21?'logicPlay motionPlay':p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
   clearTimeout(timer)
   const {n,kind}=p
   const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.','Match each shard to its break.','Fit every piece. Place the dot first.','Drag to align the paper facets.']
@@ -832,7 +899,8 @@ function render(){
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
   if(kind===2)board.className='shades'
-  if(kind>=26)drawWorkshop(board)
+  if(p.panorama&&p.done)drawCompletedProject(board)
+  else if(kind>=26)drawWorkshop(board)
   else if(kind>=21)drawMotion(board)
   else if(kind===16||kind===20)drawCards(board)
   else if(kind===17)drawMatches(board)
@@ -865,7 +933,7 @@ function render(){
     }
     board.append(b)
   })
-  if(!p.done&&!p.found&&p.mode!==4&&!preview){
+  if(!p.done&&!p.found&&p.mode!==4&&!preview&&(!p.panorama||p.section===p.catSection)){
     const kitty=button('',()=>{p.found=true;if(!p.bonus){p.bonus=true;state.credits+=2;say('Meowigami! +2 credits')}commit()})
     kitty.id='kitty'
     kitty.setAttribute('aria-label','Meowigami')
@@ -895,8 +963,9 @@ function render(){
   const largeBoard=n>=7&&[0,1,3,4,5,6,12,13,15].includes(kind)
   const denseClues=n>=5&&[17,18,19].includes(kind)
   const finePieces=kind===26||kind===27&&n>=4
-  if(kind===10||largeBoard||denseClues||finePieces||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
+  if(kind===10&&!(p.panorama&&p.done)||largeBoard||denseClues||finePieces||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
   $('#bottom').append(button(state.auto?'◉ Auto on':'○ Auto',()=>{state.auto=!state.auto;save();render()}),button(p.done?'Next puzzle ↑':'Skip ↑',next,'primary'))
+  if(p.panorama)drawProjectControls()
   if(zoomed&&[12,13,18,19].includes(kind)&&!p.done){
     const frame=$('.frame')
     const cell=$('#cell'+p.cursor)
@@ -1284,13 +1353,19 @@ function prepareBoard(record){
 
 // Each seam belongs to the piece above or to its left. Its neighbor
 // traverses the same profile backwards, with the opposite outward normal.
-function cutPieces(n,seed){
+function cutPieces(n,seed,section){
   const rand=randomSeed(seed)
-  const edges=range(n*n*2).map(()=>rand()<.5?1:-1)
+  const width=section==null?n:n*panorama.columns
+  const height=section==null?n:n*panorama.rows
+  const area=width*height
+  const edges=range(area*2).map(()=>rand()<.5?1:-1)
   return range(n*n).map(i=>{
     const col=i%n,row=Math.floor(i/n)
-    const sides=[row?-edges[i-n]:0,col<n-1?edges[n*n+i]:0,
-      row<n-1?edges[i]:0,col?-edges[n*n+i-1]:0]
+    const gx=col+(section==null?0:section%panorama.columns*n)
+    const gy=row+(section==null?0:Math.floor(section/panorama.columns)*n)
+    const cell=gy*width+gx
+    const sides=[gy?-edges[cell-width]:0,gx<width-1?edges[area+cell]:0,
+      gy<height-1?edges[cell]:0,gx?-edges[area+cell-1]:0]
     const path=new Path2D()
     path.moveTo(col,row)
     const corners=[[col,row],[col+1,row],[col+1,row+1],[col,row+1]]
@@ -1312,9 +1387,15 @@ function cutPieces(n,seed){
 }
 
 function fitPiece(index){
-  if(p.done||preview||index<0||p.pairs.includes(index))return
-  snapshot()
-  p.pairs.push(index)
+  if(p.done||preview||!Number.isInteger(index)||index<0||index>=p.tiles.length)return
+  const id=p.panorama?p.section*sectionSize+index:index
+  if(p.pairs.includes(id))return
+  if(!p.panorama)snapshot()
+  p.pairs.push(id)
+  if(p.panorama){
+    const remaining=sectionSize-sectionPieces(p).length
+    p.tray=Math.min(trayPage,Math.max(0,Math.ceil(remaining/4)-1))
+  }
   commit()
   const piece=$('#socket'+index)
   if(piece&&!state.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -1323,24 +1404,41 @@ function fitPiece(index){
 }
 
 function drawJigsaw(board){
-  const {n,seed,tiles,pairs}=p
-  const cuts=cutPieces(n,seed)
+  const {n,seed,tiles}=p
+  const pairs=sectionPieces(p)
+  const complete=pairs.length===tiles.length
+  const cuts=cutPieces(n,seed,p.section)
+  const padding=p.panorama ? .24 : 0
+  const span=n+padding*2
+  function image(ctx){
+    if(!p.panorama)return ctx.drawImage(picture,0,0,n,n)
+    const x=p.section%panorama.columns*n
+    const y=Math.floor(p.section/panorama.columns)*n
+    ctx.drawImage(picture,-x,-y,n*panorama.columns,n*panorama.rows)
+  }
   const sheet=document.createElement('canvas')
-  sheet.width=sheet.height=1000
+  sheet.width=sheet.height=p.panorama?600:1000
   board.className='jigsaw'
   board.append(sheet)
   const g=sheet.getContext('2d')
-  g.scale(1000/n,1000/n)
-  g.globalAlpha=preview||p.done?1:.19
-  g.drawImage(picture,0,0,n,n)
+  g.scale(sheet.width/span,sheet.width/span)
+  g.translate(padding,padding)
+  if(p.panorama){
+    const edge=(padding/span*100)+'%'
+    const tracks=edge+' repeat('+n+',1fr) '+edge
+    board.style.gridTemplateColumns=tracks
+    board.style.gridTemplateRows=tracks
+  }
+  g.globalAlpha=preview||complete?1:.19
+  image(g)
   g.globalAlpha=1
   function paint(ctx,i){
     ctx.save()
     ctx.clip(cuts[i])
-    ctx.drawImage(picture,0,0,n,n)
+    image(ctx)
     ctx.restore()
   }
-  if(preview||p.done)return
+  if(preview||complete)return
   for(const i of pairs)paint(g,i)
   g.strokeStyle='#66472899'
   g.lineWidth=.004*n
@@ -1350,12 +1448,17 @@ function drawJigsaw(board){
       if(selected===i)fitPiece(i)
       else say(selected<0?'Pick a piece below':'Try another space')
     },'socketCell')
+    if(p.panorama){
+      slot.style.gridColumn=i%n+2
+      slot.style.gridRow=Math.floor(i/n)+2
+    }
     slot.id='socket'+i
     slot.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+', column '+(i%n+1))
     slot.disabled=pairs.includes(i)
     board.append(slot)
   })
-  const remaining=tiles.filter(i=>!pairs.includes(i))
+  const order=p.panorama?shuffle(tiles.slice(),randomSeed(seed+p.section)):tiles
+  const remaining=order.filter(i=>!pairs.includes(i))
   const tray=document.createElement('div')
   tray.className='tray'
   board.after(tray)
@@ -1365,24 +1468,26 @@ function drawJigsaw(board){
     const b=button(step<0?'‹':'›',()=>{
       trayPage=(trayPage+step+pages)%pages
       selected=-1
+      if(p.panorama){p.tray=trayPage;save()}
       render()
     })
     b.disabled=pages===1
     b.setAttribute('aria-label',step<0?'Previous pieces':'More pieces')
     return b
   }
+  if(p.panorama){
+    const browse=button('Pieces',()=>browseSection(remaining,paint))
+    browse.id='browsePieces'
+    $('#tools').append(browse)
+  }
   tray.append(arrow(-1))
   for(const i of remaining.slice(trayPage*4,trayPage*4+4)){
     const piece=button('',()=>{selected=i;render()},'loose'+(selected===i?' selected':''))
     piece.id='piece'+i
     piece.setAttribute('aria-label','Loose piece '+(tiles.indexOf(i)+1))
-    const icon=document.createElement('canvas')
-    icon.width=icon.height=160
-    const ctx=icon.getContext('2d')
-    ctx.scale(110,110)
-    ctx.translate(.225-i%n,.225-Math.floor(i/n))
-    paint(ctx,i)
+    const icon=pieceIcon(i,paint)
     piece.append(icon)
+    piece.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
     piece.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0)return
       piece.setPointerCapture(e.pointerId)
@@ -1400,18 +1505,27 @@ function drawJigsaw(board){
         const frame=board.parentElement.getBoundingClientRect()
         if(end.clientY<frame.top||end.clientY>frame.bottom||end.clientX<frame.left||end.clientX>frame.right)return
         const box=sheet.getBoundingClientRect()
-        const x=(end.clientX-box.left)*n/box.width
-        const y=(end.clientY-box.top)*n/box.height
-        if(x>=0&&x<n&&y>=0&&y<n){
-          if(g.isPointInPath(cuts[i],x*1000/n,y*1000/n)||Math.floor(y)*n+Math.floor(x)===i)fitPiece(i)
-          else say('Try another space')
-        }
+        const x=(end.clientX-box.left)/box.width
+        const y=(end.clientY-box.top)/box.height
+        const col=Math.floor(x*span-padding),row=Math.floor(y*span-padding)
+        if(g.isPointInPath(cuts[i],x*sheet.width,y*sheet.height)||row===Math.floor(i/n)&&col===i%n)fitPiece(i)
+        else say('Try another space')
       }
     }
     tray.append(piece)
   }
   tray.append(arrow(1))
   $('main p').textContent='Drag or tap a piece, then its space · '+pairs.length+'/'+tiles.length
+}
+
+function pieceIcon(i,paint){
+  const icon=document.createElement('canvas')
+  icon.width=icon.height=160
+  const ctx=icon.getContext('2d')
+  ctx.scale(110,110)
+  ctx.translate(.225-i%p.n,.225-Math.floor(i/p.n))
+  paint(ctx,i)
+  return icon
 }
 
 function enableZoom(board,tools,scroll){
@@ -3660,6 +3774,349 @@ function botanicalArt(seed,glaze){
   flower(50,50,14)
   return canvas
 }
+</script><script>// One continuous 40 × 25 image. Every five-by-five window uses the same
+// coordinates and seam generator, including tabs that cross its boundary.
+const panorama={columns:8,rows:5,side:5}
+const sectionSize=panorama.side**2
+const sectionCount=panorama.columns*panorama.rows
+const totalPieces=sectionSize*sectionCount
+const panoramaTitle='Lantern Bay'
+
+function makePanorama(record){
+  record.panorama=1
+  record.n=panorama.side
+  record.tiles=shuffle(range(sectionSize),randomSeed(record.seed))
+  record.rot=[]
+  record.section=0
+  record.tray=0
+  record.earned=[]
+  record.sectionReward=record.reward/(record.level+1)
+  record.spot=record.seed%sectionSize
+  record.catSection=Math.floor(record.seed/sectionSize)%sectionCount
+  return record
+}
+
+function sectionName(index){
+  return String.fromCharCode(65+Math.floor(index/panorama.columns))+(index%panorama.columns+1)
+}
+
+function sectionCounts(record){
+  const counts=Array(sectionCount).fill(0)
+  for(const id of record.pairs)counts[Math.floor(id/sectionSize)]++
+  return counts
+}
+
+function sectionPieces(record){
+  if(!record.panorama)return record.pairs
+  const offset=record.section*sectionSize
+  return record.pairs.filter(id=>id>=offset&&id<offset+sectionSize).map(id=>id-offset)
+}
+
+function openSection(index){
+  clearTimeout(notice)
+  $('#toast').textContent=''
+  p.section=index
+  selected=-1
+  preview=zoomed=false
+  trayPage=p.tray=0
+  save()
+  if(dialog.open)dialog.close()
+  render()
+}
+
+function nextSection(){
+  const counts=sectionCounts(p)
+  for(let step=1;step<=sectionCount;step++){
+    const index=(p.section+step)%sectionCount
+    if(counts[index]<sectionSize)return openSection(index)
+  }
+}
+
+function undoSection(){
+  const last=p.pairs.findLastIndex(id=>Math.floor(id/sectionSize)===p.section)
+  if(last===-1||p.done)return
+  p.pairs.splice(last,1)
+  preview=false
+  commit()
+}
+
+function sectionReward(){
+  if(p.paid||p.earned.includes(p.section))return
+  p.earned.push(p.section)
+  state.credits+=p.sectionReward
+  if(p.pairs.length<totalPieces)say('Section '+sectionName(p.section)+' complete · +'+p.sectionReward)
+}
+
+function projectLabel(record){
+  return panoramaTitle+' · '+record.pairs.length.toLocaleString('en-US')+' / 1,000'
+}
+
+function mapThumbnail(width){
+  const canvas=document.createElement('canvas')
+  canvas.width=width
+  canvas.height=width*panorama.rows/panorama.columns
+  canvas.getContext('2d').drawImage(picture,0,0,canvas.width,canvas.height)
+  return canvas
+}
+
+function browseSection(remaining,paint){
+  show('Section '+sectionName(p.section))
+  const grid=document.createElement('div')
+  grid.className='pieceMenu'
+  remaining.forEach((i,index)=>{
+    const b=button('',()=>{
+      selected=i
+      trayPage=p.tray=Math.floor(index/4)
+      save()
+      dialog.close()
+    },i===selected?'selected':'')
+    b.setAttribute('aria-label','Loose piece '+(p.tiles.indexOf(i)+1))
+    b.append(pieceIcon(i,paint))
+    grid.append(b)
+  })
+  panel.append(grid)
+}
+
+function inspectSection(i){
+  show('Section '+sectionName(i))
+  const detail=document.createElement('canvas')
+  detail.width=detail.height=300
+  detail.className='sectionDetail'
+  detail.getContext('2d').drawImage(picture,i%8*300,Math.floor(i/8)*300,300,300,0,0,300,300)
+  panel.append(detail,button('Back to map',projectMap))
+}
+
+function projectMap(){
+  show(panoramaTitle)
+  dialog.classList.add('mapDialog')
+  const counts=sectionCounts(p)
+  const tally=document.createElement('p')
+  tally.textContent=p.pairs.length.toLocaleString('en-US')+' of 1,000 pieces · '+counts.filter(v=>v===sectionSize).length+' of 40 sections'
+  const map=document.createElement('div')
+  map.className='sectionMap'
+  map.append(mapThumbnail(800))
+  counts.forEach((count,i)=>{
+    const b=button(count===sectionSize?'✓':sectionName(i),()=>p.done?inspectSection(i):openSection(i))
+    b.setAttribute('aria-label','Section '+sectionName(i)+', '+count+' of 25')
+    if(i===p.section)b.setAttribute('aria-current','true')
+    if(count===sectionSize)b.className='finished'
+    const meter=document.createElement('span')
+    meter.style.width=count*100/sectionSize+'%'
+    b.append(meter)
+    map.append(b)
+  })
+  panel.append(tally,map)
+  const toggle=button('View full picture',()=>{
+    const hidden=map.classList.toggle('pictureOnly')
+    toggle.textContent=hidden?'Show sections':'View full picture'
+  })
+  panel.append(toggle)
+  if(!p.done)panel.append(button('Next unfinished',nextSection,'primary'))
+  else panel.append(button('Back to panorama',()=>dialog.close()))
+}
+
+function drawProjectControls(){
+  const placed=sectionPieces(p).length
+  const sectionDone=placed===sectionSize
+  const total=p.pairs.length.toLocaleString('en-US')
+  $('h1').textContent=panoramaTitle
+  $('#top button').textContent='Projects · 1,000 pieces ▾'
+  $('#top button').onclick=()=>options({...state,mode:3,project:1000})
+  const status=$('main p')
+  status.textContent='Section '+sectionName(p.section)+' · '+placed+'/25'
+  if(p.done)status.textContent='All 40 sections complete'
+  const bottom=$('#bottom')
+  const counter=document.createElement('span')
+  counter.textContent=total+' / 1,000'
+  counter.className='projectTotal'
+  bottom.replaceChildren(button('Map',projectMap),counter)
+  if(!p.done)bottom.append(button(sectionDone?'Continue →':'Next section →',nextSection,'primary'))
+  else bottom.append(button('Projects',()=>options({...state,mode:3}),'primary'))
+  if(!p.done){
+    const back=$('#undo')
+    back.disabled=!placed
+    back.onclick=undoSection
+    if(sectionDone){
+      $('#tools').querySelectorAll('button').forEach(b=>{if(b!==back)b.remove()})
+      status.textContent='Section '+sectionName(p.section)+' complete'
+    }
+  }
+}
+
+function drawCompletedProject(board){
+  board.className='finishedPicture'
+  board.append(mapThumbnail(1600))
+}
+
+function projectMenu(draft){
+  const types=[1000,10,0]
+  const selectedType=draft.project??1000
+  choices('Project',['1,000-piece jigsaw',names[10],names[0]],types.indexOf(selectedType),i=>{
+    draft.project=types[i]
+    options(draft)
+  })
+  if(selectedType!==1000)return false
+  const intro=document.createElement('p')
+  intro.textContent='Lantern Bay · 40 sections of 25 pieces. Choose any section from the map.'
+  panel.append(intro)
+  for(const record of state.records.filter(r=>r.panorama&&!r.done)){
+    panel.append(button('Resume '+sectionName(record.section)+' · '+projectLabel(record),()=>{
+      dialog.close()
+      start(record)
+    },'resumeProject'))
+  }
+  panel.append(button('Start new panorama',()=>{
+    state.mode=3
+    state.project=1000
+    dialog.close()
+    start()
+  },'primary startPuzzle'))
+  return true
+}
+// Draw at twice design resolution. Only the seed is stored in the save.
+function lanternBay(seed){
+  const canvas=document.createElement('canvas')
+  canvas.width=2400
+  canvas.height=1500
+  const g=canvas.getContext('2d')
+  g.scale(2,2)
+  const rand=randomSeed(seed)
+  const pick=values=>values[Math.floor(rand()*values.length)]
+  const coral=['#cb503b','#dd763d','#ab4843','#e99555']
+  const pine=['#215858','#407a6d','#174051','#376571']
+  function poly(fill,...points){
+    g.fillStyle=fill
+    g.beginPath()
+    for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
+    g.closePath()
+    g.fill()
+  }
+  function circle(x,y,r,fill){
+    g.fillStyle=fill
+    g.beginPath()
+    g.arc(x,y,r,0,Math.PI*2)
+    g.fill()
+  }
+  function wash(y,h,a,b){
+    const gradient=g.createLinearGradient(0,y,0,y+h)
+    gradient.addColorStop(0,a)
+    gradient.addColorStop(1,b)
+    g.fillStyle=gradient
+    g.fillRect(0,y,1200,h)
+  }
+  function tree(x,y,h){
+    const color=pick(pine)
+    poly(color,x-h*.35,y,x,y-h,x+h*.35,y)
+    poly('#102b413f',x,y,x,y-h,x+h*.35,y)
+    poly('#f6d89455',x-h*.22,y-h*.35,x,y-h,x-h*.07,y-h*.36)
+  }
+  function lantern(x,y,r){
+    g.fillStyle='#573c39'
+    g.fillRect(x-1,y-r-17,2,18)
+    g.fillRect(x-3,y+r,6,r*.6)
+    poly(pick(coral),x-r,y-r*.56,x-r*.63,y-r,x+r*.6,y-r,x+r,y-r*.56,x+r*.8,y+r*.64,x+r*.48,y+r,x-r*.48,y+r,x-r*.8,y+r*.64)
+    poly('#ffc363',x-r*.28,y-r,x+r*.29,y-r,x+r*.55,y,x+r*.29,y+r,x-r*.28,y+r,x-r*.53,y)
+    g.fillRect(x-r*.56,y+r-2,r*1.12,4)
+    g.fillRect(x-r*.56,y-r-2,r*1.12,4)
+  }
+  wash(0,370,pick(['#609ba9','#577d9a','#807798']),'#ffcf99')
+  const sun=650+rand()*200
+  circle(sun,161,104,'#ffce85')
+  circle(sun,161,94,'#fff1b5')
+  for(let i=0;i<145;i++){
+    const x=rand()*1270-40,y=rand()*260
+    poly('#ffebbb66',x-25,y,x+rand()*115,y-4-rand()*6,x+rand()*155,y)
+  }
+  for(let i=0;i<63;i++){
+    const x=rand()*1140,y=rand()*220,h=3+rand()*9
+    poly('#26475c',x,y,x+h,y+h*.28,x+2*h,y-h*.4,x+h,y+h*.7)
+  }
+  function peak(x,y,w,b){
+    poly(pick(['#648c92','#89a9a7','#96989d']),x-w,b,x,y,x+w,b)
+    poly('#425d76',x-18,b,x,y,x+w,b)
+    const h=(b-y)*.32
+    poly('#ffead6',x-w*.32,y+h,x,y,x+w*.33,y+h,x+10,y+h*.55,x-8,y+h*.87,x-20,y+h*.57)
+    for(let i=0;i<10;i++){
+      const t=.35+rand()*.6
+      poly('#efceab44',x,y,x-w*t,y+(b-y)*t,x-w*t+rand()*40,y+(b-y)*t)
+    }
+  }
+  for(let i=0;i<8;i++)peak(i*170,145+rand()*105,210,380)
+  peak(418,74,341,374)
+  for(let i=0;i<175;i++)tree(rand()*1220,375+rand()*37,35+rand()*70)
+  function house(x,y,w,h){
+    const roof=pick(coral)
+    g.fillStyle=pick(['#fae4b6','#ffcc93','#f4b780'])
+    g.fillRect(x-w/2,y-h,w,h)
+    g.fillStyle='#634544'
+    for(let j=0;j<4;j++)g.fillRect(x-w*.45+j*w*.29,y-h,3,h)
+    for(let j=0;j<3;j++){
+      g.fillStyle=pick(['#ffdf74','#7f5444','#254a51'])
+      g.fillRect(x-w*.39+j*w*.29,y-h*.74,w*.17,h*.5)
+    }
+    poly(roof,x-w*.72,y-h,x-w*.18,y-h-w*.32,x+w*.2,y-h-w*.32,x+w*.72,y-h)
+    poly('#76383a',x-w*.72,y-h,x-w*.18,y-h-w*.32,x-w*.34,y-h)
+    g.fillStyle='#40343a'
+    g.fillRect(x-w*.72,y-h,w*1.44,4)
+  }
+  for(let i=0;i<44;i++)house(rand()*1210,359+rand()*65,35+rand()*46,26+rand()*21)
+  for(const x of [210,985]){
+    for(let i=0;i<4;i++)house(x,422-i*52,139-i*22,53)
+    poly('#283b40',x-5,190,x,127,x+5,190)
+    circle(x,157,7,'#ffbc63')
+  }
+  wash(420,330,'#83bab4','#23556b')
+  for(let i=0;i<900;i++){
+    const x=rand()*1200,y=421+rand()*330
+    const glow=Math.abs(x-sun)<30+(y-420)*.4
+    poly(glow?'#ffda8ca8':pick(['#e3f0d466','#1442514d','#96cbb788']),x-24,y,x+rand()*65,y-4,x+40,y+1)
+  }
+  for(let i=0;i<13;i++){
+    const x=rand()*1160+20,y=470+rand()*218,w=23+rand()*36
+    poly('#244252',x-w,y,x+w,y,x+w*.63,y+w*.33,x-w*.6,y+w*.33)
+    poly(pick(coral),x-w,y,x+w,y,x-w*.6,y+w*.33)
+    poly('#fff3cf',x-w*.81,y-3,x,y-w*1.43,x,y-3)
+    poly(pick(coral),x+4,y-w*1.14,x+w*.69,y-3,x+4,y-3)
+  }
+  for(const side of [0,1]){
+    g.save()
+    if(side){g.translate(1200,0);g.scale(-1,1)}
+    for(let k=0;k<3;k++){
+      const end=340-k*60+rand()*60,y=510+k*121
+      poly(pine[k],0,y-90,end,y,0,y+50)
+      for(let i=0;i<24;i++){
+        const x=rand()*end
+        tree(x,y-60*(1-x/end),16+(end-x)*rand()*.61)
+      }
+    }
+    g.restore()
+  }
+  function blossom(x,y,size){
+    g.save()
+    g.translate(x,y)
+    g.rotate(rand()*Math.PI)
+    const petal=pick(['#faada1','#ffe1c1','#ee8e83','#e16c63'])
+    for(let j=0;j<5;j++){
+      g.rotate(2*Math.PI/5)
+      poly(petal,0,0,-size*.5,-size*.6,-size*.23,-size,0,-size*.8,size*.25,-size,size*.48,-size*.6)
+    }
+    circle(0,0,size*.19,'#df9541')
+    g.restore()
+  }
+  for(let i=0;i<210;i++){
+    const x=rand()*1200,y=750-rand()*(50+85*Math.pow(Math.abs(x-600)/600,2))
+    blossom(x,y,5+rand()*17)
+  }
+  for(let i=0;i<85;i++)blossom(rand()*1200,rand()*700,3+rand()*5)
+  g.strokeStyle='#513d3e'
+  g.lineWidth=3
+  g.beginPath()
+  for(let x=0;x<=1200;x+=5)g.lineTo(x,22+30*Math.sin(x*Math.PI/300))
+  g.stroke()
+  for(let x=25;x<1200;x+=62)lantern(x,42+30*Math.sin(x*Math.PI/300),11+rand()*10)
+  return canvas
+}
+
 </script><script>function show(title){
   stopMarble()
   clearTimeout(timer)
@@ -3727,10 +4184,7 @@ function options(draft={...state}){
     search.oninput=filterPuzzles
     filterPuzzles()
   }
-  if(draft.mode===3)choices('Project',[names[0],names[10]],draft.project===10?1:0,i=>{
-    draft.project=i?10:0
-    options(draft)
-  })
+  if(draft.mode===3&&projectMenu(draft))return
   const minimum=[0,0,2,4,0][draft.mode]
   choices('Difficulty',levels.slice(minimum),Math.max(0,draft.level-minimum),i=>{draft.level=i+minimum;options(draft)})
   panel.append(button('Start puzzle',()=>{Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level});dialog.close();save();start()},'primary startPuzzle'))
@@ -3749,22 +4203,24 @@ function settings(){
   },state.enabled[i]?'active':'')))
   panel.append(document.createElement('hr'),'Look for Meowigami in each puzzle for 2 extra credits. Swipe up to skip. Tap the mode above a puzzle to change difficulty.')
 }
-function library(stars=false){
+function library(tab=0){
   show('Library')
-  choices('Revisit a puzzle',['History','Favorites'],Number(stars),i=>library(!!i))
-  for(const record of state.records.filter(r=>!stars||r.star)){
+  choices('Revisit a puzzle',['History','Favorites','Projects'],tab,library)
+  const entries=state.records.filter(r=>tab===2?r.mode===3:tab===1?r.star:true)
+  for(const record of entries){
     const row=document.createElement('div')
-    row.append(button((record.done?'✓ ':'')+names[record.kind]+' · '+levels[record.level],()=>{
+    row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):names[record.kind]+' · '+levels[record.level]),()=>{
       dialog.close()
       start(record)
-    }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save();library(stars)}))
+    }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save();library(tab)}))
     row.append(document.createElement('br'),new Date(record.date).toLocaleString())
     panel.append(row)
   }
-  if(stars&&!state.records.some(r=>r.star))panel.append('Tap ♡ on a puzzle to save it here.')
+  if(!entries.length&&tab===1)panel.append('Tap ♡ on a puzzle to save it here.')
+  if(!entries.length&&tab===2)panel.append(button('Start a project',()=>options({...state,mode:3})))
 }
 $('#close').onclick=()=>dialog.close()
-dialog.onclose=()=>{moving=null;dialog.classList.remove('house');render()}
+dialog.onclose=()=>{moving=null;dialog.classList.remove('house','mapDialog');render()}
 $('#brand').innerHTML=cat()+' Paper Paws'
 $('#prefs').onclick=settings
 $('#wallet').onclick=$('#home').onclick=()=>sanctuary()
@@ -3773,7 +4229,7 @@ $('#feed').onclick=()=>options()
 let touch
 play.addEventListener('touchstart',e=>{
   const blocked=e.target.closest('.parts,.viewPad,.lens,.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.logicPlay #board')
-  touch=e.touches.length===1&&!blocked?e.touches[0].clientY:null
+  touch=e.touches.length===1&&!blocked&&!p?.panorama?e.touches[0].clientY:null
 })
 play.addEventListener('touchend',e=>{
   if(touch!=null&&touch-e.changedTouches[0].clientY>85){e.preventDefault();next()}
