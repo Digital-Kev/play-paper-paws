@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="c6e7195d84587139d462"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="bf748ec09a17795b16d0"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -705,11 +705,7 @@ dialog.house{width:min(98vw,680px);max-height:96dvh;padding:14px}
 .house .roster button{overflow-wrap:anywhere}
 @media(max-width:360px){.house h2{font-size:21px}.house .roster button{font-size:11px}}
 .guideList{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
-.guideList button,.practiceCard button{min-height:46px;overflow-wrap:anywhere;padding:8px;border-radius:14px}
-.practiceCard{background:#b5995821;border:1px solid var(--line);padding:16px;border-radius:18px;margin:12px 0}
-.practiceCard h3{font-size:17px;margin:8px 0}
-.practiceCard p{margin:8px 0 0}
-.practiceCard .active{opacity:1}
+.guideList button{min-height:46px;overflow-wrap:anywhere;padding:8px;border-radius:14px}
 /* Offline readiness and phone controls */
 .modeHeading{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .offlineBadge{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 9px;min-height:42px;font-size:13px;color:var(--muted)}
@@ -818,6 +814,57 @@ section:has(.artPicker) .startPuzzle{position:static;width:100%;margin-inline:0}
 @media(max-width:360px){
  .projectChoices button{font-size:13px}
  .projectChoices ~ p{margin:6px 0 10px;font-size:14px}
+}
+.practicing :is(header,nav),.practicing #tools[hidden],.practicing .steering{display:none}
+.practicing main{min-height:95dvh;padding-block:8px;gap:4px}
+.practicing main :is(#top,#bottom){width:min(96vw,470px);gap:3px}
+.practicing main :is(#top,#bottom) button{font-size:14px;padding:7px 10px;min-height:44px}
+.practicing main #bottom span{font-size:14px;font-weight:600}
+.practicing main h1{font-size:24px}
+.practicing main>p{width:min(94vw,465px);font-size:15px;margin:2px auto 7px;background:#bdab7124;border-radius:14px;padding:9px;color:inherit}
+.practicing .coachTarget{outline:3px solid #ffb23c!important;outline-offset:-2px;box-shadow:inset 0 0 0 5px #563820aa,0 0 0 2px #fff8df!important;z-index:4;cursor:pointer}
+.practicing .shades .coachTarget{translate:0 -13px;filter:drop-shadow(0 5px 2px #e19426)}
+.practicing .rollGoal{position:absolute;transform:translate(-50%,-50%);width:19%;height:19%;border-radius:50%;pointer-events:none;background:#edb63855}
+.practicing #kitty{opacity:1;padding:4px}
+.practicing .coachTarget:is(.loose,.part,.repairPoint,.peg,.gear){background:#ffc86440}
+.practicing #tools button[inert]{display:none}
+@media(orientation:landscape) and (max-height:540px){
+ .practicing main :is(#top,#bottom),.practicing main>p{width:46vw;font-size:13px}
+ .practicing main :is(#top,#bottom) button{font-size:12px;padding:4px 7px}
+ .practicing main h1{font-size:20px}
+}
+.practicing #play>p{display:block!important}
+.practicing #play>p:empty{display:none!important}
+.practicing #play .coachTarget:is(.tile,.logicCell){outline-offset:-3px}
+.practicing .shades .coachTarget:before{content:'↓';position:absolute;top:13%;left:50%;transform:translateX(-50%);font-size:24px;color:white;text-shadow:0 1px 4px black}
+.projectChoices .whyChoice{grid-column:1/-1}
+.artPicker:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(3,1fr)}
+.bookGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.bookGrid button{padding:5px;font-size:13px;border-radius:14px;margin:0}
+.bookGrid canvas{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-bottom:4px}
+.bookGrid small{display:block;font-size:12px}
+.red .bookGrid canvas{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+.chapterChoice{display:block;width:100%;margin:4px 0 7px;min-height:44px;background:#c2a45c38}
+.mapDialog:has(.chapterChoice) :is(.regionMap,.valleyPreview){width:min(100%,max(220px,100dvh - 310px))}
+.panorama #bottom .projectTotal{white-space:nowrap}
+@media(max-width:380px){
+ .panorama #bottom .projectTotal{font-size:12px}
+ .panorama #bottom button{font-size:13px}
+ .projectChoices:has(.whyChoice.active)~.artPicker canvas{max-height:99px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .mapDialog:has(.chapterChoice) :is(.regionMap,.valleyPreview){width:min(100%,79dvh)}
+ .mapDialog:has(.chapterChoice) h2{font-size:21px}
+ .mapDialog:has(.chapterChoice) p{font-size:12px}
+ .bookGrid{grid-template-columns:repeat(4,1fr)}
+}
+.guideList small{display:block;margin-top:4px;font-size:12px;font-weight:400}
+.practicing main>details{width:min(90vw,450px);font-size:14px;margin:0 auto 6px}
+.practicing summary{cursor:pointer;font-weight:600;padding:8px}
+.practicing main #bottom{justify-content:space-between}
+.practicing .coachTarget:focus-visible{outline-offset:-3px}
+@media(orientation:landscape) and (max-height:540px){
+ .practicing main>details{width:45vw}
 }
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
@@ -931,13 +978,13 @@ function cat(skin=0){
   return '<svg aria-hidden="true" class="cat" viewBox="46 5 60 55">'+meowFace(skin)+'</svg>'
 }
 
-const artNames=['Mountain lake','Koi Garden','Starfall Woods']
+const artNames=['Mountain lake','Koi Garden','Starfall Woods','Jellyfish Tide','Crane Skies']
 function artPicker(draft,large){
   const group=document.createElement('div')
   group.className='artPicker'
   group.setAttribute('role','group')
   group.setAttribute('aria-label','Jigsaw artwork')
-  const ids=large?[1,2]:[0,1,2]
+  const ids=large?(draft.project===100000?[3,4]:[1,2]):[0,1,2,3,4]
   if(!ids.includes(draft.artwork))draft.artwork=ids[0]
   function select(id){
     draft.artwork=id
@@ -957,6 +1004,7 @@ function artPicker(draft,large){
 // The same 2000-unit print is cropped for the atlas, map, tray and board.
 // All random draws occur outside the visibility checks so adjacent cuts agree.
 function jigsawArt(id,seed,width,left=0,top=0,span=20){
+  if(id>=3)return bookArt(id,seed,0,width,left,top,span)
   if(!id)return painting(seed,true)
   const c=document.createElement('canvas')
   c.width=c.height=width
@@ -1142,6 +1190,155 @@ function jigsawArt(id,seed,width,left=0,top=0,span=20){
   }
   return c
 }
+
+const chapterNames=['First light','Sea glass','Amber','Rain','Blossom','Mist','Ember','Twilight','Moonbeam','Midnight']
+function bookArt(id,seed,chapter,width,left=0,top=0,span=20){
+  const c=document.createElement('canvas')
+  c.width=c.height=width
+  const g=c.getContext('2d'),water=id===3
+  const rand=randomSeed(seed+chapter*1824871+id*12343)
+  const x0=left*100,y0=top*100,size=span*100
+  g.scale(width/size,width/size)
+  g.translate(-x0,-y0)
+  const visible=(x,y,r)=>x+r>=x0&&x-r<=x0+size&&y+r>=y0&&y-r<=y0+size
+  const colors=[
+    ['#88dbdb','#19638a','#102353','#ff9479'],['#b6f4c6','#3ca697','#0d435b','#ffca64'],
+    ['#ffe49c','#ed8352','#522f62','#ffde72'],['#96cedb','#377cad','#283257','#aeedff'],
+    ['#ffd6ce','#ab5e94','#372750','#ffa1af'],['#cbe7d4','#649699','#223458','#ffe9aa'],
+    ['#ffbb71','#b74a55','#271d49','#ffb439'],['#d993b7','#5f5895','#132453','#e2adff'],
+    ['#8fafe0','#425d95','#151e41','#adeada'],['#434f98','#233766','#0f1634','#ffba92']
+  ][chapter]
+  const [pale,mid,deep,accent]=colors
+  function poly(color,...a){
+    g.fillStyle=color
+    g.beginPath()
+    for(let j=0;j<a.length;j+=2)g.lineTo(a[j],a[j+1])
+    g.closePath()
+    g.fill()
+  }
+  function dot(x,y,r,color){
+    g.beginPath()
+    g.arc(x,y,r,0,Math.PI*2)
+    g.fillStyle=color
+    g.fill()
+  }
+  function local(x,y,s,a,fn){
+    g.save()
+    g.translate(x,y)
+    g.rotate(a)
+    g.scale(s,s)
+    fn()
+    g.restore()
+  }
+  const sky=g.createLinearGradient(0,0,0,2000)
+  sky.addColorStop(0,water?pale:chapter<7?pale:deep)
+  sky.addColorStop(.52,water?mid:chapter<7?'#ffe6be':accent)
+  sky.addColorStop(1,deep)
+  g.fillStyle=sky
+  g.fillRect(0,0,2000,2000)
+  const sun=chapter%2?470+rand()*320:1250+rand()*300
+  if(water){
+    for(let j=0;j<44;j++){
+      const x=rand()*2500
+      poly('#e0fff520',x,-50,x+rand()*180,-50,x-500-rand()*650,1000+rand()*1100)
+    }
+    for(let j=0;j<620;j++){
+      const x=rand()*2000,y=rand()*2000,r=3+rand()**4*40
+      if(!visible(x,y,r))continue
+      dot(x,y,r,'#c8fff344')
+      dot(x-r*.34,y-r*.38,r*.23,'#f6fff9bb')
+    }
+    for(let j=0;j<10;j++){
+      const x=j===0?920+240*Math.sin(chapter):rand()*2000
+      const y=j===0?690+chapter%3*140:100+rand()*1630
+      const scale=j===0?1.18:.18+rand()*.35
+      const angle=rand()*.95-.48
+      if(!visible(x,y,scale*1230))continue
+      local(x,y,scale,angle,()=>{
+        for(let i=-4;i<=4;i++){
+          const pts=[]
+          for(let t=0;t<18;t++){
+            const dx=45*Math.sin(t*.69+i*.5+chapter)*t/13
+            pts.push([i*(63+t*1.6)+dx,75+t*(48+11*Math.cos(i))])
+          }
+          for(let t=1;t<pts.length;t++){
+            const [a,b]=pts[t-1],[u,v]=pts[t],d=25-t*1.2
+            poly(i%2?'#ffedcbea':accent,a,b,a+d,b,u+d*.82,v,u,v)
+            poly('#7b3c733d',a,b,a+d,b,u,v)
+          }
+        }
+        const rim=[]
+        for(let k=0;k<=10;k++){
+          const t=k*Math.PI/10
+          rim.push([-360*Math.cos(t),86-345*Math.sin(t)])
+        }
+        for(let k=0;k<10;k++){
+          const a=rim[k],b=rim[k+1],x=(k-5)*72
+          const fill=[accent,'#fff0ca','#ffbc98','#fff5d9',accent][(k+chapter)%5]
+          poly(fill,...a,...b,x+72,98,x,94)
+          poly('#cb436552',...a,x+72,98,x,94)
+          poly(k%2?'#ef7367':'#ffaf78',x,90,x+72,90,x+36,135)
+          poly('#fff1d499',x,90,x+36,135,x+18,94)
+        }
+        for(let k=0;k<14;k++)dot(Math.sin(k*8)*240,20+43*Math.cos(k),6+k%5*2,'#fff6da')
+      })
+    }
+  }else{
+    dot(sun,522,332,'#ffdf9344')
+    dot(sun,522,271,'#ffda82')
+    dot(sun,522,254,'#fff3ce')
+    for(let i=0;i<62;i++){
+      const x=rand()*2160,y=rand()*1040
+      poly('#fff5db80',x-130,y,x+220,y,x+62,y-11,x+31,y-39,x-12,y-10)
+    }
+    for(let row=0;row<4;row++)for(let j=-1;j<8;j++){
+      const x=j*326+rand()*230,y=760+row*237+rand()*338,h=2050-y
+      poly([mid,'#50748d','#38486b',deep][row],x-720,2050,x,y,x+760,2050)
+      poly('#19194556',x,y,x+760,2050,x+95,2050,x+139,y+h*.37)
+      poly('#ffeacaad',x-144,y+h*.2,x,y,x+152,y+h*.2,x+35,y+h*.11,x-40,y+h*.21)
+    }
+    for(let i=0;i<13;i++){
+      const x=i===0?1040:rand()*1950,y=i===0?855:rand()*1490+95
+      const s=i===0?1.17:.12+rand()*.32,a=rand()*.6-.4
+      if(!visible(x,y,s*690))continue
+      local(x,y,s,a,()=>{
+        poly('#e0b7a4',-90,0,123,-362,259,-506,116,48)
+        poly('#fff8de',-55,69,-472,-357,-321,3,-191,105)
+        poly('#bf8790',-472,-357,-114,85,-321,3)
+        poly('#ffecbc',-121,53,-548,-51,-195,137)
+        poly('#cb6b58',-195,137,96,182,300,12,-88,48)
+        poly('#fff9e3',-105,52,144,79,365,-187,266,54,96,182)
+        poly('#e9a394',144,79,365,-187,288,7)
+        poly('#fff7d6',365,-187,469,-119,330,-101)
+        poly('#583957',415,-131,538,-76,431,-85)
+        poly('#f15940',348,-166,365,-187,403,-161)
+        dot(396,-137,8,'#342b40')
+        poly('#fffdf0',-295,26,95,182,-71,315,-380,508)
+        poly('#c99cac',-295,26,-71,315,-380,508)
+        poly('#faead3',-295,26,-198,251,-380,508)
+      })
+    }
+  }
+  for(let j=0;j<112;j++){
+    const x=rand()*2150-65,y=1900+rand()*160,h=70+rand()*420,a=rand()*1.45-.74
+    if(!visible(x,y,h*1.1))continue
+    local(x,y,h,a,()=>{
+      poly(mid,0,0,-.09,-.51,0,-1,.12,-.48)
+      poly(j%3?deep:accent,0,0,0,-1,.12,-.48)
+      if(!water||j%3===0)dot(0,-.96,.052,accent)
+    })
+  }
+  for(let row=Math.max(0,Math.floor(y0/20)-1);row<Math.min(100,(y0+size)/20+1);row++){
+    const grain=randomSeed(seed+chapter*25999+row*83189)
+    for(let col=0;col<100;col++){
+      const x=col*20+4+grain()*12,y=row*20+5+grain()*10,d=3+grain()*11
+      if(!visible(x,y,17))continue
+      poly('#fff3c54a',x-d,y,x+d*.65,y-d*.47,x+d*.55,y+1)
+      poly('#27275233',x-d,y,x+d*.55,y+1,x,y+d*.28)
+    }
+  }
+  return c
+}
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
 const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference','Object restoration','Packing','Perspective alignment']
@@ -1153,6 +1350,7 @@ const state={
 let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]}
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
 function save(record=p){
+  if(lesson)return
   queueProgress(record)
   updateAppearance()
 }
@@ -1169,6 +1367,7 @@ function say(message){
 }
 const local=location.hostname==='127.0.0.1'
 function eventLog(action,ms=0){
+  if(lesson)return
   if(!local)return
   fetch('/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,kind:p.kind,ms})}).catch(()=>{})
 }
@@ -1182,7 +1381,7 @@ async function refresh(){
 const range=n=>Array.from({length:n},(_,i)=>i)
 function pick(){
   if(state.mode===1)return state.choice
-  if(state.mode===3)return [10,1000,5000,10000].includes(state.project)?10:0
+  if(state.mode===3)return [10,1000,5000,10000,100000].includes(state.project)?10:0
   if(state.mode===4)return 2
   let pool=config.weights.flatMap((w,i)=>Array(state.enabled[i]?w:0).fill(i))
   if(!pool.length)pool=state.enabled.flatMap((on,i)=>on?[i]:[])
@@ -1223,7 +1422,7 @@ function create(kind,level,mode,original,seedOverride,project=state.project){
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
   if(kind===10){
     if(original?.artwork)record.artwork=original.artwork
-    const type=original?original.panorama:mode===3&&[0,1000,5000,10000].indexOf(project)
+    const type=original?original.panorama:mode===3&&[0,1000,5000,10000,100000].indexOf(project)
     if(type>0)return makePanorama(record,type)
   }
   if(kind>=26)return makeWorkshop(record,original)
@@ -1245,9 +1444,10 @@ function start(record,resuming=false,artwork=0){
   if(!record){
     const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
     record=create(pick(),state.mode===3&&state.project>=5000?5:state.mode===3&&state.project===1000?4:level,state.mode)
-    if(record.panorama===3)record.artwork=artwork||1
+    if(record.panorama===4)record.artwork=artwork||3
+    else if(record.panorama===3)record.artwork=artwork||1
     else if(record.kind===10&&!record.panorama){
-      const choice=record.mode===0||record.mode===2?record.seed%3:artwork
+      const choice=record.mode===0||record.mode===2?record.seed%artNames.length:artwork
       if(choice)record.artwork=choice
     }
     state.records.unshift(record)
@@ -1286,7 +1486,7 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
-  if(p.panorama)return p.pairs.length===projectInfo(p).total
+  if(p.panorama)return placedTotal(p)===projectInfo(p).total
   if(p.kind>=26)return workshopSolved()
   if(p.kind>=21)return motionSolved()
   if(p.kind===17)return p.answer.every((v,i)=>v!==1||p.tiles[i]===1)
@@ -1459,7 +1659,7 @@ function render(){
     }
     board.append(b)
   })
-  if(!p.done&&!p.found&&p.mode!==4&&!preview&&(!p.panorama||p.section===p.catSection)){
+  if((!lesson||p.kind===5)&&!p.done&&!p.found&&p.mode!==4&&!preview&&(!p.panorama||p.section===p.catSection)){
     const kitty=button('',()=>{p.found=true;if(!p.bonus){p.bonus=true;state.credits+=2;say('Meowigami! +2 credits')}commit('purr')})
     kitty.id='kitty'
     kitty.setAttribute('aria-label','Meowigami')
@@ -1511,6 +1711,7 @@ function render(){
     const replacement=(moveFocus&&$('#cell'+p.cursor))||document.getElementById(focused.id)||play.querySelectorAll('button')[focusIndex]
     replacement?.focus({preventScroll:true})
   }
+  if(lesson)return coachBoard()
   if(!paused&&p.done&&state.auto&&!document.hidden&&!dialog.open&&p.mode===0)timer=setTimeout(next,config.delay*1000)
 }
 function replay(record){
@@ -1937,13 +2138,14 @@ const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function checkPuzzle(r){
   requireSave(r&&r.recipeVersion===1&&whole(r.kind,names.length-1)&&whole(r.mode,4)&&whole(r.level,5)&&whole(r.seed,4294967295))
   const k=r.kind
-  if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2,3].includes(r.panorama))
+  if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2,3,4].includes(r.panorama))
   const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0)
   if('artwork' in r){
-    requireSave(k===10&&(!r.panorama||r.panorama===3)&&[1,2].includes(r.artwork))
+    requireSave(k===10&&(r.panorama===4?[3,4]:r.panorama===3?[1,2]:!r.panorama?[1,2,3,4]:[]).includes(r.artwork))
     base.artwork=r.artwork
   }
   const mutable=['tiles','rot','pairs','path','date','cursor','entry','star','done','paid','bonus','found','need','reward','section','earned','tray','sectionReward','swaps','turns','spot']
+  if(r.panorama===4)mutable.push('book','placed')
   if(!r.panorama)requireSave(!['earned','section','sectionReward'].some(key=>key in r))
   for(const key of Object.keys(r))requireSave(Object.hasOwn(base,key)||mutable.includes(key))
   for(const key of Object.keys(base))if(!mutable.includes(key))requireSave(sameData(base[key],r[key]))
@@ -1967,7 +2169,17 @@ function checkPuzzle(r){
   if(r.panorama){
     const total=projectInfo(r).total
     requireSave(uniqueIds(pairs,total)&&uniqueIds(r.earned,sectionCount(r))&&whole(r.section,sectionCount(r)-1)&&whole(r.tray,6))
-    requireSave(r.sectionReward===r.reward/(r.level+1)&&!!r.done===(pairs.length===total))
+    if(r.panorama===4){
+      requireSave(!pairs.length&&listOf(r.book,page=>typeof page==='string'&&page.length<=10000&&/^[A-Y ]*$/.test(page),10))
+      let count=0
+      for(let i=0;i<4000;i++){
+        const slot=bookSlot(r,i)
+        requireSave(!slot.includes(' ')&&new Set(slot).size===slot.length)
+        count+=slot.length
+      }
+      requireSave(count===r.placed)
+    }
+    requireSave(r.sectionReward===r.reward/(r.level+1)&&!!r.done===(placedTotal(r)===total))
   }else{
     const limits={3:tiles.length,6:r.words?.length,7:tiles.length,9:r.codes?.length,10:tiles.length,24:silhouettes.length,25:tiles.length}
     requireSave(uniqueIds(pairs,limits[k]??0))
@@ -1995,7 +2207,7 @@ async function checkProgress(data){
   requireSave(whole(s.stage,3)&&whole(s.skin,3)&&listOf(s.enabled,flag)&&s.enabled.length<=names.length&&s.enabled.some(Boolean))
   requireSave(listOf(s.owned,x=>x===null||whole(x,shop.length-1))&&s.owned.length<=24)
   const checks={
-    project:v=>[0,10,1000,5000,10000].includes(v),active:v=>whole(v)&&s.records.some(r=>r.date===v),
+    project:v=>[0,10,1000,5000,10000,100000].includes(v),active:v=>whole(v)&&s.records.some(r=>r.date===v),
     difficulties:v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([key,x])=>/^[0-4]$/.test(key)&&whole(x,5)),
     room:v=>whole(v,s.stage),storage:v=>listOf(v,x=>whole(x,shop.length-1)),
     pets:v=>listOf(v,x=>whole(x))&&[4,7].includes(v.length),
@@ -2073,10 +2285,10 @@ async function previewImport(file){
     compare('Favorites',s=>s.records.filter(r=>r.star).length)
     compare('Rooms',s=>s.stage+1)
     compare('Cats',s=>s.adopted?.filter(Boolean).length??s.stage+1)
-    for(const [id,art] of [[1],[2],[3,1],[3,2]]){
+    for(const [id,art] of [[1],[2],[3,1],[3,2],[4,3],[4,4]]){
       if(art&&![state,incoming].some(s=>s.records.some(r=>r.panorama===id&&r.artwork===art)))continue
       compare(art?artNames[art]:projects[id].title,s=>{
-        const best=s.records.reduce((count,r)=>r.panorama===id&&r.artwork===art?Math.max(count,r.pairs.length):count,0)
+        const best=s.records.reduce((count,r)=>r.panorama===id&&r.artwork===art?Math.max(count,placedTotal(r)):count,0)
         return best.toLocaleString()+(best===1?' pc':' pcs')
       })
     }
@@ -2688,9 +2900,16 @@ function cutPieces(n,seed,section,panorama=projects[1]){
 function fitPiece(index){
   if(p.done||preview||!Number.isInteger(index)||index<0||index>=p.tiles.length)return
   const id=p.panorama?p.section*sectionSize+index:index
-  if(p.pairs.includes(id))return
-  if(!p.panorama)snapshot()
-  p.pairs.push(id)
+  if(p.panorama===4){
+    const ids=sectionPieces(p)
+    if(ids.includes(index))return
+    writeBookSection(p,[...ids,index])
+    p.placed++
+  }else{
+    if(p.pairs.includes(id))return
+    if(!p.panorama)snapshot()
+    p.pairs.push(id)
+  }
   if(p.panorama){
     const remaining=sectionSize-sectionPieces(p).length
     p.tray=Math.min(trayPage,Math.max(0,Math.ceil(remaining/4)-1))
@@ -2708,7 +2927,7 @@ function drawJigsaw(board){
   const pairs=sectionPieces(p)
   const complete=pairs.length===tiles.length
   const panorama=projectInfo(p)
-  const cuts=cutPieces(n,seed,p.section,panorama)
+  const cuts=cutPieces(n,seed,p.panorama===4?p.section%400:p.section,panorama)
   if(p.panorama>=2&&picture.section!==p.section)picture=projectPicture(p)
   const padding=p.panorama ? .24 : 0
   const span=n+padding*2
@@ -3046,6 +3265,7 @@ function drawMarble(board){
       if(path.at(-2)===next)path.pop()
       else path.push(next)
       cell=next
+      if(lesson)return coachRoll(cell)
       if(cell===n*n-1)return commit()
       save()
       $('#undo').disabled=false
@@ -3567,6 +3787,14 @@ function drawLogic(board){
 document.addEventListener('keydown',e=>{
   if(landing||switching||!p||p.done||paused||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
   const key=e.key.toUpperCase()
+  if(lesson){
+    const b=play.querySelector('.keypad button.coachTarget,.rack button.coachTarget')
+    if(b&&b.textContent===key){
+      e.preventDefault()
+      b.click()
+    }
+    return
+  }
   const clear=key==='BACKSPACE'||key==='DELETE'
   if(p.kind===12&&(/^[A-Z]$/.test(key)||clear))enterValue(clear?'':key)
   else if([13,18,19].includes(p.kind)&&(clear||/^[1-9]$/.test(key)&&Number(key)<=(p.kind===18?9:p.n)))enterValue(clear?0:Number(key))
@@ -5085,7 +5313,8 @@ function botanicalArt(seed,glaze){
 const projects={
   1:{columns:8,rows:5,total:1000,title:'Lantern Bay'},
   2:{columns:20,rows:10,total:5000,title:'Moonrise Valley'},
-  3:{columns:20,rows:20,total:10000,title:'Garden & Woods'}
+  3:{columns:20,rows:20,total:10000,title:'Garden & Woods'},
+  4:{columns:20,rows:20,total:100000,title:'Why Though'}
 }
 const sectionSize=25
 const projectInfo=r=>projects[r.panorama]??projects[1]
@@ -5093,6 +5322,11 @@ const projectSize=r=>projectInfo(r).total.toLocaleString('en-US')
 const sectionCount=r=>projectInfo(r).total/sectionSize
 function makePanorama(record,type=1){
   record.panorama=type
+  if(type===4){
+    record.artwork??=3
+    record.book=Array(10).fill('')
+    record.placed=0
+  }
   if(type===3)record.artwork??=1
   record.n=5
   record.tiles=shuffle(range(sectionSize),randomSeed(record.seed))
@@ -5106,18 +5340,35 @@ function makePanorama(record,type=1){
   return record
 }
 
+// Books keep placement order in 25-character slots, one letter per cut.
+// Only the active chapter string changes. No full-size bitmap is stored.
+const placedTotal=r=>r.panorama===4?r.placed:r.pairs.length
+const chapterOf=i=>Math.floor(i/400)
+function bookSlot(r,i){
+  const start=i%400*25
+  return r.book[chapterOf(i)].slice(start,start+25).trimEnd()
+}
+function writeBookSection(r,ids){
+  const chapter=chapterOf(r.section),offset=r.section%400*25
+  const page=r.book[chapter]
+  const slot=ids.map(id=>String.fromCharCode(65+id)).join('')
+  r.book[chapter]=(page.slice(0,offset).padEnd(offset)+slot.padEnd(25)+page.slice(offset+25)).trimEnd()
+}
 function sectionName(index,record=p){
+  if(record.panorama===4)return (chapterOf(index)+1)+'·'+sectionName(index%400,{panorama:3})
   const panorama=projectInfo(record)
   return String.fromCharCode(65+Math.floor(index/panorama.columns))+(index%panorama.columns+1)
 }
 
 function sectionCounts(record){
+  if(record.panorama===4)return range(4000).map(i=>bookSlot(record,i).length)
   const counts=Array(sectionCount(record)).fill(0)
   for(const id of record.pairs)counts[Math.floor(id/sectionSize)]++
   return counts
 }
 
 function sectionPieces(record){
+  if(record.panorama===4)return [...bookSlot(record,record.section)].map(c=>c.charCodeAt(0)-65)
   if(!record.panorama)return record.pairs
   const offset=record.section*sectionSize
   return record.pairs.filter(id=>id>=offset&&id<offset+sectionSize).map(id=>id-offset)
@@ -5144,6 +5395,14 @@ function nextSection(){
 }
 
 function undoSection(){
+  if(p.panorama===4){
+    const ids=sectionPieces(p)
+    if(!ids.length||p.done)return
+    writeBookSection(p,ids.slice(0,-1))
+    p.placed--
+    preview=false
+    return commit()
+  }
   const last=p.pairs.findLastIndex(id=>Math.floor(id/sectionSize)===p.section)
   if(last===-1||p.done)return
   p.pairs.splice(last,1)
@@ -5155,17 +5414,17 @@ function sectionReward(){
   if(p.paid||p.earned.includes(p.section))return
   p.earned.push(p.section)
   state.credits+=p.sectionReward
-  if(p.pairs.length<projectInfo(p).total)say('Section '+sectionName(p.section)+' complete · +'+p.sectionReward)
+  if(placedTotal(p)<projectInfo(p).total)say('Section '+sectionName(p.section)+' complete · +'+p.sectionReward)
 }
 
 const projectTitle=r=>r.artwork?artNames[r.artwork]:projectInfo(r).title
-const landscapeTile=(r,...args)=>r.panorama===3?jigsawArt(r.artwork,r.seed,...args):valleyArt(r.seed,...args)
+const landscapeTile=(r,...args)=>r.panorama===4?bookArt(r.artwork,r.seed,chapterOf(r.section),...args):r.panorama===3?jigsawArt(r.artwork,r.seed,...args):valleyArt(r.seed,...args)
 function projectLabel(record){
-  return projectTitle(record)+' · '+record.pairs.length.toLocaleString('en-US')+' / '+projectSize(record)
+  return projectTitle(record)+' · '+placedTotal(record).toLocaleString('en-US')+' / '+projectSize(record)
 }
 
-function mapThumbnail(width){
-  if(p.panorama>=2)return landscapeTile(p,width)
+function mapThumbnail(width,view=p){
+  if(p.panorama>=2)return landscapeTile(view,width)
   const panorama=projectInfo(p)
   const canvas=document.createElement('canvas')
   canvas.width=width
@@ -5198,35 +5457,41 @@ function inspectSection(i){
   detail.width=detail.height=300
   detail.className='sectionDetail'
   const g=detail.getContext('2d')
-  if(p.panorama>=2)g.drawImage(landscapeTile(p,300,i%20,Math.floor(i/20),1),0,0)
+  if(p.panorama>=2)g.drawImage(landscapeTile({...p,section:i},300,i%20,Math.floor(i%400/20),1),0,0)
   else g.drawImage(picture,i%8*300,Math.floor(i/8)*300,300,300,0,0,300,300)
-  panel.append(detail,button('Back to map',()=>projectMap(regionOf(i))))
+  panel.append(detail,button('Back to map',()=>projectMap(regionOf(i),chapterOf(i))))
 }
 
-const regionOf=i=>Math.floor(i/100)*4+Math.floor(i%20/5)
-function projectMap(region=regionOf(p.section)){
+const regionOf=i=>Math.floor(i%400/100)*4+Math.floor(i%20/5)
+function projectMap(region=regionOf(p.section),chapter=chapterOf(p.section)){
+  const book=p.panorama===4,offset=400*chapter
+  const view=book?{...p,section:offset}:p
   show(projectTitle(p))
   dialog.scrollTop=0
   dialog.classList.add('mapDialog')
-  const counts=sectionCounts(p)
+  const all=sectionCounts(p),counts=book?all.slice(offset,offset+400):all
   const tally=document.createElement('p')
-  tally.textContent=p.pairs.length.toLocaleString('en-US')+' of '+projectSize(p)+' pieces · '+counts.filter(v=>v===sectionSize).length+' of '+counts.length+' sections'
+  tally.textContent=placedTotal(p).toLocaleString('en-US')+' of '+projectSize(p)+' pieces · '+all.filter(v=>v===sectionSize).length+' of '+all.length.toLocaleString('en-US')+' sections'
   const map=document.createElement('div')
   map.className='sectionMap'
   panel.append(tally)
+  if(book){
+    const chapters=button('Chapter '+(chapter+1)+' · '+chapterNames[chapter]+' ▾',()=>chapterMenu(all,chapter),'chapterChoice')
+    panel.append(chapters)
+  }
   const large=p.panorama>=2
   if(large){
     const pages=document.createElement('div')
     pages.className='regionPages'
-    const atlas=p.panorama===3&&region===-1
-    if(p.panorama===3){
+    const atlas=p.panorama>=3&&region===-1
+    if(p.panorama>=3){
       pages.classList.add('regionNav')
-      const step=delta=>projectMap((region+delta+16)%16)
+      const step=delta=>projectMap((region+delta+16)%16,chapter)
       const prev=button('‹',()=>step(-1)),next=button('›',()=>step(1))
       prev.setAttribute('aria-label','Previous region')
       next.setAttribute('aria-label','Next region')
       if(atlas)pages.append(button('Current region',()=>projectMap(),'active'))
-      else pages.append(prev,button('All 16 regions',()=>projectMap(-1),'active'),next)
+      else pages.append(prev,button('All 16 regions',()=>projectMap(-1,chapter),'active'),next)
     }else range(8).forEach(j=>{
       const done=counts.filter((n,i)=>regionOf(i)===j&&n===25).length
       const b=button((done===25?'✓ ':'' )+(j+1),()=>projectMap(j),region===j?'active':'')
@@ -5238,11 +5503,11 @@ function projectMap(region=regionOf(p.section)){
     if(atlas){
       summary.textContent='Pick a region · 625 pieces each'
       map.classList.add('regionMap','atlas')
-      map.append(mapThumbnail(800))
+      map.append(mapThumbnail(800,view))
       range(16).forEach(j=>{
         const group=counts.filter((n,i)=>regionOf(i)===j)
         const sum=group.reduce((a,b)=>a+b,0)
-        const b=button('',()=>projectMap(j))
+        const b=button('',()=>projectMap(j,chapter))
         const tag=document.createElement('strong')
         tag.textContent=sum===625?'✓':j+1
         b.append(tag)
@@ -5251,7 +5516,7 @@ function projectMap(region=regionOf(p.section)){
           meter.style.width=sum/625*100+'%'
           b.append(meter)
         }
-        if(j===regionOf(p.section))b.setAttribute('aria-current','true')
+        if(chapter===chapterOf(p.section)&&j===regionOf(p.section))b.setAttribute('aria-current','true')
         b.setAttribute('aria-label','Region '+(j+1)+', '+sum+' of 625 pieces')
         map.append(b)
       })
@@ -5263,11 +5528,13 @@ function projectMap(region=regionOf(p.section)){
     summary.textContent='Region '+(region+1)+' · '+local.reduce((a,b)=>a+b,0)+' / 625 pieces'
     panel.append(pages,summary)
     map.classList.add('regionMap')
-    map.append(landscapeTile(p,600,region%4*5,Math.floor(region/4)*5,5))
+    map.append(landscapeTile(view,600,region%4*5,Math.floor(region/4)*5,5))
   }else map.append(mapThumbnail(800))
-  counts.forEach((count,i)=>{
+  counts.forEach((count,localIndex)=>{
+    const i=localIndex+offset
     if(large&&regionOf(i)!==region)return
-    const b=button(count===sectionSize?'✓':sectionName(i),()=>p.done?inspectSection(i):openSection(i))
+    const label=book?sectionName(localIndex,{panorama:3}):sectionName(i)
+    const b=button(count===sectionSize?'✓':label,()=>p.done?inspectSection(i):openSection(i))
     b.setAttribute('aria-label','Section '+sectionName(i)+', '+count+' of 25')
     if(i===p.section)b.setAttribute('aria-current','true')
     if(count===sectionSize)b.className='finished'
@@ -5281,7 +5548,7 @@ function projectMap(region=regionOf(p.section)){
     const hidden=map.classList.toggle('pictureOnly')
     if(large){
       if(hidden){
-        const full=mapThumbnail(1200)
+        const full=mapThumbnail(1200,view)
         full.className='valleyPreview'
         map.before(full)
       }else $('.valleyPreview').remove()
@@ -5298,13 +5565,13 @@ function projectMap(region=regionOf(p.section)){
 function drawProjectControls(){
   const placed=sectionPieces(p).length
   const sectionDone=placed===sectionSize
-  const total=p.pairs.length.toLocaleString('en-US')
+  const total=placedTotal(p).toLocaleString('en-US')
   $('h1').textContent=projectTitle(p)
   $('#top button').textContent='Projects · '+projectSize(p)+' pieces ▾'
   $('#top button').onclick=()=>options({...state,mode:3,project:projectInfo(p).total})
   const status=$('main p')
   status.textContent='Section '+sectionName(p.section)+' · '+placed+'/25'
-  if(p.done)status.textContent='All '+sectionCount(p)+' sections complete'
+  if(p.done)status.textContent='All '+sectionCount(p).toLocaleString('en-US')+' sections complete'
   const bottom=$('#bottom')
   const counter=document.createElement('span')
   counter.textContent=total+' / '+projectSize(p)
@@ -5330,15 +5597,16 @@ function drawCompletedProject(board){
 }
 
 function projectMenu(draft){
-  const types=[1000,5000,10000,10,0]
+  const types=[1000,5000,10000,100000,10,0]
   const selectedType=draft.project??1000
-  choices('Project',['1,000-piece jigsaw','5,000-piece jigsaw','10,000-piece jigsaw',names[10],names[0]],types.indexOf(selectedType),i=>{
+  choices('Project',['1,000-piece jigsaw','5,000-piece jigsaw','10,000-piece jigsaw','Why Though · 100,000 pieces',names[10],names[0]],types.indexOf(selectedType),i=>{
     draft.project=types[i]
     options(draft)
   })
   const picker=panel.lastChild
   picker.className='projectChoices'
   picker.querySelectorAll('button').forEach((b,i)=>{
+    if(i===3)b.className+=' whyChoice'
     if(i>=3)return
     b.setAttribute('aria-label',b.textContent)
     b.textContent=types[i].toLocaleString('en-US')
@@ -5346,8 +5614,8 @@ function projectMenu(draft){
   })
   if(selectedType<1000)return false
   const intro=document.createElement('p')
-  if(selectedType===10000)artPicker(draft,true)
-  intro.textContent=selectedType===10000?'16 regions · 400 sections · 25 pieces at a time.':selectedType===5000?'Moonrise Valley · 8 regions, each with 25 sections of 25 pieces. Start anywhere.':'Lantern Bay · 40 sections of 25 pieces. Choose any section from the map.'
+  if(selectedType>=10000)artPicker(draft,true)
+  intro.textContent=selectedType===100000?'10 illustrated chapters · 25 pieces at a time.':selectedType===10000?'16 regions · 400 sections · 25 pieces at a time.':selectedType===5000?'Moonrise Valley · 8 regions, each with 25 sections of 25 pieces. Start anywhere.':'Lantern Bay · 40 sections of 25 pieces. Choose any section from the map.'
   panel.append(intro)
   for(const record of state.records.filter(r=>r.panorama&&projectInfo(r).total===selectedType&&!r.done)){
     panel.append(button('Resume '+sectionName(record.section,record)+' · '+projectLabel(record),()=>{
@@ -5359,7 +5627,7 @@ function projectMenu(draft){
     state.mode=3
     state.project=selectedType
     dialog.close()
-    start(null,false,selectedType===10000?draft.artwork:0)
+    start(null,false,selectedType>=10000?draft.artwork:0)
   },'primary startPuzzle'))
   return true
 }
@@ -5511,7 +5779,7 @@ function lanternBay(seed){
 function projectPicture(record){
   if(record.panorama===1)return lanternBay(record.seed)
   // Five design units of bleed cover the projecting tabs on each edge.
-  const tile=landscapeTile(record,660,record.section%20-.05,Math.floor(record.section/20)-.05,1.1)
+  const tile=landscapeTile(record,660,record.section%20-.05,Math.floor(record.section%400/20)-.05,1.1)
   tile.section=record.section
   return tile
 }
@@ -5631,6 +5899,24 @@ function valleyArt(seed,width,left=0,top=0,span=20){
   }
   return canvas
 }
+
+function chapterMenu(counts,current){
+  show('Chapters')
+  dialog.scrollTop=0
+  const grid=document.createElement('div')
+  grid.className='bookGrid'
+  chapterNames.forEach((title,i)=>{
+    const sum=counts.slice(i*400,i*400+400).reduce((a,b)=>a+b,0)
+    const b=button((i+1)+' · '+title,()=>projectMap(-1,i),i===current?'active':'')
+    const tag=document.createElement('small')
+    tag.textContent=sum===10000?'✓ Complete':sum.toLocaleString('en-US')+' / 10,000'
+    b.prepend(bookArt(p.artwork,p.seed,i,200))
+    b.append(tag)
+    b.setAttribute('aria-label','Chapter '+(i+1)+', '+title+', '+sum+' pieces')
+    grid.append(b)
+  })
+  panel.append(grid,button('Back to map',()=>projectMap(-1,current)))
+}
 </script><script>function guideText(id,current){
   const help={
     0:'Preview the finished picture, then tap Resume. Tap any two pieces to swap them. Start with the horizon and work out toward the corners.',
@@ -5665,45 +5951,11 @@ function valleyArt(seed,width,left=0,top=0,span=20){
     28:'Turn the view until the scattered paper facets meet. Drag in any direction or use the arrows for small adjustments. The bar fills as you get closer. Release near the correct angle to snap into place.',
     29:'Open Map and choose a section. Tap Pieces to see its loose pieces, then tap one and its matching space. Finish 25 pieces per section. Progress saves as you go, so you can return through Library → Projects.',
     30:'Open Map and pick one of eight regions. Choose a section, then tap Pieces to see its tray. Match 25 pieces per section. Next unfinished finds the next open section across regions. View full picture shows the whole valley.',
-    31:'Choose Koi Garden or Starfall Woods. On the map, tap All 16 regions to find a landmark. Tap a region, then a section. Fit 25 pieces at a time. Swipe sideways on a loose piece to browse the tray. Use the arrows to visit nearby regions or Next unfinished to keep going. Each artwork saves separately.'
+    31:'Choose Koi Garden or Starfall Woods. On the map, tap All 16 regions to find a landmark. Tap a region, then a section. Fit 25 pieces at a time. Swipe sideways on a loose piece to browse the tray. Use the arrows to visit nearby regions or Next unfinished to keep going. Each artwork saves separately.',
+    32:'Choose a chapter, then a region and section. Every 25 pieces finish one section. The book holds ten pictures, with 10,000 pieces per picture. You can switch chapters at any time.'
   }
   return help[id]
 }
-// Prompt, correct choice, alternative choice, explanation.
-const examples=[
-  ['The boat is in the sky and a cloud is in the lake. Which pieces should trade places?','Boat and cloud','Two mountains','Swapping the boat and cloud restores both landmarks.'],
-  ['A tree points left. What happens after one clockwise turn?','It points up','It points down','A quarter turn clockwise takes left to up.'],
-  ['Which fold goes first in a light-to-dark row?','One dot •','Three dots •••','The fewest dots mark the lightest fold.'],
-  ['You uncovered a P. Which square would make a pair?','P','R','Two identical letters stay face up.'],
-  ['The goal is to the right, but a wall blocks that edge. Only the path below is open. Which way can you move?','Down','Right','Follow openings, even when they lead away from the goal at first.'],
-  ['A piece is in the right spot but upside down. Which tool fixes it?','Turn','Swap','Two quarter turns flip the piece without moving it.'],
-  ['Find CAT in the row S C A T N. Which endpoints do you tap?','C and T','C and A','The two ends include every letter between them.'],
-  ['Which shape counts toward the target?','A folded crane','A folded moth','Only cranes count. Look for a pointed neck and wings.'],
-  ['You selected a triangle ▲. Which outline fits it?','Triangle △','Diamond ◇','Match the outline even if it sits in another row.'],
-  ['The top arrow points right →. Your dial points up ↑. How many taps?','One','Three','Each tap moves the dial one step clockwise.'],
-  ['A piece has straight edges along the top and left. Where does it fit?','Top left corner','Bottom edge','The two straight edges meet at the outer corner.'],
-  ['The marble is rolling toward a hole. What helps?','Steer away early','Keep rolling straight','Give the marble space to change direction.'],
-  ['The clue is “A pet that purrs”. Fill C _ T.','A','O','CAT fits the clue. The A also belongs to the crossing word.'],
-  ['A four-cell row contains 1, 3, 4 and one blank. What is missing?','2','3','Only 2 has not appeared in the row.'],
-  ['Arrange W, P, A to name a cat’s foot.','PAW','WAP','PAW uses all three letters and fits the clue.'],
-  ['A five-square row has clues 2 and 2. Which pattern works?','■■□■■','■■■■□','The middle gap separates two groups of two.'],
-  ['The word HEAD sits above the word HEELS. What phrase does that suggest?','Head over heels','Cold feet','Read the position of HEAD as the word “over”.'],
-  ['Mochi took the ball. Only Pip and the ribbon remain. Who has the ribbon?','Pip','Mochi','A cat can take only one toy.'],
-  ['Two cells add up to 7. One contains 2. What goes in the other?','5','2','2 + 5 = 7, with no repeated digits.'],
-  ['A two-cell cage says 3+. One cell is 1. What fills the other?','2','3','The plus sign means the two values must total 3.'],
-  ['I have teeth but cannot bite. What am I?','A comb','A mitten','The narrow points on a comb are called teeth.'],
-  ['Gear 1 and gear 2 both need turning. Which comes first?','Gear 1','Gear 2','Gear 1 changes gear 2. Fix it first, then move on.'],
-  ['A row reads 1, 2, gap. Which number can slide right into the gap?','2','1','Only a tile touching the gap can slide into it.'],
-  ['Two threads cross. What can change their paths?','Swap two pegs','Tap an empty spot','The threads move with the pegs. Look for a swap that clears the crossing.'],
-  ['The stripes almost form a clear shape. What should you try?','Nudge the slider','Rotate the phone','Small changes to the stripes bring the image into focus.'],
-  ['One picture has an extra cloud. Where can you mark the change?','Either picture','Only the left one','A tap marks the same spot in both pictures.'],
-  ['A shard has a painted outer curve. Where should you look?','Along the rim','At the center','The plate’s curved edge gives you a starting point.'],
-  ['You picked an L-shaped piece. What marks the cell you place first?','The white dot','The longest edge','The dot anchors the rest of the shape when you place or rotate it.'],
-  ['The alignment meter drops after a small left turn. What should you try?','Turn back right','Keep turning left','Reverse a move that lowered the meter, then adjust the other axis.'],
-  ['You finish one section. How many pieces have you placed there?','25','40','There are 40 sections of 25 pieces. The map tracks each one.'],
-  ['How many pieces fill a Moonrise Valley region?','625','25','Each region has 25 sections with 25 pieces each.'],
-  ['How do you see every region at once?','Map → All 16 regions','Pieces','Choose a region in the picture, then a section to play.']
-]
 function tutorialMenu(){
   show('Tutorials')
   const input=document.createElement('input')
@@ -5716,8 +5968,16 @@ function tutorialMenu(){
   empty.textContent='No matching tutorials. Try another name.'
   empty.hidden=true
   panel.append(button('Getting started',()=>tutorial(),'primary'),input,list,empty)
-  ;[...names,'Lantern Bay · 1,000 pieces','Moonrise Valley · 5,000 pieces','Garden & Woods · 10,000 pieces'].forEach((name,i)=>{
-    list.append(button(name,()=>puzzleGuide(i)))
+  ;[...names,'Lantern Bay · 1,000 pieces','Moonrise Valley · 5,000 pieces','Garden & Woods · 10,000 pieces','Why Though · 100,000 pieces'].forEach((name,i)=>{
+    const b=button(name,()=>puzzleGuide(i))
+    const titles=i===31?artNames.slice(1,3):i===32?artNames.slice(3):[]
+    if(titles.length){
+      const caption=document.createElement('small')
+      caption.textContent=titles.join(' · ')
+      b.append(caption)
+      b.setAttribute('aria-label',name)
+    }
+    list.append(b)
   })
   input.oninput=()=>{
     for(const b of list.children)b.hidden=!b.textContent.toLowerCase().includes(input.value.trim().toLowerCase())
@@ -5725,39 +5985,317 @@ function tutorialMenu(){
   }
   dialog.scrollTop=0
 }
+
+// Lessons use the live puzzle renderers and their own disposable records.
+// A fixed seed keeps the clue explanations in sync with the practice boards.
+let lesson=null
+function lessonSteps(id){
+  const steps=[]
+  const step=(target,text)=>steps.push({target,text})
+  const tile=(i,text)=>step('#tile'+i,text)
+  const cell=(i,text)=>step('#cell'+i,text)
+  const label=(name,text)=>step('[aria-label="'+name+'"]',text)
+  const key=(value,text)=>step(()=>Array.from(play.querySelectorAll('.keypad button,.answers button,.lens button')).find(b=>b.textContent===String(value)),text)
+  const place=()=>{
+    step('.loose','Tap the highlighted loose piece. Notice its tabs and flat edges.')
+    step(()=>$('#socket'+selected),'Match its outline to the highlighted gap. Tap there to snap it in.')
+  }
+  if(id===0||id===5){
+    p.tiles=range(9)
+    swap(p.tiles,0,8)
+    p.swaps=1
+    p.turns=id===5?1:0
+    p.rot=range(9).map(i=>id===5&&i===4?3:0)
+    p.need=id===5
+    p.spot=6
+    tile(8,'The sky belongs at the top. Tap the sky tile in the bottom corner.')
+    tile(0,'Now tap the top left corner. The two pieces trade places.')
+    if(id===5){
+      step('#tools button','The center is tilted. Tap Swap to switch to Turn.')
+      tile(4,'Tap the middle tile to turn it clockwise. The horizon joins up.')
+      step('#kitty','One task left. Tap Meowigami in the boat to finish the mix.')
+    }
+  }else if(id===1){
+    p.rot=[0,0,0,0,2,0,0,0,0]
+    tile(4,'The center is upside down. Tap it for a quarter turn clockwise.')
+    tile(4,'One more turn will line up the mountain. Tap the same tile again.')
+  }else if(id===2){
+    tile(2,'One dot means lightest. Tap that fold first.')
+    tile(0,'Tap the left end to move the lightest shade there.')
+    tile(2,'Two dots belong next. Pick up the two-dot fold.')
+    tile(1,'Put it in the second slot. The row now runs light to dark.')
+  }else if(id===3){
+    tile(0,'Turn over the first square. Remember its letter.')
+    tile(1,'Look under the next square. Two matching letters stay visible.')
+    tile(2,'Start a new pair on the lower row.')
+    tile(3,'Reveal the last letter to finish the pair.')
+  }else if(id===4||id===11){
+    const links=maze(p.n,randomSeed(p.seed)),path=[0]
+    function walk(i,prev){
+      if(i===p.n*p.n-1)return true
+      for(const j of links[i])if(j!==prev){
+        path.push(j)
+        if(walk(j,i))return true
+        path.pop()
+      }
+    }
+    walk(0,-1)
+    path.slice(1,4).forEach((i,index)=>{
+      const dir=({1:'right','-1':'left',[p.n]:'down',[-p.n]:'up'})[i-path[index]]
+      const text=id===4?'Tap '+dir+' through the open edge. '+['Follow the dot toward the diamond.','A wall blocks movement.','Tap a previous space to backtrack.'][index]:'Hold the ring '+({up:'above',down:'below',left:'to the left of',right:'to the right of'})[dir]+' the marble. Release when it rolls there.'
+      if(id===4)tile(i,text)
+      else step(i,text)
+    })
+  }else if(id===6){
+    for(const {word,line} of p.words){
+      step(()=>play.querySelectorAll('.letter')[line[0]],'Find '+word+'. Tap its first letter, '+word[0]+'.')
+      step(()=>play.querySelectorAll('.letter')[line.at(-1)],'Tap the final '+word.at(-1)+'. The whole word is marked.')
+    }
+  }else if(id===7){
+    step('.bird0:not(.located)','Look for two pointed wings and a long neck. Tap the crane at the top.')
+    step('.bird0:not(.located)','The other crane is near the bottom. Ignore the leaves and kites.')
+  }else if(id===8){
+    for(const v of [0,1]){
+      label(shapeNames[v],'Tap the solid '+shapeNames[v]+' on the left.')
+      label(shapeNames[v]+' slot','Tap its outline on the right. The shapes trade rows.')
+    }
+  }else if(id===9){
+    p.tiles=[0,3,1]
+    for(let i=0;i<3;i++)step(()=>play.querySelectorAll('.dial')[i],['The upper arrows are the code. Tap the left dial to point right.','Match the middle dial to the up arrow.','Turn the right dial down to open the lock.'][i])
+  }else if(id===10||id>=29){
+    if(id>=29)step('#bottom button','Tap Map to find a section. Each section is a small puzzle with 25 pieces.')
+    place()
+    place()
+  }else if(id===12){
+    key('D','A bear’s hideaway is a DEN. Start the selected word with D.')
+    key('E','Enter E. This crossing also gives the second letter of the word going down.')
+    key('N','Tap N to finish DEN. The next clue uses the shared E.')
+    key('B','It rings when struck. Tap B to start BELL above the E.')
+  }else if(id===13){
+    cell(3,'Each row, column and box needs 1–4 once. Tap the gap in the first row.')
+    key(2,'The row has 1, 4 and 3. Enter the missing 2.')
+    key(3,'The next row has 2, 1 and 4. Enter 3 in the highlighted gap.')
+    key(1,'The third row still needs a 1. Check its column, then tap 1.')
+    key(2,'The final row is missing 2. Enter it to finish the grid.')
+  }else if(id===14){
+    ;[...p.answer].forEach((v,i)=>label('Use '+v,['Think of a ball of YARN. Tap Y in the loose letters.','Add A. Tap a placed letter to return it during play.','Next comes R. Each letter can be used once.','Finish the word with N.'][i]))
+  }else if(id===15){
+    step('.marks button:nth-child(2)','The first column has no filled cells. Choose × Empty to mark a gap.')
+    cell(0,'Tap the top left square to rule it out.')
+    step('.marks button:first-child','The second row needs three together. Switch back to Fill.')
+    cell(7,'Three consecutive cells in a row of five always include the center. Fill it.')
+    cell(6,'The outside columns are empty. Extend the group to the left.')
+    cell(8,'Fill the square on the right to complete the group of three.')
+  }else if(id===16||id===20){
+    step('.paperClue',id===16?'Tap the split word. Notice the gap between SEC and OND.':'Tap the clue to read it closely. What has a swinging tongue and makes a sound?')
+    key(p.answer[0],id===16?'SECOND has been split in two. Choose the phrase that describes what you see.':'A clapper swings inside a bell. Choose the answer that fits both clues.')
+  }else if(id===17){
+    step('.keypad button:nth-child(2)','The clue rules out Ivy and the Ball. Choose Rule out.')
+    cell(7,'Mark the intersection of Ivy’s row and the Ball column.')
+    label('Next clue','Use the arrow to read the next clue.')
+    cell(2,'Taro did not pick the Bow. Cross out that pair.')
+    label('Next clue','Read one more clue about Ivy.')
+    cell(6,'Cross out Star for Ivy. Only one toy remains in her row.')
+    step('.keypad button:first-child','Switch back to Match to record the answer.')
+    cell(8,'Check Ivy and Bow. Each toy belongs to just one cat.')
+  }else if(id===18){
+    cell(4,'Look down from 13. One square is already 5. Tap the blank above it.')
+    key(8,'13 minus 5 leaves 8. Enter it in that column.')
+    key(4,'Across, the total must be 12. Enter 4 beside the 8.')
+    key(8,'The last column needs 12 too. Enter 8 below 4. Never repeat a digit in a run.')
+  }else if(id===19){
+    cell(8,'Each outlined cage has a target. Tap the bottom right cage with just one square.')
+    key(1,'A single cell takes its printed value. Enter 1.')
+    cell(3,'Tap the empty square beside 2 in the 3+ cage.')
+    key(1,'1 + 2 makes 3. Enter 1. Each row and column must also use 1–3 once.')
+  }else if(id===21){
+    for(let i=0;i<3;i++)step('#gear0',['Tap gear 1. Its neighbor turns the other way.','Keep turning gear 1 clockwise until its marker points up.','One more tap on gear 1. Then leave it in place.'][i])
+    for(let i=0;i<3;i++)step('#gear1','Tap gear 2 to turn its marker up. Earlier gears stay put. '+(3-i)+' turns left.')
+  }else if(id===22){
+    step('#slide2','Tap 2. Only tiles touching the empty space can slide into it.')
+    step('#slide5','Slide 3 up to finish the top row.')
+    step('#slide8','Tap 6. This puts the empty space in the bottom right.')
+  }else if(id===23){
+    step('#peg0','The rust threads cross. Tap the top peg to pick it up.')
+    step('#peg1','Swap it with the right peg to untangle the loop.')
+  }else if(id===24){
+    step('.lens input','Slide about three quarters to the right until the stripes reveal a shape.')
+    key(silhouettes[p.targets[0]][0],'Look for a trunk and a pointed crown. Tap the matching shape.')
+  }else if(id===25){
+    step(()=>play.querySelectorAll('.detail')[5],'Compare the far right of both skies. Tap the changed object above.')
+    step(()=>play.querySelectorAll('.detail')[28],'Now look along the middle row. Tap the different roof in the lower scene.')
+  }else if(id===26){
+    for(let i=0;i<2;i++){
+      step('.part','Tap a painted shard. Look at its curved rim and the edges of the break.')
+      step(()=>$('#repair'+selected),'Tap the matching gap. A gold seam marks the repair.')
+    }
+  }else if(id===27){
+    for(let i=0;i<3;i++){
+      step('.part','Select the highlighted piece. Its white dot marks the anchor square.')
+      step(()=>$('#pack'+p.shapes[selected][0]),'Tap where the dot should land. The other squares follow its shape.')
+    }
+  }else if(id===28){
+    for(let i=0;i<3;i++)label('Turn right',['The layers are offset. Tap the right arrow to shift the view.','Watch the alignment bar grow. Tap right again.','One more step brings the edges together and snaps them into place.'][i])
+  }
+  return steps
+}
 function puzzleGuide(id){
-  const current=!landing&&id===(p.panorama?28+p.panorama:p.kind)
-  show(id>=29?projects[id-28].title:names[id])
-  const box=document.createElement('div')
-  box.className='practiceCard'
-  const [question,answer,other,why]=examples[id]
-  const note=document.createElement('p')
-  note.textContent=guideText(id,current)
-  const prompt=document.createElement('h3')
-  prompt.textContent=question
-  const response=document.createElement('p')
-  response.setAttribute('role','status')
-  box.append('Practice',prompt)
-  const optionsList=[answer,other]
-  if(Math.random()<.5)optionsList.reverse()
-  for(const label of optionsList){
-    const choice=button(label,()=>{
-      if(label!==answer){
-        response.textContent='Try again. '+why
+  const previous=lesson?.previous??{p,landing,selected,undo,preview,art,turning,trayPage,zoomed,picture,excludeMode,markMode,tiltEnabled,
+    x:$('.frame')?.scrollLeft,y:$('.frame')?.scrollTop,scroll:scrollY}
+  stopMarble()
+  clearTimeout(timer)
+  if(dialog.open)dialog.close()
+  lesson={previous,id,at:0,route:[0]}
+  document.documentElement.classList.remove('landing')
+  document.documentElement.classList.add('practicing')
+  landing=preview=zoomed=excludeMode=tiltEnabled=false
+  selected=-1
+  markMode=1
+  trayPage=0
+  undo=[]
+  p=id>=29?create(10,5,3,undefined,42,projects[id-28].total):create(id,0,1,undefined,42,0)
+  if(previous.p?.panorama===p.panorama&&p.panorama&&previous.p.artwork)p.artwork=previous.p.artwork
+  p.paid=p.bonus=true
+  lesson.steps=lessonSteps(id)
+  turning=!p.swaps
+  art=[0,1,5,7].includes(id)?painting(p.seed):''
+  picture=p.panorama?projectPicture(p):id===10?painting(p.seed,true):id===26?plateArt(p.seed):null
+  render()
+  window.scrollTo(0,0)
+}
+function leaveLesson(action){
+  const {id,previous}=lesson
+  stopMarble()
+  lesson=null
+  document.documentElement.classList.remove('practicing')
+  ;({p,landing,selected,undo,preview,art,turning,trayPage,zoomed,picture,excludeMode,markMode,tiltEnabled}=previous)
+  if(landing)homeScreen()
+  else{
+    render()
+    if($('.frame'))$('.frame').scrollTo(previous.x||0,previous.y||0)
+  }
+  window.scrollTo(0,previous.scroll)
+  if(action==='list')tutorialMenu()
+  if(action==='play')options({...state,mode:id>=29?3:1,choice:id>=29?state.choice:id,project:id>=29?projects[id-28].total:state.project,level:0})
+}
+function coachRoll(cell){
+  if(cell===lesson.steps[lesson.at]?.target){lesson.at++;lesson.route=p.path.slice()}
+  else p.path=lesson.route.slice()
+  render()
+}
+function coachBoard(){
+  const {id,steps,at,previous}=lesson
+  const step=steps[at],top=$('#top'),bottom=$('#bottom')
+  const instruction=$('main>p')
+  const done=!step
+  const leave=()=>leaveLesson()
+  top.replaceChildren(button(previous.landing?'Home':'Resume puzzle',leave),button('All tutorials',()=>leaveLesson('list')))
+  $('main h1').textContent=id>=29?projects[id-28].title:names[id]
+  instruction.hidden=false
+  instruction.textContent=done?(p.done?'You solved the practice puzzle.':'You’ve practiced the key moves.'):step.text
+  if(done){
+    const tips=document.createElement('details')
+    const title=document.createElement('summary')
+    title.textContent='Review the rules'
+    tips.append(title,guideText(id,previous.p?.mode===4&&id===2))
+    instruction.after(tips)
+  }
+  instruction.setAttribute('role','status')
+  const map=$('#bottom button')
+  bottom.replaceChildren()
+  const progress=document.createElement('span')
+  progress.textContent=done?'✓ Complete':'Practice '+(at+1)+'/'+steps.length
+  bottom.append(progress,button('Restart',()=>puzzleGuide(id)))
+  if(done){
+    stopMarble()
+    bottom.append(previous.landing?button(id>=29?'Open Projects':'Play',()=>leaveLesson('play'),'primary'):button('Resume',leave,'primary'))
+  }
+  if(id>=29&&at===0)bottom.append(map)
+  for(const b of play.querySelectorAll('button,input')){
+    if(top.contains(b)||bottom.contains(b))continue
+    b.inert=true
+    b.onpointerdown=null
+  }
+  const board=$('#board')
+  if(id!==11||done)board.onpointerdown=board.onpointerup=board.onkeydown=null
+  if(id===28)board.querySelectorAll('canvas').forEach(c=>c.style.pointerEvents='none')
+  $('#tools').hidden=!(id===5&&at===2)
+  if(done)return
+  let target=typeof step.target==='function'?step.target():typeof step.target==='string'?play.querySelector(step.target):null
+  if(id===11){
+    target=document.createElement('span')
+    target.style.left=((step.target%p.n+.5)*100/p.n)+'%'
+    target.style.top=((Math.floor(step.target/p.n)+.5)*100/p.n)+'%'
+    target.className='rollGoal'
+    board.append(target)
+  }
+  if(!target){
+    instruction.textContent='Restart this lesson to try the move again.'
+    return
+  }
+  target.inert=false
+  target.classList.add('coachTarget')
+  target.setAttribute('aria-describedby','lessonNote')
+  instruction.id='lessonNote'
+  if(id===11)return
+  if(id>=29&&at===0){
+    target.onclick=()=>coachMap(id)
+    return
+  }
+  if(target.matches('input')){
+    target.onchange=()=>{
+      if(Math.abs(+target.value-p.focus[0])>10){
+        instruction.textContent=+target.value<p.focus[0]?'Slide a little farther right to sharpen the outline.':'Slide back to the left a little.'
         return
       }
-      response.textContent='That’s it! '+why
-      choice.classList.add('active')
-      for(const b of box.querySelectorAll('button'))b.disabled=true
-    })
-    box.append(choice)
+      p.tiles[0]=p.focus[0]
+      lesson.at++
+      render()
+    }
+    return
   }
-  box.append(response)
-  panel.append(note,box)
-  if(landing)panel.append(button(id>=29?'Open Projects':'Choose difficulty',()=>options({...state,mode:id>=29?3:1,choice:id>=29?state.choice:id,project:id>=29?projects[id-28].total:state.project,level:0}),'primary'))
-  else panel.append(button('Resume puzzle',()=>dialog.close(),'primary'))
-  panel.append(button('All tutorials',tutorialMenu))
-  dialog.scrollTop=0
+  if(!target.matches('button')){
+    target.tabIndex=0
+    target.setAttribute('role','button')
+    target.onkeydown=e=>{if(['Enter',' '].includes(e.key))target.click()}
+  }
+  const move=target.onclick
+  target.onclick=e=>{
+    lesson.at++
+    if(move)move.call(target,e)
+    if(target.isConnected)render()
+  }
+}
+
+// Keep navigation inside the real map, including chapter and region views.
+function coachMap(id){
+  projectMap(0)
+  const route=[]
+  if(id===32)route.push(
+    ['.chapterChoice','Open Chapters. Each illustration holds 10,000 pieces.'],
+    ['.bookGrid button:nth-child(2)','Choose the second picture. Your pieces stay saved in each chapter.'])
+  if(id===31)route.push(['.regionNav .active','Tap All 16 regions to see the full picture.'])
+  if(id>=31)route.push(['.atlas button:nth-of-type(2)','Choose region 2. Its 25 sections fit on one screen.'])
+  if(id===30)route.push(['.regionPages button:nth-child(2)','Tap region 2 to see another part of the valley.'])
+  route.push(['.sectionMap button:nth-of-type(2)','Tap the marked section to open its 25 pieces.'])
+  function point(){
+    const [selector,text]=route.shift()
+    const b=panel.querySelector(selector)
+    for(const other of panel.querySelectorAll('button'))other.inert=other!==b
+    const note=panel.querySelector('p')||document.createElement('p')
+    if(!note.isConnected)panel.querySelector('h2').after(note)
+    note.textContent=text
+    note.setAttribute('role','status')
+    b.classList.add('coachTarget')
+    b.focus({preventScroll:true})
+    const open=b.onclick
+    b.onclick=()=>{
+      if(!route.length)lesson.at++
+      open()
+      if(route.length)point()
+    }
+  }
+  point()
 }
 </script><script>// Only the bundled web release has a worker. File copies and the local creator
 // stay independent so private tuning endpoints never enter the offline cache.
@@ -6007,7 +6545,7 @@ function library(tab=0,page=0){
   if(!entries.length&&tab===2)panel.append(button('Start a project',()=>options({...state,mode:3})))
 }
 $('#close').onclick=()=>dialog.close()
-dialog.onclose=()=>{setSoundScene('game');moving=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
+dialog.onclose=()=>{if(dialog.open)return;setSoundScene('game');moving=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
 const brandIcon=new Image(38,38)
 brandIcon.src=$('link[rel="icon"]').href
 brandIcon.alt=''
