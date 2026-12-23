@@ -649,15 +649,16 @@ const dialog=$('dialog'), panel=$('section'), play=$('#play')
 const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference','Object restoration','Packing','Perspective alignment']
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
-const state=JSON.parse(localStorage.getItem('paper1')||'null')||{
+const state={
   credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
 }
 let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]}
-while(state.enabled.length<names.length)state.enabled.push(true)
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
-function save(){
-  try{localStorage.setItem('paper1',JSON.stringify(state))}
-  catch{say('Browser storage full. Changes are only in memory.')}
+function save(record=p){
+  queueProgress(record)
+  updateAppearance()
+}
+function updateAppearance(){
   $('#wallet').textContent='◆ '+state.credits
   document.body.className=[state.red?'red':'',state.still?'still':''].join(' ')
 }
@@ -720,7 +721,7 @@ function create(kind,level,mode,original){
   for(let i=0;i<swaps;i++)swap(tiles,index(),index())
   if(swaps&&tiles.every((t,i)=>t===i))swap(tiles,0,count-1)
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
-  const record={seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
+  const record={recipeVersion:1,seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
   if(original?.panorama||!original&&mode===3&&kind===10&&state.project===1000)return makePanorama(record)
   if(kind>=26)return makeWorkshop(record,original)
@@ -730,7 +731,7 @@ function create(kind,level,mode,original){
   return kind>=6?preparePuzzle(record):record
 }
 function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
-function start(record){
+function start(record,resuming=false){
   clearTimeout(timer)
   clearTimeout(notice)
   $('#toast').textContent=''
@@ -754,7 +755,8 @@ function start(record){
   turning=!p.swaps
   preview=false
   art=[0,1,5,7].includes(p.kind)?painting(p.seed):''
-  save()
+  if(resuming)updateAppearance()
+  else save()
   render()
   eventLog('generated',performance.now()-t)
   refresh()
@@ -979,7 +981,7 @@ function render(){
     const replacement=document.getElementById(focused.id)||play.querySelectorAll('button')[focusIndex]
     replacement?.focus({preventScroll:true})
   }
-  if(p.done&&state.auto&&!document.hidden&&!dialog.open&&p.mode===0)timer=setTimeout(next,config.delay*1000)
+  if(!paused&&p.done&&state.auto&&!document.hidden&&!dialog.open&&p.mode===0)timer=setTimeout(next,config.delay*1000)
 }
 function replay(record){
   const fresh=create(record.kind,record.level,record.mode,record)
@@ -996,6 +998,162 @@ function replay(record){
 }
 
 document.addEventListener('visibilitychange',()=>{if(p)render()})
+</script><script>/* One atomic commit binds the wallet to the moves that earned it.
+   Sequence numbers stay stable because new history only prepends. */
+let database, revision=0, saving=false, paused=false
+const dirtyRecords=new Set(), sequence=new WeakMap()
+// Preserve only pending changes across immediate refreshes. Never overlay
+// another tab's committed revision with this tab's pending wallet.
+const pendingKey='paper-paws-pending'
+const writer=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+let batch=[]
+function checkpoint(){
+  if(!saving||paused)return
+  const {records,...preferences}=state
+  const updates=[...new Set([...batch,...dirtyRecords])].map(r=>[sequence.get(r),r])
+  try{
+    sessionStorage.setItem(pendingKey,JSON.stringify({writer,revision,preferences,updates}))
+  }catch{}
+}
+window.addEventListener('pagehide',checkpoint)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()})
+function exportProgress(){
+  const blob=new Blob([JSON.stringify({format:'paper-paws',version:1,state})],{type:'application/json'})
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(blob)
+  link.download='paper-paws-'+new Date().toISOString().slice(0,10)+'.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+function saveProblem(message,retry){
+  paused=true
+  clearTimeout(timer)
+  stopMarble()
+  const box=document.createElement('dialog')
+  box.oncancel=e=>e.preventDefault()
+  const title=document.createElement('h2')
+  title.textContent='Saving paused'
+  const detail=document.createElement('p')
+  detail.textContent=message
+  box.append(title,detail)
+  if(retry)box.append(button('Try again',()=>{
+    box.close()
+    box.remove()
+    paused=false
+    flushProgress()
+    if(!dialog.open)render()
+  },'primary'))
+  if(p)box.append(button('Export this tab',exportProgress))
+  box.append(button('Reload saved game',()=>location.reload()))
+  document.body.append(box)
+  box.showModal()
+}
+function queueProgress(record){
+  if(!database)return
+  if(record){
+    if(!sequence.has(record))sequence.set(record,state.records.length)
+    dirtyRecords.add(record)
+  }
+  flushProgress()
+}
+function flushProgress(){
+  if(saving||paused)return
+  saving=true
+  let conflict=false
+  try{
+    const tx=database.transaction(['profile','history'],'readwrite')
+    const profile=tx.objectStore('profile'), history=tx.objectStore('history')
+    tx.onabort=()=>{
+      saving=false
+      if(conflict)saveProblem('Another tab saved first. Reload to use its progress. This tab’s latest changes will be discarded.')
+      else saveProblem('The last update could not be saved. Check available storage and try again before leaving.',true)
+    }
+    tx.oncomplete=()=>{
+      revision++
+      saving=false
+      batch=[]
+      if(dirtyRecords.size)flushProgress()
+      else try{sessionStorage.removeItem(pendingKey)}catch{}
+    }
+    const read=profile.get('current')
+    read.onsuccess=()=>{
+      if((read.result?.revision??0)!==revision){
+        conflict=true
+        tx.abort()
+        return
+      }
+      const {records,...preferences}=state
+      profile.put({writer,revision:revision+1,count:records.length,preferences},'current')
+      for(const record of dirtyRecords)history.put(record,sequence.get(record))
+      batch=[...dirtyRecords]
+      dirtyRecords.clear()
+      tx.addEventListener('abort',()=>batch.forEach(r=>dirtyRecords.add(r)))
+    }
+  }catch{
+    saving=false
+    saveProblem('The browser closed the save connection. Export this tab before reloading.')
+  }
+}
+function openProgress(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('paper-paws',1)
+    request.onupgradeneeded=()=>{
+      request.result.createObjectStore('profile')
+      request.result.createObjectStore('history')
+    }
+    request.onerror=()=>reject(request.error)
+    request.onsuccess=()=>{
+      const db=request.result
+      db.onversionchange=()=>db.close()
+      const tx=db.transaction(['profile','history'])
+      const meta=tx.objectStore('profile').get('current')
+      const rows=tx.objectStore('history').getAll()
+      tx.onabort=()=>reject(tx.error)
+      tx.oncomplete=()=>resolve({db,meta:meta.result,rows:rows.result})
+    }
+  })
+}
+async function boot(){
+  document.body.inert=true
+  let restored=false
+  try{
+    const {db,meta,rows}=await openProgress()
+    if(rows.length!==(meta?.count??0))throw Error('Incomplete history')
+    const recovered=new Set()
+    const pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null')
+    let preferences=meta?.preferences
+    if(pending&&(pending.revision===(meta?.revision??0)||
+      pending.writer===meta?.writer&&pending.revision+1===meta.revision)){
+      for(const [key,record] of pending.updates){
+        rows[key-1]=record
+        recovered.add(record)
+      }
+      preferences=pending.preferences
+    }else sessionStorage.removeItem(pendingKey)
+    const saved=preferences?{...preferences,records:rows.reverse()}:JSON.parse(localStorage.getItem('paper1')||'null')
+    if(saved){
+      if(!Array.isArray(saved.records)||!Array.isArray(saved.enabled)||!Number.isFinite(saved.credits))throw Error('Invalid save')
+      Object.assign(state,saved)
+    }
+    revision=meta?.revision??0
+    state.records.forEach((record,i)=>{
+      record.recipeVersion??=1
+      sequence.set(record,state.records.length-i)
+      if(!meta||recovered.has(record))dirtyRecords.add(record)
+    })
+    database=db
+    restored=!!meta&&!recovered.size
+  }catch{
+    document.body.inert=false
+    saveProblem('Could not open your browser save. Check site storage permissions and reload. Existing data has been left untouched.')
+    return
+  }
+  while(state.enabled.length<names.length)state.enabled.push(true)
+  await refresh()
+  const record=state.records.find(r=>r.date===state.active)
+  start(record,restored&&!!record)
+  document.body.inert=false
+}
 </script><script>const wordBank='CAT PAW NAP SUN TEA SKY FOX BAY OWL BEE MOSS LEAF PINE MOON FISH MILK YARN PURR BIRD FERN POND RAIN STAR SNOW DAWN'.split(' ')
 const shapes=['▲','◆','●','★','✚','⬟','☾','♥']
 const shapeNames=['triangle','diamond','circle','star','cross','pentagon','moon','heart']
@@ -2236,7 +2394,7 @@ function drawLogic(board){
 }
 
 document.addEventListener('keydown',e=>{
-  if(!p||p.done||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
+  if(!p||p.done||paused||dialog.open||e.altKey||e.ctrlKey||e.metaKey)return
   const key=e.key.toUpperCase()
   const clear=key==='BACKSPACE'||key==='DELETE'
   if(p.kind===12&&(/^[A-Z]$/.test(key)||clear))enterValue(clear?'':key)
@@ -4194,6 +4352,7 @@ function settings(){
   for(const [key,label] of [['red','Red light'],['still','Reduced motion'],['auto','Auto after solving in Scroll']]){
     panel.append(button(label+(state[key]?' · On':' · Off'),()=>{state[key]=!state[key];save();settings()},state[key]?'active':''))
   }
+  panel.append(button('Export progress · JSON',exportProgress))
   choices('Include in Scroll and Focus',[],0)
   names.forEach((name,i)=>panel.append(button(name,()=>{
     if(state.enabled[i]&&state.enabled.filter(Boolean).length===1)return say('Keep one puzzle selected')
@@ -4203,16 +4362,28 @@ function settings(){
   },state.enabled[i]?'active':'')))
   panel.append(document.createElement('hr'),'Look for Meowigami in each puzzle for 2 extra credits. Swipe up to skip. Tap the mode above a puzzle to change difficulty.')
 }
-function library(tab=0){
+function library(tab=0,page=0){
   show('Library')
   choices('Revisit a puzzle',['History','Favorites','Projects'],tab,library)
   const entries=state.records.filter(r=>tab===2?r.mode===3:tab===1?r.star:true)
-  for(const record of entries){
+  const size=12
+  page=Math.min(page,Math.max(0,Math.ceil(entries.length/size)-1))
+  dialog.scrollTop=0
+  if(entries.length>size){
+    const pager=document.createElement('div')
+    const back=button('Newer',()=>library(tab,page-1))
+    const more=button('Older',()=>library(tab,page+1))
+    back.disabled=page===0
+    more.disabled=(page+1)*size>=entries.length
+    pager.append(back,(page+1)+' / '+Math.ceil(entries.length/size),more)
+    panel.append(pager)
+  }
+  for(const record of entries.slice(page*size,(page+1)*size)){
     const row=document.createElement('div')
     row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):names[record.kind]+' · '+levels[record.level]),()=>{
       dialog.close()
       start(record)
-    }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save();library(tab)}))
+    }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save(record);library(tab,page)}))
     row.append(document.createElement('br'),new Date(record.date).toLocaleString())
     panel.append(row)
   }
@@ -4234,5 +4405,5 @@ play.addEventListener('touchstart',e=>{
 play.addEventListener('touchend',e=>{
   if(touch!=null&&touch-e.changedTouches[0].clientY>85){e.preventDefault();next()}
 })
-refresh().finally(()=>start(state.records.find(r=>r.date===state.active)))
+boot()
 </script></html>
