@@ -619,6 +619,74 @@ main.welcome{margin:auto;max-width:600px;width:92%;padding:0 0 18px;min-height:c
   .modeRow{padding-inline:11px;gap:10px}
   .modeRow small{font-size:13px}
 }
+/* Four connected rooms share one camera. Geometry is relative to each room. */
+dialog.house{width:min(98vw,680px);max-height:96dvh;padding:14px}
+.house h2{font-size:25px;margin:3px 0 10px}
+.house :is(.rooms,.houseTools,.camera){display:flex;gap:3px;margin:5px 0;justify-content:center;align-items:center}
+.house :is(.rooms,.houseTools,.camera) button{font-size:13px;padding:6px;margin:0;min-height:42px;flex:1}
+.house .houseFrame{overflow:hidden;aspect-ratio:1.28;width:min(100%,65dvh);position:relative;margin:0 auto;touch-action:none;border-radius:14px;user-select:none;-webkit-user-select:none;background:#774d35}
+.dollhouse{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;transform-origin:0 0}
+.dollhouse .room{container-type:inline-size;border-radius:0;border:2px solid #8c5b40}
+.dollhouse .vista{height:42%;border-width:3cqw;background:repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 7cqw),var(--wall)}
+.dollhouse .view{border-width:1.6cqw}
+.dollhouse .view:before{background:linear-gradient(125deg,#468279 40%,#76ac88 40% 65%,#498673 65%)}
+.dollhouse .mat{inset:51% 10% 7%;border-width:1.2cqw;opacity:.86}
+.dollhouse .rug0 .mat{background:repeating-radial-gradient(ellipse,#be6652 0 4cqw,#c97660 4cqw 5cqw)}
+.dollhouse .rug1 .mat{background:repeating-linear-gradient(45deg,#458682 0 4cqw,#74aaa2 4cqw 6cqw)}
+.dollhouse .rug2 .mat{background:repeating-linear-gradient(135deg,#ecab53 0 4cqw,#f5c885 4cqw 6cqw)}
+.dollhouse .garden span{height:10cqw;width:8cqw}
+.dollhouse .spaces{position:absolute;inset:32% 4% 25%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.dollhouse .slot{width:100%;height:100%;border:0;box-shadow:none;font-size:6cqw;color:#663c29aa}
+.dollhouse .slot.selected{outline-width:1cqw}
+.dollhouse .model,.dollhouse .item{width:20cqw;height:16cqw}
+.dollhouse .pet{position:absolute;left:5%;width:22%;bottom:calc(1% + var(--lane)*6%);animation:ramble var(--stride) ease-in-out infinite;line-height:0;font-size:6cqw}
+.pet svg{width:100%;pointer-events:none}
+.pet :is(.tail,.eyes,.paw,.faceFold){transform-box:fill-box;transform-origin:50% 70%}
+.pet .tail{animation:swish 2.4s ease-in-out infinite alternate;transform-origin:0 90%}
+.pet .eyes{animation:blink 4s infinite}
+.pet .faceFold{animation:nod 3s ease-in-out infinite}
+.pet .paw{animation:step .48s infinite alternate}
+.pet .other{animation-delay:-.48s}
+.pet:hover,.pet:focus-visible{animation-play-state:paused}
+@keyframes ramble{0%,12%,100%{left:5%}36%,51%{left:71%}68%,80%{left:39%}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes step{to{transform:translateY(-3px)}}
+@keyframes swish{to{transform:rotate(-22deg)}}
+@keyframes nod{50%{transform:translateY(2px) rotate(-4deg)}}
+.still .pet,.still .pet *{animation:none!important}
+.still .dollhouse .pet{left:calc(5% + var(--lane)*32%)}
+@media(prefers-reduced-motion:reduce){
+ .dollhouse .pet,.dollhouse .pet *{animation:none!important}
+ .dollhouse .pet{left:calc(5% + var(--lane)*32%)}
+}
+.areaLabel{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:4%;border-radius:0;font-size:8cqw;color:white;background:#17383450;text-shadow:0 1px 4px #193437}
+.unbuilt .areaLabel{background:#293b3dbc}
+.house .houseTools button{font-size:15px}
+.house p{font-size:13px;text-align:center;margin:4px auto 8px}
+.roster{display:grid;grid-template-columns:repeat(4,1fr)}
+.roster button{padding:4px 0;font-size:12px;border-radius:12px}
+.roster svg{display:block;width:100%;max-width:83px;margin:auto}
+.roster small{display:block}
+.red .roster svg{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+@media(max-width:380px){dialog.house{padding:9px}.house .rooms button{font-size:12px;padding:3px}}
+.soundPanel p{overflow-wrap:anywhere;margin:4px}.soundPanel input[type=range]{width:100%;accent-color:var(--accent)}
+.house #close{position:sticky;top:0;z-index:8;background:var(--paper)}
+.house h2{position:sticky;top:0;z-index:7;background:var(--paper);min-height:44px;margin:0;padding:4px 42px 4px 0}
+.house .rooms{clear:both}
+.house .camera output{font-size:13px;min-width:44px;text-align:center}
+.house .trim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dollhouse .room:not(.stage3){background:repeating-linear-gradient(0deg,#a4563226 0 .5cqw,transparent .55cqw 10cqw),repeating-linear-gradient(112deg,#a5633821 0 .5cqw,transparent .55cqw 26cqw),var(--floor)}
+.dollhouse .stage0 .vista:after,.dollhouse .stage1 .vista:after{content:"";position:absolute;top:calc(100% + 3cqw);left:0;width:100%;height:30cqw;background:#fffbd042;clip-path:polygon(31% 0,66% 0,48% 100%,2% 100%);pointer-events:none}
+.dollhouse .stage0 .vista .view{box-shadow:0 1.3cqw #89553b,0 2cqw #683d2c2e}
+.dollhouse .spaces{inset:37% 4% 23%}
+.dollhouse .slot:empty{outline:none}
+.dollhouse .pet{width:20%}
+.dollhouse .placing .pet{pointer-events:none;opacity:.45}
+.dollhouse .placing .slot{outline:1px dashed #915730;outline-offset:-3px;border-radius:8px}
+.dollhouse .areaLabel{z-index:3}
+.house .room .pet svg{display:block}
+.house .roster button{overflow-wrap:anywhere}
+@media(max-width:360px){.house h2{font-size:21px}.house .roster button{font-size:11px}}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -857,6 +925,7 @@ function snapshot(){
   undo.push([p.tiles.slice(),p.rot.slice(),p.path.slice(),p.pairs.slice(),p.cursor,p.entry])
 }
 function commit(){
+  playEffect('game')
   selected=-1
   if(p.panorama&&sectionPieces(p).length===sectionSize){
     zoomed=false
@@ -1080,6 +1149,101 @@ function replay(record){
 }
 
 document.addEventListener('visibilitychange',()=>{if(p)render()})
+</script><script>// Audio is opt-in. Keep user-selected files local, outside progress exports.
+const clips=new Map()
+let soundScene='game',soundDB
+function clipLevel(key){
+  return (state[key]??(key.startsWith('house')?18:42))/100
+}
+function setSoundScene(scene){
+  soundScene=scene
+  for(const [key,a] of clips){
+    a.volume=clipLevel(key)
+    if(document.hidden||!key.startsWith(scene)||!a.volume)a.pause()
+    else if(a.loop&&a.paused)a.play().catch(()=>{})
+  }
+}
+function playEffect(scene){
+  const a=clips.get(scene+'FX')
+  if(!a||document.hidden||!clipLevel(scene+'FX')||scene!==soundScene)return
+  a.currentTime=0
+  a.play().catch(()=>{})
+}
+function installClip(key,file){
+  const old=clips.get(key)
+  if(old){old.pause();URL.revokeObjectURL(old.src);clips.delete(key)}
+  if(!file)return
+  const audio=new Audio(URL.createObjectURL(file))
+  audio.loop=key.endsWith('Music')
+  audio.title=file.name
+  audio.onerror=()=>say('This sound could not play. Try another audio file.')
+  clips.set(key,audio)
+}
+function storeClip(key,file){
+  if(!soundDB)return say('Audio storage is unavailable.')
+  const tx=soundDB.transaction('files','readwrite')
+  const files=tx.objectStore('files')
+  if(file)files.put(file,key)
+  else files.delete(key)
+  tx.oncomplete=()=>{
+    installClip(key,file)
+    setSoundScene(soundScene)
+    if($('.soundPanel'))soundSettings()
+  }
+  tx.onabort=()=>say('Could not save this file. Check available storage.')
+}
+function soundSettings(){
+  show('Music & effects')
+  const section=document.createElement('div')
+  section.className='soundPanel'
+  section.textContent='Choose your own audio files. They stay in this browser. Music loops during play.'
+  panel.append(section)
+  for(const [key,label] of [['gameMusic','Puzzle music'],['gameFX','Puzzle move'],['houseMusic','Sanctuary music'],['houseFX','Building and petting']]){
+    const title=document.createElement('h3')
+    title.textContent=label
+    const picker=document.createElement('input')
+    picker.type='file'
+    picker.accept='audio/*'
+    picker.setAttribute('aria-label',label)
+    picker.hidden=true
+    picker.onchange=()=>{if(picker.files.length)storeClip(key,picker.files[0])}
+    const clip=clips.get(key)
+    section.append(title,picker,button('Choose file',()=>picker.click()))
+    if(!clip)continue
+    const volume=document.createElement('input')
+    volume.type='range'
+    volume.value=Math.round(100*clipLevel(key))
+    volume.setAttribute('aria-label',label+' volume')
+    volume.oninput=()=>{
+      state[key]=Number(volume.value)
+      clip.volume=clipLevel(key)
+    }
+    volume.onchange=()=>{save();setSoundScene(soundScene)}
+    const name=document.createElement('p')
+    name.textContent=clip.title
+    section.append(button('Preview',()=>{
+      for(const a of clips.values())a.pause()
+      clip.currentTime=0
+      clip.volume=clipLevel(key)
+      clip.play().catch(()=>say('Could not preview this file.'))
+    }),button('Remove',()=>storeClip(key,null)),name,volume)
+  }
+  panel.append(button('Back to Settings',()=>{setSoundScene('game');settings()}))
+}
+document.addEventListener('visibilitychange',()=>setSoundScene(soundScene))
+document.addEventListener('click',()=>{if(!$('.soundPanel')||!dialog.open)setSoundScene(soundScene)},true)
+try{
+  const openSounds=indexedDB.open('paper-paws-sounds',1)
+  openSounds.onupgradeneeded=()=>openSounds.result.createObjectStore('files')
+  openSounds.onsuccess=()=>{
+    soundDB=openSounds.result
+    const cursor=soundDB.transaction('files').objectStore('files').openCursor()
+    cursor.onsuccess=()=>{
+      const row=cursor.result
+      if(row){installClip(row.key,row.value);row.continue()}
+    }
+  }
+}catch{}
 </script><script>/* One atomic commit binds the wallet to the moves that earned it.
    Sequence numbers stay stable because new history only prepends. */
 let database, revision=0, saving=false, paused=false
@@ -1412,7 +1576,7 @@ function drawExtra(board){
   }
 }
 </script><script>const rooms=['Little room','Sunroom','Catio','Sanctuary']
-const residents=['Meowigami','Mochi','Sora','Pip']
+const residents=['Meowigami','Mochi','Sora','Pip','Maple','Nori','Cloud']
 const shop=['Cushion','Fern','Fish toy','Tent','Yarn','Cat tree','Lantern','Bowl','Hammock','Paper house','Daisy','Scratcher']
 const prices=[10,13,16,19,22,25,28,31,36,40,18,24]
 const walls=['Sage','Peach','Dusk']
@@ -1443,7 +1607,8 @@ function purchase(cost,change,fold=-1){
   moving=null
   save()
   sanctuary(fold)
-  if(cost)eventLog('purchased')
+  if(cost&&p)eventLog('purchased')
+  playEffect('house')
 }
 
 function place(slot){
@@ -1460,132 +1625,297 @@ function place(slot){
   moving=null
   save()
   sanctuary(slot)
+  playEffect("house")
 }
 
+const catCosts=[0,18,24,30,20,35,45]
+const garments=[['Crown','Beanie','Flower'],['Scarf','Vest','Bow tie'],['Satchel','Fish charm','Star']]
+const coatColors=['#ee9049','#98a9b2','#c7798e','#e2be87','#bb613c','#525363','#e7e6d9']
+let shopPage=0,chosenCat=0,viewpoint
+function prepareHouse(){
+  state.rug??=[0,0,1,1]
+  state.adopted??=residents.map((_,i)=>i<=state.stage)
+  state.address??=residents.map((_,i)=>Math.min(i,state.stage))
+  state.outfits??=residents.map(()=>[0,0,0])
+  state.closet??=[]
+  while(state.pets.length<residents.length)state.pets.push(0)
+}
+function paperCat(i){
+  const [hat,shirt,bag]=state.outfits[i]
+  const fur=coatColors[i||[0,1,2][state.skin]]
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" style="color:${fur}">
+    <ellipse cx="51" cy="92" rx="40" ry="5" fill="#6b382d38"/>
+    <g fill="currentColor">
+    <path class="tail" d="M60 79 80 70 87 48 97 55 91 80 65 90Z"/>
+    <path d="M20 82 28 47H61L75 87 53 91Z"/>
+    <path fill="#50252a33" d="M43 52 60 53 75 87 39 90Z"/>
+    <path class="paw" d="M22 76 39 79 35 94H18Z"/>
+    <path class="paw other" d="M48 78 65 76 68 94H51Z"/>
+    <path fill="#ffefd6" d="M27 56 53 57 36 85Z"/>
+    ${['','<path fill="#bc4f44" d="M18 51 68 49 62 62 34 64 26 81 14 77 23 61Z"/>','<path fill="#377c79" d="M25 53 41 70 58 53 71 82 21 82Z"/><path fill="#edbc55" d="M39 72h5v6h-5Z"/>','<path fill="#79539d" d="M25 50 59 66V49L25 66Z"/>'][shirt]}
+    <g class="faceFold">
+    <path d="M9 14 30 24 55 24 78 12 73 48 42 62 12 48Z"/>
+    <path fill="#64272255" d="M9 14 30 24 12 48ZM78 12 55 24 73 48ZM35 24 43 37 49 24Z"/>
+    <path fill="#fff0d6" d="M12 48 42 41 73 48 42 62Z"/>
+    <path fill="#47292a" d="M37 41H47L42 46Z"/>
+    <g class="eyes" fill="#292631"><circle cx="27" cy="39" r="3.4"/><circle cx="57" cy="39" r="3.4"/></g>
+    ${['','<path fill="#f9c342" stroke="#b27427" d="M24 24 20 7 33 15 42 2 51 15 65 6 60 24Z"/>','<path fill="#438994" d="M20 26Q42 -9 65 26Z"/><path fill="#a5d6c6" d="M18 20H66V28H18Z"/><circle cx="42" cy="8" r="6" fill="#ffeed5"/>','<path fill="#dd5567" d="M60 24q-21-8-3-10 4-20 10-2 18-7 8 8 16 13-5 10-12 14-10-6"/><circle cx="65" cy="21" r="5" fill="#ffdc88"/>'][hat]}
+    </g>
+    ${['','<path fill="none" stroke="#78432d" stroke-width="4" d="M30 56 61 72"/><path fill="#b16a35" d="M49 64H77V83H49Z"/><path fill="#efa964" d="M49 64H77L62 75Z"/>','<path fill="#3870a8" d="M46 73 59 63 70 69 79 63V81L70 75 59 81Z"/>','<path fill="#ffcd47" stroke="#a75a31" d="M61 57 66 67 78 68 69 75 71 87 61 81 51 87 53 75 44 68 56 67Z"/>'][bag]}
+    </g></svg>`
+}
 function pet(i,b){
   state.pets[i]++
   b.classList.remove('purr')
   void b.offsetWidth
   b.classList.add('purr')
-  const items=document.querySelectorAll('.slot .model')
-  const favorite=items[i%items.length]
-  if(favorite&&!state.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const from=b.getBoundingClientRect()
-    const to=favorite.getBoundingClientRect()
-    const x=to.left+to.width/2-from.left-from.width/2
-    const y=to.top-from.top-10
-    b.querySelector('.cat').animate([
-      {transform:'none'},
-      {transform:'translate('+x+'px,'+y+'px) rotate(-12deg)',offset:.37},
-      {transform:'translate('+x+'px,'+y+'px) rotate(8deg)',offset:.65},
-      {transform:'none'}
-    ],{duration:1600,easing:'ease-in-out'})
-  }
-  const responses=[' nudges your hand',' curls up beside you',' gives you a slow blink',' purrs softly']
-  say(residents[i]+responses[state.pets[i]%4]+' · ♥ '+state.pets[i])
+  say(residents[i]+[' nudges your hand',' curls up beside you',' gives you a slow blink',' purrs softly'][state.pets[i]%4]+' · ♥ '+state.pets[i])
+  playEffect('house')
   save()
 }
-
+function focusRoom(i){
+  state.room=i
+  viewpoint={scale:2,x:-(i%2),y:-Math.floor(i/2)}
+}
+function trimRoom(r){
+  const pots=[8,80].map(x=>`<g transform="translate(${x},24)"><path fill="#a05339" d="M0 0H12L10 6H2Z"/><path fill="#ea9560" d="M0 0H6L5 6H2Z"/><path fill="#ffce92" d="M-1 0V-1.5H13V0Z"/></g>`).join('')
+  const curtain='<path fill="#bf614d" d="M25 1H35L30 16 34 28H24L28 16Z"/><path fill="#f49d74" d="M25 1H29L28 16 24 28 25 16Z"/><path fill="#f7cc73" d="M25 15H31V17H25Z"/>'
+  const garland=range(11).map(i=>{
+    const y=Math.sin(i*Math.PI/5)**2*4+1
+    return `<path fill="${['#ee9059','#ffe5a9','#589995'][i%3]}" d="M${i*10-3} ${y}h6l-3 5Z"/>`
+  }).join('')
+  return `<svg aria-hidden="true" class="trim" viewBox="0 0 100 30" preserveAspectRatio="none">
+    ${r<2?pots:''}
+    ${r===0?curtain+'<g transform="translate(100 0) scale(-1 1)">'+curtain+'</g><path fill="#90543b" d="M23 0H77V2H23Z"/>':garland}
+    ${r===3?'<path fill="#34604c" d="M0 0H26L11 8 5 6 0 17ZM100 0H79L90 10 97 9 100 19Z"/>':''}
+  </svg>`
+}
+function houseView(fold){
+  const frame=document.createElement('div')
+  frame.className='houseFrame'
+  const world=document.createElement('div')
+  world.className='dollhouse'
+  frame.append(world)
+  rooms.forEach((name,r)=>{
+    const room=document.createElement('div')
+    room.className='room stage'+r+' wall'+state.wall[r]+' floor'+state.floor[r]+' rug'+state.rug[r]
+    room.innerHTML='<div class="vista"><div class="view"></div><i></i><b></b>'+(r>=2?'<div class="garden">'+'<span></span>'.repeat(5)+'</div>':'')+'</div><div class="mat"></div>'
+    room.querySelector('.vista').insertAdjacentHTML('beforeend',trimRoom(r))
+    const grid=document.createElement('div')
+    grid.className='spaces'
+    range(6).forEach(j=>{
+      const index=r*6+j,id=state.owned[index]
+      const b=button('',()=>{
+        if(id==null&&!moving){shopPage=0;sanctuary();$('.catalog').scrollIntoView({block:'nearest'});return}
+        place(index)
+      },'slot'+(moving?.slot===index?' selected':''))
+      b.setAttribute('aria-label',shop[id]||'Empty space '+(j+1))
+      if(id!=null)b.append(furniture(id,fold===index))
+      else b.textContent='+'
+      grid.append(b)
+    })
+    room.append(grid)
+    const inhabitants=range(residents.length).filter(i=>state.adopted[i]&&state.address[i]===r)
+    inhabitants.forEach((i,j)=>{
+      const b=button('',()=>pet(i,b),'pet')
+      b.innerHTML=paperCat(i)
+      b.setAttribute('aria-label','Pet '+residents[i])
+      b.style.setProperty('--lane',j)
+      b.style.setProperty('--stride',(20-j*3)+'s')
+      b.style.animationDelay=-(j*6+i%2)+'s'
+      room.append(b)
+    })
+    if(moving)room.classList.add('placing')
+    const cover=button(r>state.stage?name+' · Build':name,()=>{
+      if(r>state.stage){shopPage=2;sanctuary();return say('Build '+rooms[state.stage+1]+' next')}
+      focusRoom(r);save();sanctuary()
+    },'areaLabel')
+    if(r>state.stage)room.classList.add('unbuilt')
+    cover.setAttribute('aria-label','View '+name)
+    room.append(cover)
+    world.append(room)
+  })
+  panel.append(frame)
+  const controls=document.createElement('div')
+  controls.className='camera'
+  const zoom=document.createElement('output')
+  const pointers=new Map()
+  let dragged=false
+  function paint(){
+    const v=viewpoint
+    for(const k of ['x','y'])v[k]=Math.min(0,Math.max(1-v.scale,v[k]))
+    world.style.transform='translate('+v.x*100+'%,'+v.y*100+'%) scale('+v.scale+')'
+    zoom.textContent=Math.round(v.scale*50)+'%'
+    zoom.setAttribute('aria-label','Room zoom')
+    Array.from(world.children).forEach((el,r)=>{
+      const active=r===state.room&&v.scale>=1.55
+      el.querySelector('.areaLabel').hidden=active
+      el.querySelectorAll('.slot,.pet').forEach(b=>b.inert=!active)
+    })
+  }
+  function adjust(factor,from=[.5,.5],to=from){
+    const v=viewpoint
+    const s=Math.max(1,Math.min(5,v.scale*factor))
+    v.x=to[0]-(from[0]-v.x)*s/v.scale
+    v.y=to[1]-(from[1]-v.y)*s/v.scale
+    v.scale=s
+    paint()
+  }
+  function gesture(){
+    const [a,b=a]=pointers.values()
+    const box=frame.getBoundingClientRect()
+    return {center:[((a.x+b.x)/2-box.left)/box.width,((a.y+b.y)/2-box.top)/box.height],distance:Math.hypot(b.x-a.x,b.y-a.y)}
+  }
+  frame.onpointerdown=e=>{
+    if(!pointers.size)dragged=false
+    else dragged=true
+    pointers.set(e.pointerId,e)
+    e.target.setPointerCapture(e.pointerId)
+  }
+  frame.onpointermove=e=>{
+    const first=pointers.get(e.pointerId)
+    if(!first)return
+    if(!dragged&&Math.hypot(first.x-e.x,first.y-e.y)<6)return
+    dragged=true
+    const before=gesture()
+    pointers.set(e.pointerId,e)
+    const after=gesture()
+    adjust(before.distance?after.distance/before.distance:1,before.center,after.center)
+  }
+  frame.onpointerup=frame.onpointercancel=e=>pointers.delete(e.pointerId)
+  frame.addEventListener('click',e=>{if(dragged&&e.detail){e.stopPropagation();e.preventDefault()}},true)
+  frame.onwheel=e=>{
+    if(!e.ctrlKey&&!e.metaKey&&dialog.scrollHeight>dialog.clientHeight)return
+    e.preventDefault()
+    const rect=frame.getBoundingClientRect()
+    adjust(Math.exp(-e.deltaY*.002),[(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height])
+  }
+  controls.append(button('House',()=>{viewpoint={x:0,y:0,scale:1};paint()}),button('−',()=>adjust(.8)),zoom,button('+',()=>adjust(1.25)),button('Center',()=>{focusRoom(state.room);paint()}))
+  controls.children[1].setAttribute('aria-label','Zoom out')
+  controls.children[3].setAttribute('aria-label','Zoom in')
+  panel.append(controls)
+  paint()
+}
+function wardrobe(){
+  const roster=document.createElement('div')
+  roster.className='roster'
+  residents.forEach((name,i)=>{
+    const card=button('',()=>{chosenCat=i;sanctuary()},chosenCat===i?'active':'')
+    card.innerHTML=paperCat(i)+name+'<small>'+(state.adopted[i]?rooms[state.address[i]]:'◆ '+catCosts[i])+'</small>'
+    roster.append(card)
+  })
+  panel.append(roster)
+  const i=chosenCat
+  const full=r=>state.address.filter((v,j)=>state.adopted[j]&&v===r).length>=3
+  if(!state.adopted[i]){
+    if(i<=3){
+      const note=document.createElement('p')
+      note.textContent=residents[i]+' also joins for free when you build '+rooms[i]+'.'
+      panel.append(note)
+    }
+    panel.append(button('Adopt '+residents[i]+' ◆ '+catCosts[i],()=>{
+      if(full(state.room))return say('Choose a room with fewer than three cats.')
+      purchase(catCosts[i],()=>{state.adopted[i]=true;state.address[i]=state.room;focusRoom(state.room)})
+    },'primary'))
+    return
+  }
+  const help=document.createElement('p')
+  help.textContent='Buy once for all cats. Tap None to remove an item.'
+  panel.append(help)
+  choices(residents[i]+' lives in',rooms.slice(0,state.stage+1),state.address[i],r=>{
+    if(state.address[i]!==r&&full(r))return say('This room already has three cats.')
+    state.address[i]=r
+    focusRoom(r);save();sanctuary()
+  })
+  garments.forEach((list,k)=>{
+    const price=[8,12,6][k]
+    const labels=['None',...list.map((name,j)=>name+(state.closet.includes(name)?'':' ◆ '+price))]
+    choices(['Headwear','Clothes','Accessories'][k],labels,state.outfits[i][k],j=>{
+      const name=list[j-1],buy=name&&!state.closet.includes(name)
+      purchase(buy?price:0,()=>{
+        if(buy)state.closet.push(name)
+        state.outfits[i][k]=j
+        focusRoom(state.address[i])
+      })
+    })
+  })
+  if(!i)choices('Coat',['Ginger','Silver','Berry'].map((v,j)=>v+(j&&!state['skin'+j]?' ◆ 15':'')),state.skin,j=>purchase(j&&!state['skin'+j]?15:0,()=>{state['skin'+j]=true;state.skin=j}))
+}
 function sanctuary(fold=-1){
-  const current=state.room
-  const offset=current*6
+  prepareHouse()
+  if(!dialog.open||!dialog.classList.contains('house')){
+    focusRoom(state.room)
+    shopPage=0
+    chosenCat=0
+    setSoundScene('house')
+  }
+  const current=state.room,offset=current*6,scroll=dialog.open?dialog.scrollTop:0
   show('Sanctuary · ◆ '+state.credits)
   dialog.classList.add('house')
-  dialog.scrollTop=0
   const tabs=document.createElement('div')
   tabs.className='rooms'
   rooms.slice(0,state.stage+1).forEach((label,i)=>tabs.append(button(label,()=>{
-    state.room=i
-    save()
-    sanctuary()
+    focusRoom(i);save();sanctuary()
   },current===i?'active':'')))
   panel.append(tabs)
-  const room=document.createElement('div')
-  room.className='room stage'+current+' wall'+state.wall[current]+' floor'+state.floor[current]
-  room.innerHTML='<div class="vista"><div class="view"></div><i></i><b></b></div><div class="mat"></div>'
-  if(current>=2){
-    const garden=document.createElement('div')
-    garden.className='garden'
-    garden.innerHTML='<span></span><span></span><span></span><span></span><span></span>'
-    room.querySelector('.vista').append(garden)
-  }
-  const grid=document.createElement('div')
-  grid.className='spaces'
-  range(6).forEach(i=>{
-    const index=offset+i
-    const id=state.owned[index]
-    const b=button('',()=>place(index),'slot'+(moving?.slot===index?' selected':''))
-    b.setAttribute('aria-label',shop[id]||'Empty space '+(i+1))
-    if(id!=null)b.append(furniture(id,fold===index))
-    else b.textContent='+'
-    grid.append(b)
-  })
-  room.append(grid)
-  const cats=document.createElement('div')
-  cats.className='residents'
-  range(state.stage+1).forEach(i=>{
-    const b=button('',()=>pet(i,b),'pet')
-    b.innerHTML=cat(i?i%3:state.skin)+'<small>'+residents[i]+'</small>'
-    b.setAttribute('aria-label','Pet '+residents[i])
-    cats.append(b)
-  })
-  room.append(cats)
-  panel.append(room)
+  houseView(fold)
   const tip=document.createElement('p')
-  tip.textContent=moving?'Place '+shop[moving.id]+' here or choose another room.':'Tap a cat to pet it or select furniture to move it.'
+  tip.textContent=moving?'Place '+shop[moving.id]+' here or choose another room.':'Pinch or use + to zoom. Drag to explore. Tap a cat to pet it.'
   panel.append(tip)
   if(moving){
     if(moving.slot!=null)panel.append(button('Store item',()=>{
       state.storage.push(moving.id)
       state.owned[moving.slot]=null
-      moving=null
-      save()
-      sanctuary()
+      moving=null;save();sanctuary()
     }))
     panel.append(button('Cancel move',()=>{moving=null;sanctuary()}))
     return
   }
-  function shelf(title,open=false){
-    const section=document.createElement('details')
-    section.open=open
-    section.innerHTML='<summary>'+title+'</summary>'
-    panel.append(section)
-    return section
-  }
-  const cost=[30,65,110][state.stage]
-  if(cost)panel.append(button('Open '+rooms[state.stage+1]+' ◆ '+cost,()=>purchase(cost,()=>{
-    state.room=++state.stage
-  }),'primary'))
-  if(state.storage.length){
-    const stored=shelf('Storage · '+state.storage.length,true)
-    state.storage.forEach((id,storage)=>stored.append(button(shop[id],()=>{
-      moving={storage,id}
-      sanctuary()
-    })))
-  }
-  const catalog=shelf('Furniture',true)
-  catalog.className='catalog'
-  shop.forEach((label,i)=>{
-    const b=button(label+' ◆ '+prices[i],()=>{
-      const index=range(6).map(j=>offset+j).find(j=>state.owned[j]==null)
-      if(index==null)return say('Store an item to free a space')
-      purchase(prices[i],()=>state.owned[index]=i,index)
+  const tools=document.createElement('div')
+  tools.className='houseTools'
+  ;['Furniture','Cats','Build'].forEach((label,i)=>tools.append(button(label,()=>{
+    shopPage=i
+    sanctuary()
+  },shopPage===i?'active':'')))
+  panel.append(tools)
+  if(shopPage===1)wardrobe()
+  else if(shopPage===2){
+    const cost=[30,65,110][state.stage]
+    if(cost)panel.append(button('Build '+rooms[state.stage+1]+' ◆ '+cost,()=>purchase(cost,()=>{
+      focusRoom(++state.stage)
+      const i=state.stage
+      if(!state.adopted[i]){state.adopted[i]=true;state.address[i]=i}
+    }),'primary'))
+    else panel.append('All four areas are open.')
+    for(const [key,labels] of [['wall',walls],['floor',floors],['rug',['Terracotta','Lagoon','Amber']]]){
+      choices(key==='wall'?(current<2?'Walls':'Sky'):key==='floor'?'Floor':'Rug',labels,state[key][current],j=>{
+        state[key][current]=j
+        save();sanctuary();playEffect('house')
+      })
+    }
+  }else{
+    if(state.storage.length){
+      const stored=document.createElement('div')
+      stored.textContent='Storage '
+      state.storage.forEach((id,storage)=>stored.append(button(shop[id],()=>{
+        moving={storage,id};sanctuary()
+      })))
+      panel.append(stored)
+    }
+    const catalog=document.createElement('div')
+    catalog.className='catalog'
+    shop.forEach((label,i)=>{
+      const b=button(label+' ◆ '+prices[i],()=>{
+        const index=range(6).map(j=>offset+j).find(j=>state.owned[j]==null)
+        if(index==null)return say('Store an item to free a space')
+        purchase(prices[i],()=>{state.owned[index]=i;focusRoom(current)},index)
+      })
+      b.prepend(furniture(i))
+      catalog.append(b)
     })
-    b.prepend(furniture(i))
-    catalog.append(b)
-  })
-  const decor=shelf('Room finishes')
-  for(const [key,labels] of [['wall',walls],['floor',floors]]){
-    decor.append(document.createElement('br'),key==='wall'?(current<2?'Walls ':'Sky '):'Floor ')
-    labels.forEach((name,i)=>decor.append(button(name,()=>{
-      state[key][current]=i
-      save()
-      sanctuary()
-      $('.finishes').open=true
-    },state[key][current]===i?'active':'')))
+    panel.append(catalog)
   }
-  decor.className='finishes'
-  choices('Meowigami',['Ginger','Silver','Berry'].map((v,i)=>v+(i&&!state['skin'+i]?' ◆ 15':'')),state.skin,i=>purchase(i&&!state['skin'+i]?15:0,()=>{state['skin'+i]=true;state.skin=i}))
+  dialog.scrollTop=fold>=0?0:scroll
 }
 </script><script>let trayPage=0
 let zoomed=false
@@ -4443,6 +4773,7 @@ function settings(){
   for(const [key,label] of [['red','Red light'],['still','Reduced motion'],['auto','Auto after solving in Scroll']]){
     panel.append(button(label+(state[key]?' · On':' · Off'),()=>{state[key]=!state[key];save();settings()},state[key]?'active':''))
   }
+  panel.append(button('Music & effects',soundSettings))
   panel.append(button('Export progress · JSON',exportProgress))
   choices('Include in Scroll and Focus',[],0)
   names.forEach((name,i)=>panel.append(button(name,()=>{
@@ -4482,7 +4813,7 @@ function library(tab=0,page=0){
   if(!entries.length&&tab===2)panel.append(button('Start a project',()=>options({...state,mode:3})))
 }
 $('#close').onclick=()=>dialog.close()
-dialog.onclose=()=>{moving=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
+dialog.onclose=()=>{setSoundScene('game');moving=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
 $('#brand').innerHTML=cat()+' Paper Paws'
 $('#prefs').onclick=settings
 $('#wallet').onclick=$('#home').onclick=()=>sanctuary()
