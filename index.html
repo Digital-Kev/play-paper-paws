@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="bf748ec09a17795b16d0"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="c2a9ef54f32b89fd0204"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -866,6 +866,86 @@ section:has(.artPicker) .startPuzzle{position:static;width:100%;margin-inline:0}
 @media(orientation:landscape) and (max-height:540px){
  .practicing main>details{width:45vw}
 }
+
+/* Small printed scenes and the object list stay readable when zoomed. */
+.scenePicker{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px auto 6px}
+.scenePicker button{font-size:13px;padding:4px 4px 7px;margin:0;min-width:0;border-radius:13px;line-height:1.2}
+.scenePicker button[aria-pressed=true]{background:var(--accent);color:white}
+.scenePicker canvas{display:block;border-radius:10px;width:100%;margin-bottom:5px}
+section:has(.scenePicker) .startPuzzle{position:static;width:100%;margin-inline:0}
+.red .scenePicker canvas,.red .huntList svg{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+.artPicker:has(button:nth-child(8)){grid-template-columns:repeat(4,1fr)}
+.huntList{display:flex;align-items:center;justify-content:center;gap:6px;margin-block:6px 10px;min-height:38px;font-size:14px}
+.huntList button{display:flex;align-items:center;gap:3px;border-radius:16px;padding:2px 7px;background:#c3a75929;color:inherit;font-weight:650}
+.huntList svg{width:31px;height:31px}
+.huntList .foundAll{opacity:.65}
+#board.spyScene{border-radius:9px;isolation:isolate}
+.spyScene canvas{border-radius:4px;z-index:-1}
+.spyItem{padding:0;border-radius:0;position:relative;min-width:0;min-height:0;display:grid;place-items:center}
+.spyItem svg{width:var(--scale);height:auto;position:absolute;transform:var(--pose);filter:drop-shadow(1px 2px 1px #1c283866);pointer-events:none}
+.spyItem:disabled{opacity:1}
+.spyItem.caught svg{opacity:.55}
+.spyItem.caught:after{content:'✓';display:grid;place-items:center;font-size:16px;font-weight:bold;color:white;background:#205953;width:24px;height:24px;border-radius:50%;border:2px solid #fff6db;z-index:1}
+.spyItem.coachTarget{border-radius:40%}
+#board.puzzleBox{border:0;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(var(--size)*.06) calc(var(--size)*.08);container-type:inline-size;color:#fff2cc;isolation:isolate;background:repeating-linear-gradient(140deg,#59292511 0px 1px,transparent 1px 6px),linear-gradient(125deg,#ce8551 0 24%,#ad5c41 24% 67%,#90442f 67%);box-shadow:inset 0 0 0 5px #754130,inset 0 0 0 7px #ebbc7d,0 5px 0 #623635,0 12px 18px #48212344}
+.puzzleBox:before{content:'';position:absolute;inset:5%;border-radius:11px;background:linear-gradient(140deg,#1d5555 50%,#194848 50%);box-shadow:inset 0 0 0 2px #facb89,inset 0 4px 12px #26141599;z-index:-1}
+.boxTitle{font:600 clamp(13px,6cqw,23px) Georgia;color:#ffedc4}
+.lockClues,.lockControls{width:92%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;align-items:center}
+.lockControls button{color:#583939;min-width:0;padding:0}
+.lockClues{background:#112f36a8;border-radius:10px;min-height:20cqw;padding:3px;font-size:12cqw}
+.lockKey{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:4px double #7f4630;background:linear-gradient(135deg,#fff6d5,#f1bc75);font:700 13cqw/1 Georgia;box-shadow:0 4px #703e2e,0 7px 9px #1120207a}
+.lockKey.matched,.lockKey.lit{background:#ffdb7e;border-color:#fff6c4;box-shadow:0 0 15px #fbd375ab}
+.lockKey:active{translate:0 2px}
+.lockKey svg{width:80%;height:auto;pointer-events:none}
+.lock2 .lockKey{aspect-ratio:.69;border-radius:11px;font:600 6cqw/1 system-ui;padding:4px 0 8px}
+.lock2 .lockKey:not(.lit) svg{filter:grayscale(1)}
+.lock2 .lockClues{display:block;font-size:9cqw;line-height:18cqw}
+.lock3 .lockClues{position:relative;padding-inline:3%;margin-bottom:8%}
+.lock3 .lockClues:after{content:attr(data-direction);position:absolute;top:94%;width:100%;font-size:11cqw;line-height:1}
+.lock3 .lockClues span{display:grid;place-items:center}
+.lock3 .lockClues svg{width:72%}
+.lock3 .stamped{opacity:.32}
+.lock1 .lockClues{display:none}
+.lock1 .lockControls{display:flex;flex-direction:column;justify-content:space-evenly;height:74%}
+.boltRail{display:grid;grid-template-columns:repeat(4,1fr);width:100%;position:relative;touch-action:none;isolation:isolate}
+.boltRail:before{content:'';position:absolute;inset:40% 10%;background:#0c3334;border-radius:10px;box-shadow:0 1px 1px #fae2a0;z-index:-1}
+.boltStop{position:relative;min-height:44px;height:19cqw;border-radius:10px;touch-action:none}
+.boltStop:before{content:'';position:absolute;inset:39% 42%;background:#80a29b;border-radius:50%}
+.boltStop.notch:before{inset:0 6%;border:3px dashed #ffda83;border-radius:10px;background:#faca561c}
+.boltStop.handle:after{content:'Ⅱ';position:absolute;inset:14% 18%;border-radius:7px;display:grid;place-items:center;background:linear-gradient(135deg,#fff2b2,#cb8144);box-shadow:0 3px #7a4734;font-size:6cqw}
+.paperGift{display:grid;place-items:center;width:64%;aspect-ratio:1;background:linear-gradient(120deg,#ffe7b2 50%,#f6c37b 50%);border:5px double #8a5339;border-radius:50%;font-size:32cqw}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .paperGift{animation:openSeal .45s ease-out}
+ body:not(.still) .spyItem.caught:after{animation:openSeal .24s ease-out}
+}
+@keyframes openSeal{from{transform:perspective(380px) rotateX(-75deg) scale(.6)}to{transform:none}}
+@media(orientation:portrait) and (max-height:680px){
+ main:has(.spyScene,.grove){--size:clamp(210px,100dvh - 332px,90vw)}
+ main:has(.puzzleBox){--size:clamp(216px,100dvh - 318px,90vw)}
+ main:has(.spyScene,.puzzleBox) h1{font-size:25px}
+ main:has(.spyScene,.puzzleBox) .huntList{margin:3px 0 6px}
+}
+@media(max-width:390px){
+ .scenePicker button,.artPicker:has(button:nth-child(8)) button{font-size:12px;overflow-wrap:anywhere}
+ .huntList{gap:3px}
+ .huntList button{padding-inline:4px}
+ .huntList svg{width:28px}
+}
+.huntList button{min-height:44px;font-size:14px}
+.spySample{margin:auto;width:min(180px,45vw);filter:drop-shadow(2px 6px 3px #35202733)}
+.red .spySample{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+@media(orientation:portrait) and (max-height:680px){
+ .practicing main:has(.spyScene){--size:min(83vw,100dvh - 319px)}
+ .practicing main:has(.puzzleBox){--size:min(85vw,100dvh - 265px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .scenePicker canvas{max-height:78px;object-fit:cover}
+ main:has(.spyScene,.grove,.puzzleBox) :is(h1,.huntList,p){margin-block:2px}
+}
+section:has(.selectedPuzzle) .startPuzzle{position:static;width:100%;margin-inline:0}
+section:has(.selectedPuzzle) h2{display:none}
+section .allPuzzles{font-size:14px;margin:0;background:transparent;padding:8px 0}
+section .selectedPuzzle{font:26px/1.2 Georgia;margin:6px 0 12px}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -978,13 +1058,13 @@ function cat(skin=0){
   return '<svg aria-hidden="true" class="cat" viewBox="46 5 60 55">'+meowFace(skin)+'</svg>'
 }
 
-const artNames=['Mountain lake','Koi Garden','Starfall Woods','Jellyfish Tide','Crane Skies']
+const artNames=['Mountain lake','Koi Garden','Starfall Woods','Jellyfish Tide','Crane Skies','Orchard Post','Coral Cove','Lantern Lane']
 function artPicker(draft,large){
   const group=document.createElement('div')
   group.className='artPicker'
   group.setAttribute('role','group')
   group.setAttribute('aria-label','Jigsaw artwork')
-  const ids=large?(draft.project===100000?[3,4]:[1,2]):[0,1,2,3,4]
+  const ids=large?(draft.project===100000?[3,4]:[1,2]):range(artNames.length)
   if(!ids.includes(draft.artwork))draft.artwork=ids[0]
   function select(id){
     draft.artwork=id
@@ -1004,6 +1084,7 @@ function artPicker(draft,large){
 // The same 2000-unit print is cropped for the atlas, map, tray and board.
 // All random draws occur outside the visibility checks so adjacent cuts agree.
 function jigsawArt(id,seed,width,left=0,top=0,span=20){
+  if(id>=5)return spyLandscape(id-4,seed,width)
   if(id>=3)return bookArt(id,seed,0,width,left,top,span)
   if(!id)return painting(seed,true)
   const c=document.createElement('canvas')
@@ -1339,9 +1420,207 @@ function bookArt(id,seed,chapter,width,left=0,top=0,span=20){
   }
   return c
 }
+
+// Shared paper prints for Eye Spy and small jigsaws. Object positions are
+// separate from the background, so a hunt and its clean print use one seed.
+function spyLandscape(scene,seed,width){
+  const c=document.createElement('canvas')
+  c.width=c.height=width
+  const g=c.getContext('2d'),rand=randomSeed(seed)
+  g.scale(width/1000,width/1000)
+  function fold(color,...coords){
+    g.beginPath()
+    for(let i=0;i<coords.length;i+=2)g.lineTo(coords[i],coords[i+1])
+    g.fillStyle=color
+    g.closePath()
+    g.fill()
+  }
+  function dot(x,y,r,color){
+    g.fillStyle=color
+    g.beginPath()
+    g.arc(x,y,r,0,Math.PI*2)
+    g.fill()
+  }
+  function wash(y,h,...palette){
+    const fill=g.createLinearGradient(0,y,0,y+h)
+    palette.forEach((color,i)=>fill.addColorStop(i/(palette.length-1),color))
+    g.fillStyle=fill
+    g.fillRect(0,y,1000,h)
+  }
+  function local(x,y,s,angle,draw){
+    g.save()
+    g.translate(x,y)
+    g.scale(s,s)
+    g.rotate(angle)
+    draw()
+    g.restore()
+  }
+  const sun=172+rand()*220
+  if(scene===1){
+    wash(0,660,'#76c3cb','#bee2d4','#ffdeb2')
+    dot(sun,185,101,'#fff0b8')
+    for(let i=0;i<13;i++){
+      const x=rand()*1100,y=rand()*380
+      fold('#fffcebba',x-125,y,x-36,y-12,x,y-37,x+51,y-8,x+152,y)
+    }
+    for(let i=0;i<7;i++){
+      const x=i*184-74,y=327+rand()*140
+      fold('#729e87',x-388,693,x,y,x+399,693)
+      fold('#4d8279',x,y,x+399,693,x+105,693)
+    }
+    wash(554,446,'#c7ce76','#6ca178')
+    fold('#e9c46c',0,682,277,535,681,599,1000,532,1000,656,421,746,0,842)
+    fold('#8dab5b',0,822,1000,616,1000,1000,0,1000)
+    fold('#f3d398',670,555,771,591,422,780,758,1000,430,1000,285,756,717,591)
+    // Mill with folded sails and a brick-red cap.
+    local(657,355,1,0,()=>{
+      fold('#fff5cf',-68,-26,72,-26,106,219,-109,219)
+      fold('#d2aa79',17,-26,72,-26,106,219,27,219)
+      fold('#b5523b',-99,-16,0,-131,101,-16)
+      fold('#893c36',0,-131,101,-16,25,-16)
+      g.fillStyle='#415a55'
+      g.fillRect(-23,149,46,70)
+      g.fillRect(-13,74,27,32)
+      g.rotate(.31+rand()*.64)
+      for(let j=0;j<4;j++){
+        g.rotate(Math.PI/2)
+        fold('#584b43',-6,6,-6,-228,6,-228,6,6)
+        fold('#fff4ce',6,-71,6,-228,70,-228,50,-79)
+        fold('#e6ae65',6,-228,70,-228,50,-79)
+      }
+      dot(0,0,24,'#6e3830')
+      dot(0,0,13,'#ffcf6e')
+    })
+    for(const [x,y,s] of [[94,659,1.25],[326,598,.72],[882,668,1.05],[-24,973,1.8],[868,1012,1.6]]){
+      local(x,y,s,0,()=>{
+        fold('#684634',-21,0,-12,-116,-83,-209,-3,-144,57,-220,16,-102,24,0)
+        for(const [u,v] of [[-66,-201],[68,-189],[0,-256]]){
+          fold('#42684e',u-93,v,u-51,v-85,u+42,v-94,u+96,v-5,u+29,v+66,u-48,v+57)
+          fold('#779342',u-93,v,u-51,v-85,u+42,v-94,u+26,v-2,u-48,v+57)
+          fold('#a7b952',u-51,v-85,u+42,v-94,u+26,v-2)
+          for(let k=0;k<7;k++)dot(u+rand()*120-60,v+rand()*89-54,6+rand()*8,'#f18a46')
+        }
+      })
+    }
+    for(let i=0;i<127;i++){
+      const x=rand()*1000,y=738+rand()*274
+      if(x>290&&x<650)continue
+      fold('#326d58',x-7,y-24,x+4,y,x+10,y-18,x,y-7)
+      dot(x,y-21,3+rand()*6,i%2?'#fff4db':'#ffce56')
+    }
+  }else if(scene===2){
+    wash(0,1000,'#77dfd8','#23849c','#173659')
+    for(let i=0;i<44;i++){
+      const x=rand()*1450
+      fold('#dffff51a',x,0,x+rand()*105,0,x-rand()*460-110,650+rand()*450)
+    }
+    for(let j=0;j<155;j++){
+      const x=rand()*1000,y=rand()*940,r=2+rand()**3*27
+      dot(x,y,r,'#cfffff31')
+      dot(x-.3*r,y-.38*r,.22*r,'#faffefba')
+    }
+    for(let i=0;i<16;i++){
+      const x=rand()*1000,y=650+rand()*242
+      fold('#1a586f',x-220,1000,x,y,x+180,1000)
+      fold('#296e77',x-220,1000,x,y,x-48,1000)
+    }
+    // A green sea turtle with a faceted shell.
+    local(492,429,1.04,-.31+rand()*.28,()=>{
+      for(const side of [-1,1]){
+        g.scale(1,side)
+        fold('#88c9aa',31,69,104,93,169,225,138,301,68,193)
+        fold('#449b8d',31,69,138,301,68,193)
+        fold('#85bd84',-87,54,-211,92,-245,157,-124,138)
+        fold('#387f7c',-87,54,-245,157,-124,138)
+        g.scale(1,side)
+      }
+      fold('#a6ce77',104,-31,229,-71,293,-38,303,15,261,59,106,46)
+      fold('#63ad8c',104,-31,303,15,261,59,106,46)
+      dot(256,-16,13,'#1e3c50')
+      dot(260,-20,4,'#fff6c8')
+      fold('#eed08b',-213,1,-126,-112,37,-143,163,-75,175,45,65,140,-90,121)
+      const ring=[[-196,0],[-119,-101],[32,-134],[155,-68],[164,40],[60,131],[-84,112]]
+      for(let j=0;j<7;j++){
+        const [a,b]=ring[j],[u,v]=ring[(j+1)%7]
+        fold(['#45876a','#88a94f','#589e76','#30685e'][j%4],a,b,u,v,u*.43,v*.43,a*.43,b*.43)
+        fold('#fff7b02e',a,b,u,v,a*.43,b*.43)
+      }
+      fold('#94b950',-88,0,-52,-46,17,-57,67,-27,71,22,27,59,-39,49)
+      fold('#62904a',-88,0,17,-57,71,22,27,59)
+    })
+    for(let j=0;j<35;j++){
+      const x=rand()*1090-40,h=80+rand()*245
+      local(x,1020,1,rand()-.5,()=>{
+        fold('#37a99a',0,0,-33,-h*.56,0,-h,26,-h*.42)
+        fold('#256d73',0,0,0,-h,26,-h*.42)
+      })
+    }
+    for(const [x,y,s] of [[65,918,1.4],[267,1060,1.3],[938,942,1.8],[664,1040,.86]]){
+      local(x,y,s,0,()=>{
+        function branch(len,depth){
+          fold('#fc8465',-len*.12,0,-len*.08,-len,len*.08,-len,len*.12,0)
+          fold('#ffb27a',0,0,0,-len,len*.08,-len,len*.12,0)
+          if(depth)for(const a of [-.6,.57])local(0,-len+4,1,a+rand()*.3,()=>branch(len*.71,depth-1))
+        }
+        branch(89,4)
+      })
+    }
+  }else{
+    wash(0,720,'#21274d','#735686','#f79576')
+    dot(1000-sun,187,93,'#ffe8ae')
+    for(let i=0;i<103;i++)dot(rand()*1000,rand()*440,rand()*3,'#ffe9c2')
+    for(let j=0;j<2;j++)for(let i=0;i<11;i++){
+      const x=i*114-55,y=290+rand()*185+j*96
+      fold(j?'#263b56':'#49416a',x-144,687,x,y,x+183,687)
+    }
+    wash(620,380,'#ed9364','#685378','#203b5f')
+    for(let i=0;i<420;i++){
+      const x=rand()*1000,y=631+rand()*369,d=7+rand()*58
+      fold(i%3?'#ffe89866':'#2c31564d',x-d,y,x+d,y-6,x+7,y+4)
+    }
+    for(let j=0;j<4;j++)for(const side of [-1,1]){
+      local(500+side*(161+j*119),620+56*j,.52+.21*j,0,()=>{
+        for(let k=0;k<2;k++){
+          const t=-165*k
+          fold('#aa4b40',-91,t,-91,t-194,91,t-194,91,t)
+          fold('#763841',0,t,0,t-194,91,t-194,91,t)
+          for(let i=-2;i<=2;i++){
+            g.fillStyle=i%2?'#ffb74a':'#ffe398'
+            g.fillRect(i*34-12,t-117,22,67)
+          }
+          fold('#26344c',-133,t-132,-39,t-214,38,t-214,133,t-132,92,t-114,-91,t-114)
+          fold('#436178',-133,t-132,-39,t-214,38,t-214,0,t-142)
+          fold('#b16a4a',-133,t-132,0,t-142,133,t-132,0,t-123)
+        }
+      })
+    }
+    for(let i=0;i<28;i++){
+      const x=132+i*27,y=650+Math.pow((x-500)/33,2)
+      g.fillStyle='#74333b'
+      g.fillRect(x,y-66,10,83)
+      fold('#c54d39',x,y-62,x+28,y-62+(x-500)/20,x+28,y-48+(x-500)/20,x,y-48)
+      fold('#6e3145',x,y,x+28,y+(x-500)/20,x+28,y+44+(x-500)/20,x,y+44)
+      dot(x+5,y-67,7,'#ffd375')
+    }
+    for(let j=0;j<13;j++){
+      const x=j*86,y=50+106*Math.sin(x*.00315)
+      fold('#221e39',x,y,x+88,50+106*Math.sin((x+88)*.00315),x+88,55+106*Math.sin((x+88)*.00315),x,y+5)
+      g.fillStyle='#312b4b'
+      g.fillRect(x,y,4,46)
+      dot(x,y+52,30,'#ff8e49')
+      dot(x,y+54,19,'#ffe27c')
+    }
+  }
+  for(let i=0;i<740;i++){
+    const x=rand()*1000,y=rand()*1000,d=3+rand()*17
+    fold('#ffeed62e',x-d,y,x+d,y-3,x,y-d*.45)
+    fold('#24203616',x-d,y,x+d,y-3,x+2,y+5)
+  }
+  return c
+}
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
-const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference','Object restoration','Packing','Perspective alignment']
+const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Eye Spy','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference','Object restoration','Packing','Perspective alignment']
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
 const state={
@@ -1402,7 +1681,7 @@ function maze(n,rand){
   }
   return links
 }
-function create(kind,level,mode,original,seedOverride,project=state.project){
+function create(kind,level,mode,original,seedOverride,project=state.project,variant){
   const seed=seedOverride??original?.seed??Math.floor(Math.random()*4294967296),rand=randomSeed(seed)
   const n=kind===2?[5,6,7,8,9,10][level]:kind===4?[5,7,9,12,16,20][level]:
     kind===3?[2,4,4,6,6,8][level]:[3,4,5,6,8,12][level]
@@ -1429,10 +1708,10 @@ function create(kind,level,mode,original,seedOverride,project=state.project){
   if(kind>=21)return makeMotion(record,original)
   if(kind>=12)return makeLogic(record,original)
   if(kind>=10)return prepareBoard(record)
-  return kind>=6?preparePuzzle(record):record
+  return kind>=6?preparePuzzle(record,original?original.variant??null:variant):record
 }
 function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
-function start(record,resuming=false,artwork=0){
+function start(record,resuming=false,artwork=0,variant){
   landing=false
   document.documentElement.classList.remove('landing')
   $('#feed').removeAttribute('aria-current')
@@ -1443,7 +1722,7 @@ function start(record,resuming=false,artwork=0){
   const t=performance.now()
   if(!record){
     const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
-    record=create(pick(),state.mode===3&&state.project>=5000?5:state.mode===3&&state.project===1000?4:level,state.mode)
+    record=create(pick(),state.mode===3&&state.project>=5000?5:state.mode===3&&state.project===1000?4:level,state.mode,undefined,undefined,state.project,variant)
     if(record.panorama===4)record.artwork=artwork||3
     else if(record.panorama===3)record.artwork=artwork||1
     else if(record.kind===10&&!record.panorama){
@@ -1458,6 +1737,7 @@ function start(record,resuming=false,artwork=0){
   trayPage=record.tray??0
   zoomed=false
   picture=record.panorama?projectPicture(record):record.kind===10?jigsawArt(record.artwork,record.seed,900):null
+  if(record.kind===7&&record.variant)picture=jigsawArt(record.variant+4,record.seed,900)
   if(record.kind===26)picture=plateArt(record.seed)
   p=record
   state.mode=p.mode
@@ -1469,12 +1749,13 @@ function start(record,resuming=false,artwork=0){
   undo=[]
   turning=!p.swaps
   preview=false
-  art=[0,1,5,7].includes(p.kind)?painting(p.seed):''
+  art=([0,1,5].includes(p.kind)||p.kind===7&&!p.variant)?painting(p.seed):''
   if(resuming)updateAppearance()
   else save()
   render()
   window.scrollTo(0,0)
-  $('#announce').textContent=modes[p.mode]+' · '+names[p.kind]+'. '+$('main p').textContent
+  const message=p.wanted?p.wanted.map(id=>paperTokens[id][0]).join(', '):$('main p').textContent
+  $('#announce').textContent=modes[p.mode]+' · '+$('main h1').textContent+'. '+message
   eventLog('generated',performance.now()-t)
   refresh()
 }
@@ -1667,6 +1948,7 @@ function render(){
     kitty.style.left=Math.min(96,Math.max(4,(p.spot%n+.76)*100/n))+'%'
     if(kind===6)kitty.style.left=(p.spot%n+.82)*100/n+'%'
     kitty.style.top=kind>=8?'91%':(kind===2?78:(Math.floor(p.spot/n)+.5)*100/n)+'%'
+    if(kind===9){kitty.style.left=p.spot%2?'93%':'7%';kitty.style.top=p.spot<4?'8%':'92%'}
     if(kind===11){kitty.style.left='97%';kitty.style.top='3%'}
     if(kind>=12){
       kitty.style.left=kind===14?'90%':'1%'
@@ -1685,7 +1967,7 @@ function render(){
     tools.append(back)
     if(p.mode!==4)tools.append(button('✧ Hint',hint))
   }else tools.append(button('Play again',()=>replay(p)))
-  const largeBoard=n>=5&&[0,1,3,4,5,6,7,12,13,15].includes(kind)
+  const largeBoard=kind===7||n>=5&&[0,1,3,4,5,6,12,13,15].includes(kind)
   const denseClues=n>=5&&[17,18,19].includes(kind)
   const finePieces=kind===26||kind===27&&n>=4
   if(kind===10&&!(p.panorama&&p.done)||largeBoard||denseClues||finePieces||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
@@ -2139,9 +2421,10 @@ function checkPuzzle(r){
   requireSave(r&&r.recipeVersion===1&&whole(r.kind,names.length-1)&&whole(r.mode,4)&&whole(r.level,5)&&whole(r.seed,4294967295))
   const k=r.kind
   if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2,3,4].includes(r.panorama))
-  const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0)
+  if('variant' in r)requireSave([7,9].includes(k)&&whole(r.variant,k===7?3:4))
+  const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0,r.variant??null)
   if('artwork' in r){
-    requireSave(k===10&&(r.panorama===4?[3,4]:r.panorama===3?[1,2]:!r.panorama?[1,2,3,4]:[]).includes(r.artwork))
+    requireSave(k===10&&(r.panorama===4?[3,4]:r.panorama===3?[1,2]:!r.panorama?[1,2,3,4,5,6,7]:[]).includes(r.artwork))
     base.artwork=r.artwork
   }
   const mutable=['tiles','rot','pairs','path','date','cursor','entry','star','done','paid','bonus','found','need','reward','section','earned','tray','sectionReward','swaps','turns','spot']
@@ -2184,9 +2467,21 @@ function checkPuzzle(r){
     const limits={3:tiles.length,6:r.words?.length,7:tiles.length,9:r.codes?.length,10:tiles.length,24:silhouettes.length,25:tiles.length}
     requireSave(uniqueIds(pairs,limits[k]??0))
     if(k===6)requireSave(pairs.length<=r.words.length)
-    if(k===7)requireSave(pairs.every(x=>tiles[x]===0))
+    if(k===7)requireSave(pairs.every(x=>spyTarget(r,x))&&!!r.done===(pairs.length===r.target))
     if(k===25)requireSave(pairs.every(x=>r.changes.includes(x)))
-    if(k===9)requireSave(!!r.done===(pairs.length===r.codes.length))
+    if(k===9){
+      requireSave(!!r.done===(pairs.length===r.codes.length)&&pairs.every((x,i)=>x===i))
+      if(r.locks){
+        const layer=Math.min(pairs.length,r.codes.length-1),type=r.locks[layer]
+        const code=r.codes[layer]
+        requireSave(!!r.done===sameData(tiles,code))
+        if(type===2)requireSave(tiles.every(v=>v===0||v===1))
+        if(type===3){
+          const gap=tiles.indexOf(3)
+          requireSave(tiles.every((v,i)=>gap>=0&&i>=gap?v===3:v===code[i]))
+        }
+      }
+    }
     if(k===24)requireSave(pairs.every((x,i)=>r.targets[i]===x))
     if('tray' in r)requireSave(whole(r.tray,24))
   }
@@ -2337,11 +2632,12 @@ function shuffle(values,rand){
   return values
 }
 
-function preparePuzzle(record){
+function preparePuzzle(record,variant){
   const {kind,seed,level}=record
   const rand=randomSeed(seed)
   const pick=n=>Math.floor(rand()*n)
-  record.version=1
+  // A missing variant in a saved recipe selects the original generator.
+  record.version=(kind===7||kind===9)&&variant!==null?2:1
   record.rot=[]
   if(kind===6){
     const n=record.n=5+level
@@ -2359,9 +2655,15 @@ function preparePuzzle(record){
   }
   if(kind===7){
     const n=record.n=4+Math.floor(level/2)
+    if(variant!==null)record.variant=variant??seed%4
     const count=2+level
     record.tiles=shuffle(range(n*n).map(i=>i<count?0:1+pick(3)),rand)
     record.target=count
+    if(record.variant){
+      const pool=shuffle([...spySets[record.variant]],rand)
+      record.wanted=pool.splice(0,level<3?2:3)
+      record.tiles=shuffle(range(n*n).map(i=>i<count?record.wanted[i%record.wanted.length]:pool[pick(pool.length)]),rand)
+    }
   }
   if(kind===8){
     const n=record.n=3+level
@@ -2372,8 +2674,18 @@ function preparePuzzle(record){
     record.n=3
     record.codes=range(1+level).map(()=>range(3).map(()=>pick(4)))
     record.tiles=record.codes[0].map(v=>(v+1+pick(3))%4)
+    if(variant!==null){
+      record.variant=variant??0
+      record.locks=record.codes.map((_,i)=>record.variant?record.variant-1:(seed+i)%4)
+      record.codes=record.codes.map((code,i)=>record.locks[i]===2?[1,1,1]:record.locks[i]===3?shuffle([0,1,2],rand):code)
+      record.tiles=lockStart(record,0)
+    }
   }
   record.spot=pick(record.n**2)
+  if(record.variant&&kind===7){
+    const decoys=range(record.tiles.length).filter(i=>!spyTarget(record,i))
+    record.spot=decoys[pick(decoys.length)]
+  }
   return record
 }
 
@@ -2401,7 +2713,11 @@ function chooseLetter(i){
 }
 
 function findBird(i){
-  if(p.tiles[i]!==0||p.pairs.includes(i))return
+  if(p.done||p.pairs.includes(i))return
+  if(!spyTarget(p,i)){
+    if(p.variant)say('Look for the shapes in the list above.')
+    return
+  }
   snapshot()
   p.pairs.push(i)
   commit()
@@ -2434,11 +2750,12 @@ function extraHint(){
     selected=line[0]
     return chooseLetter(line.at(-1))
   }
-  if(p.kind===7)return findBird(p.tiles.findIndex((v,i)=>!v&&!p.pairs.includes(i)))
+  if(p.kind===7)return findBird(p.tiles.findIndex((v,i)=>spyTarget(p,i)&&!p.pairs.includes(i)))
   if(p.kind===8){
     selected=p.tiles.findIndex((v,i)=>v!==i)
     return placeShape(p.tiles[selected])
   }
+  if(p.locks)return lockMove(...lockHint(p))
   turnDial(p.tiles.findIndex((v,i)=>v!==p.codes[p.pairs.length][i]))
 }
 
@@ -2463,7 +2780,9 @@ function drawExtra(board){
     tiles.forEach((v,i)=>add(v,()=>chooseLetter(i),'tile letter'+(p.path.slice(1).includes(i)?' trail':'')+(selected===i?' selected':''),v))
   }
   if(kind===7){
+    if(p.variant)return drawSpy(board)
     board.className='grove'
+    $('h1').textContent='Crane spotting'
     board.style.backgroundImage='linear-gradient(#ffedce55,#164c4c44),url('+art+')'
     const rand=randomSeed(p.seed)
     tiles.forEach((v,i)=>{
@@ -2481,6 +2800,7 @@ function drawExtra(board){
     })
   }
   if(kind===9){
+    if(p.locks)return drawLock(board)
     board.className='lockbox'
     const arrows=['↑','→','↓','←']
     const code=p.codes[Math.min(pairs.length,p.codes.length-1)]
@@ -2492,6 +2812,220 @@ function drawExtra(board){
     }
     tiles.forEach((v,i)=>add(arrows[v],()=>turnDial(i),'dial'+(v===code[i]?' filled':''),'Dial '+(i+1)+' '+arrows[v]))
   }
+}
+
+// The original crane hunt keeps its recipe so older saves can be replayed.
+const spyScenes=['Crane spotting','Orchard Post','Coral Cove','Lantern Lane']
+const spySets=[[],[0,1,2,3,4,5],[6,7,8,9,10,11],[12,13,14,15,1,3]]
+const paperTokens=[
+  ['Apple','#ef5941','#ac3435','M6 14 13 9 20 12 28 9 35 15 33 28 25 36 20 33 14 36 7 27Z','M20 12 28 9 35 15 33 28 25 36 20 33Z','M17 11 18 3 23 2 22 7 32 3 29 9 20 13Z'],
+  ['Butterfly','#ffd56f','#de6949','M3 5 15 10 20 18 26 9 37 4 34 19 27 21 34 27 30 36 20 26 11 36 6 28 13 21 5 19Z','M3 5 20 18 15 23 5 19ZM37 4 20 18 25 23 34 19ZM20 26 6 28 11 36ZM20 26 34 27 30 36Z','M18 15 22 15 20 32Z'],
+  ['Envelope','#ffefbf','#dc8152','M3 9H37V32H3Z','M3 9 20 19 37 9 20 26Z M3 32 13 21 6 25Z','M17 19H23V25H17Z'],
+  ['Leaf','#aed967','#438064','M4 34 9 14 21 6 36 4 33 23 21 32Z','M4 34 36 4 33 23 21 32Z','M3 37 18 22 6 37Z'],
+  ['Flower','#fff0c9','#f78f80','M20 2 26 13 37 14 29 23 32 36 20 30 8 36 11 23 3 14 14 13Z','M20 2V20L37 14 25 22 32 36 20 25 8 36 15 22 3 14 20 20Z','M15 17 22 15 26 21 19 25 15 23Z'],
+  ['Pear','#ffda49','#d88b25','M16 8H24L27 16 34 24 32 33 21 37 8 33 6 24 13 16Z','M20 8 27 16 34 24 32 33 21 37Z','M18 9 21 2 30 3 24 9Z'],
+  ['Fish','#ffb557','#ed6246','M3 19 14 8 25 12 30 18 38 9 37 31 29 23 17 32 8 28Z','M3 19 29 19 17 32 8 28Z M17 10 24 13 16 25Z','M10 15H14V19H10Z'],
+  ['Shell','#ffcfad','#e88578','M4 19 7 10 15 6 26 6 34 10 37 19 25 34 16 34Z','M7 10 18 33 14 12 22 34 26 6 24 32 34 10 25 34 16 34Z','M15 32H26L23 36H17Z'],
+  ['Starfish','#ffb05c','#cd5042','M20 1 25 14 39 16 27 24 31 38 20 29 8 38 13 24 1 16 15 14Z','M20 1V21L39 16 24 23 31 38 20 26 8 38 16 22 1 16 20 21Z','M17 19 21 17 24 21 20 24Z'],
+  ['Jellyfish','#fda2be','#ac5d91','M5 21 8 10 18 5 28 7 35 16 35 23 6 23Z M9 23 15 23 9 36ZM18 23 24 23 22 38ZM28 23 33 23 35 35Z','M18 5 12 22 22 22 28 7 27 22 35 23 35 16 28 7Z','M9 14 18 9 14 16Z'],
+  ['Ray','#87e0df','#397f9e','M1 8 16 12 20 7 25 12 39 8 31 23 22 27 30 38 18 28 8 23Z','M1 8 20 19 39 8 31 23 20 27 8 23Z','M16 12 20 7 25 12 20 17Z'],
+  ['Seahorse','#ffdb6d','#e98142','M5 13 18 4 30 9 28 21 21 30 29 29 28 24 36 27 32 35 19 37 13 27 20 15 6 18Z','M18 4 30 9 28 21 19 30 13 27 20 15Z','M14 10H18V14H14Z'],
+  ['Lantern','#ff915a','#ce433e','M10 7H30L36 17 31 31H9L4 17Z','M10 7 16 17 14 31H9L4 17Z M30 7 36 17 31 31H25L28 17Z','M12 3H28V8H12ZM12 30H28V34H22V39H18V34H12Z'],
+  ['Fan','#ffddad','#eb7766','M2 14 9 7 20 5 31 7 38 14 20 34Z','M2 14 9 7 20 34 20 5 31 7 20 34Z','M15 28H25L20 37Z'],
+  ['Kite','#ffd966','#df6941','M20 2 35 13 20 31 5 13Z','M20 2 35 13 20 31Z','M18 29 22 29 26 37 19 35Z'],
+  ['Boat','#fff3cc','#e18757','M1 22 12 20 18 6 31 20 39 22 30 33 10 33Z','M1 22 20 26 39 22 30 33 10 33Z M18 6 31 20 20 24Z','M10 33 20 26 30 33Z']
+]
+function paperToken(id){
+  const [,light,shade,shape,fold,detail]=paperTokens[id]
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="'+light+'" stroke="#47322b" stroke-width="1.2" stroke-linejoin="round" d="'+shape+'"/><path fill="'+shade+'" d="'+fold+'"/><path fill="#453638" d="'+detail+'"/></svg>'
+}
+function spyTarget(r,i){
+  return r.wanted?r.wanted.includes(r.tiles[i]):r.tiles[i]===0
+}
+function spyPicker(draft){
+  draft.scene??=1
+  const group=document.createElement('div')
+  group.className='scenePicker'
+  group.setAttribute('role','group')
+  group.setAttribute('aria-label','Eye Spy scene')
+  spyScenes.forEach((name,i)=>{
+    const b=button(name,()=>{
+      draft.scene=i
+      Array.from(group.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+    })
+    b.setAttribute('aria-pressed',String(i===draft.scene))
+    b.prepend(i?jigsawArt(i+4,72,160):painting(72,true))
+    group.append(b)
+  })
+  panel.append(group)
+}
+function drawSpy(board){
+  board.className='spyScene'
+  board.append(picture)
+  $('h1').textContent=spyScenes[p.variant]
+  const summary=$('main p')
+  if(!p.done){
+    const list=document.createElement('div')
+    list.className='huntList'
+    list.textContent='Find'
+    list.setAttribute('aria-live','polite')
+    if(!lesson)summary.hidden=true
+    summary.after(list)
+    for(const id of p.wanted){
+      const remaining=p.tiles.filter((v,i)=>v===id&&!p.pairs.includes(i)).length
+      const chip=button('',()=>{
+        show(paperTokens[id][0])
+        const sample=document.createElement('div')
+        sample.className='spySample'
+        sample.innerHTML=paperToken(id)
+        const note=document.createElement('p')
+        note.textContent=remaining?remaining+' left to find. Match the outline, even if it’s tilted.':'You found all of these.'
+        panel.append(sample,note,button('Back to scene',()=>dialog.close(),'primary'))
+        dialog.scrollTop=0
+      })
+      chip.innerHTML=paperToken(id)
+      chip.append(remaining?'×'+remaining:'✓')
+      chip.setAttribute('aria-label',paperTokens[id][0]+', '+remaining+' left')
+      chip.title=paperTokens[id][0]
+      if(!remaining)chip.className='foundAll'
+      list.append(chip)
+    }
+  }
+  const rand=randomSeed(p.seed^431)
+  p.tiles.forEach((id,i)=>{
+    const found=p.pairs.includes(i)
+    const b=button('',()=>findBird(i),'spyItem'+(found?' caught':''))
+    b.id='object'+i
+    b.setAttribute('aria-label',paperTokens[id][0]+', row '+(Math.floor(i/p.n)+1)+', column '+(i%p.n+1)+(found?', found':''))
+    b.disabled=!!p.done||found
+    b.style.setProperty('--pose','translate('+Math.round(rand()*47-23)+'%,'+Math.round(rand()*47-23)+'%) rotate('+Math.round(rand()*44-22)+'deg)')
+    b.style.setProperty('--scale',Math.round(55-p.level*2+rand()*14)+'%')
+    b.innerHTML=paperToken(id)
+    board.append(b)
+  })
+}
+
+const lockChoices=['Mixed layers','Arrow dials','Sliding bolts','Linked lanterns','Paper seals']
+const sealIcons=[2,4,14]
+function lockStart(r,layer){
+  const code=r.codes[layer]
+  const type=r.locks[layer]
+  if(type===3)return [3,3,3]
+  if(type===2){
+    const mask=(r.seed+layer)%7
+    return range(3).map(i=>(mask>>i)&1)
+  }
+  return code.map((v,i)=>(v+1+(r.seed+i+layer)%3)%4)
+}
+function lockHint(r){
+  const layer=r.pairs.length,code=r.codes[layer],type=r.locks[layer]
+  const i=r.tiles.findIndex((v,j)=>v!==code[j])
+  if(type===3)return [code[i]]
+  return [i,code[i]]
+}
+function lockMove(i,stop){
+  if(p.done)return
+  const layer=p.pairs.length,code=p.codes[layer],type=p.locks[layer]
+  const slot=p.tiles.indexOf(3)
+  if(type===3&&i!==code[slot])return say('Follow the ribbon from the arrow.')
+  if(type===1&&p.tiles[i]===stop)return render()
+  snapshot()
+  if(type===0)p.tiles[i]=(p.tiles[i]+1)%4
+  if(type===1)p.tiles[i]=stop
+  if(type===2){
+    p.tiles[i]^=1
+    if(i<2)p.tiles[i+1]^=1
+  }
+  if(type===3)p.tiles[slot]=i
+  if(code.every((v,j)=>v===p.tiles[j])){
+    p.pairs.push(layer)
+    if(!extraSolved())p.tiles=lockStart(p,layer+1)
+  }
+  commit()
+}
+function drawLock(board){
+  const layer=Math.min(p.pairs.length,p.codes.length-1)
+  const type=p.locks[layer],code=p.codes[layer]
+  board.className='puzzleBox lock'+type
+  const reverse=(p.seed+layer)%2===1
+  const title=document.createElement('div')
+  title.className='boxTitle'
+  title.textContent=p.done?'Unlocked':lockChoices[type+1]+' · '+(layer+1)+'/'+p.codes.length
+  board.append(title)
+  if(p.done){
+    const gift=document.createElement('div')
+    gift.className='paperGift'
+    gift.innerHTML=cat(state.skin)
+    board.append(gift)
+    return
+  }
+  if(!lesson)$('main p').textContent=['Turn each dial to match its arrow.','Slide each bolt to the gold notch.','Light all three. Each tap also flips the next lantern.','Press the seals from '+(reverse?'right to left.':'left to right.')][type]
+  const clues=document.createElement('div'),controls=document.createElement('div')
+  clues.className='lockClues'
+  controls.className='lockControls'
+  board.append(clues,controls)
+  const arrows=['↑','→','↓','←']
+  for(let i=0;i<3;i++){
+    const v=p.tiles[i]
+    if(type===1){
+      const rail=document.createElement('div')
+      rail.className='boltRail'
+      for(let j=0;j<4;j++){
+        const b=button('',()=>lockMove(i,j),'boltStop'+(j===code[i]?' notch':'')+(j===v?' handle':''))
+        b.setAttribute('aria-label','Bolt '+(i+1)+', stop '+(j+1)+(j===code[i]?', target':''))
+        b.setAttribute('aria-pressed',String(j===v))
+        b.id='bolt'+i+'-'+j
+        rail.append(b)
+      }
+      rail.addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
+      if(!lesson)rail.onpointerdown=e=>{
+        if(!e.isPrimary||e.button!==0)return
+        const start=e.clientX
+        rail.setPointerCapture(e.pointerId)
+        function index(x){
+          const rect=rail.getBoundingClientRect()
+          return Math.max(0,Math.min(3,Math.floor((x-rect.left)*4/rect.width)))
+        }
+        rail.onpointermove=move=>{
+          for(const [k,b] of Array.from(rail.children).entries())b.classList.toggle('handle',k===index(move.clientX))
+        }
+        rail.onpointercancel=()=>render()
+        rail.onpointerup=end=>lockMove(i,index(Math.abs(end.clientX-start)<5?start:end.clientX))
+      }
+      controls.append(rail)
+      continue
+    }
+    const mark=document.createElement('span')
+    const b=button('',()=>lockMove(i),'lockKey')
+    b.id='lockKey'+i
+    if(type===0){
+      mark.textContent=arrows[code[i]]
+      b.textContent=arrows[v]
+      b.classList.toggle('matched',v===code[i])
+      b.setAttribute('aria-label','Dial '+(i+1)+' '+arrows[v]+', target '+arrows[code[i]])
+    }else if(type===2){
+      b.innerHTML=paperToken(12)
+      b.classList.toggle('lit',!!v)
+      b.setAttribute('aria-pressed',String(!!v))
+      b.setAttribute('aria-label','Lantern '+(i+1)+(v?', on':', off'))
+      b.append(v?'On':'Off')
+    }else{
+      const slot=reverse?2-i:i
+      mark.innerHTML=paperToken(sealIcons[code[slot]])
+      mark.classList.toggle('stamped',p.tiles[slot]!==3)
+      b.innerHTML=paperToken(sealIcons[i])
+      b.disabled=p.tiles.includes(i)
+      b.setAttribute('aria-label',paperTokens[sealIcons[i]][0]+' seal')
+    }
+    clues.append(mark)
+    controls.append(b)
+  }
+  if(type===3){
+    clues.dataset.direction=reverse?'←':'→'
+    clues.setAttribute('role','img')
+    clues.setAttribute('aria-label','Seal order: '+code.map(v=>paperTokens[sealIcons[v]][0]).join(', '))
+  }
+  if(type===2)clues.textContent='1 → 2 → 3'
 }
 </script><script>const rooms=['Little room','Sunroom','Catio','Sanctuary']
 const residents=['Meowigami','Mochi','Sora','Pip','Maple','Nori','Cloud']
@@ -5926,9 +6460,9 @@ function chapterMenu(counts,current){
     4:'Start at the dot. Tap a neighboring square through an open edge to reach the diamond. Tap a connected square on your path to backtrack.',
     5:'Read the tasks above the picture. If both tools are present, tap Swap or Turn to switch between them. Swap two tiles, rotate tilted pieces, and tap Meowigami if the task asks for the cat.',
     6:'Pick a word from the list. Tap its first and last letters in one row or column. Words may run backward. Find them all to finish.',
-    7:'Search the landscape for the long folded wings of the cranes. Tap each crane once. Leaves, kites and moths are decoys.',
+    7:'Find every paper shape on the list. The numbers count how many are left. Tap a sample to see it larger. Use Zoom to inspect the scene and Fit to return. In Crane spotting, look for the pointed wings and long necks.',
     8:'Tap a loose shape in the left column, then its matching outline on the right. The other shape trades places with yours. Filled rows stay put.',
-    9:'Compare each lower dial with the arrow above it. Tap the dial to turn clockwise. Match all three arrows to open a layer, then repeat until unlocked.',
+    9:'Match the arrows, move the bolts into the dashed notches, light the lanterns from left to right or press the seals in ribbon order. Each solved layer opens the next one. Undo can take you back a layer.',
     10:'Look for an edge or a distinctive color in Preview. Return to the puzzle and drag a loose piece to its space, or tap the piece and then the space. Swipe sideways on a loose piece or use the tray arrows for more pieces.',
     11:'Hold toward the direction you want the marble to roll. Steer around holes and walls to the diamond. For motion controls, tap Enable tilt and hold your phone still to center it.',
     12:'Use the clue arrows to choose a word. Tap a square and enter letters on the keypad. Tap a crossing twice to switch direction. Both words share the letter at a crossing.',
@@ -5970,7 +6504,7 @@ function tutorialMenu(){
   panel.append(button('Getting started',()=>tutorial(),'primary'),input,list,empty)
   ;[...names,'Lantern Bay · 1,000 pieces','Moonrise Valley · 5,000 pieces','Garden & Woods · 10,000 pieces','Why Though · 100,000 pieces'].forEach((name,i)=>{
     const b=button(name,()=>puzzleGuide(i))
-    const titles=i===31?artNames.slice(1,3):i===32?artNames.slice(3):[]
+    const titles=i===7?spyScenes:i===9?lockChoices.slice(1):i===31?artNames.slice(1,3):i===32?artNames.slice(3,5):[]
     if(titles.length){
       const caption=document.createElement('small')
       caption.textContent=titles.join(' · ')
@@ -5980,7 +6514,7 @@ function tutorialMenu(){
     list.append(b)
   })
   input.oninput=()=>{
-    for(const b of list.children)b.hidden=!b.textContent.toLowerCase().includes(input.value.trim().toLowerCase())
+    for(const b of list.children)b.hidden=!(b.textContent+(b.getAttribute('aria-label')===names[9]?' puzzle box':'')).toLowerCase().includes(input.value.trim().toLowerCase())
     empty.hidden=!!list.querySelector('button:not([hidden])')
   }
   dialog.scrollTop=0
@@ -6052,16 +6586,35 @@ function lessonSteps(id){
       step(()=>play.querySelectorAll('.letter')[line.at(-1)],'Tap the final '+word.at(-1)+'. The whole word is marked.')
     }
   }else if(id===7){
-    step('.bird0:not(.located)','Look for two pointed wings and a long neck. Tap the crane at the top.')
-    step('.bird0:not(.located)','The other crane is near the bottom. Ignore the leaves and kites.')
+    if(p.wanted){
+      for(const [i,id] of p.wanted.entries()){
+        const name=paperTokens[id][0].toLowerCase()
+        step('#object'+p.tiles.indexOf(id),i?'The check means you found them all. Tap the remaining '+name+'.':'Match the first sample to the scene. Tap the '+name+' inside the gold outline.')
+      }
+    }else{
+      step('.bird0:not(.located)','Look for two pointed wings and a long neck. Tap the crane at the top.')
+      step('.bird0:not(.located)','The other crane is near the bottom. Ignore the leaves and kites.')
+    }
   }else if(id===8){
     for(const v of [0,1]){
       label(shapeNames[v],'Tap the solid '+shapeNames[v]+' on the left.')
       label(shapeNames[v]+' slot','Tap its outline on the right. The shapes trade rows.')
     }
   }else if(id===9){
+    p.locks=[0,1,2,3]
+    p.codes=[[1,0,2],[1,3,2],[1,1,1],[1,2,0]]
     p.tiles=[0,3,1]
-    for(let i=0;i<3;i++)step(()=>play.querySelectorAll('.dial')[i],['The upper arrows are the code. Tap the left dial to point right.','Match the middle dial to the up arrow.','Turn the right dial down to open the lock.'][i])
+    step('#lockKey0','Match the arrows above. Tap the first dial to point right.')
+    step('#lockKey1','Turn the middle dial clockwise to point up.')
+    step('#lockKey2','Turn the last dial down to reach the next layer.')
+    step('#bolt0-1','Tap the dashed notch on the top rail. The bolt slides into place.')
+    step('#bolt1-3','Move the middle bolt to the far right. In play, you can drag it too.')
+    step('#bolt2-2','Tap the last notch to open this layer.')
+    step('#lockKey0','Light all three lanterns. Tap the left one. Its neighbor will also flip.')
+    step('#lockKey1','The first lantern stays on. Tap the middle one to light the last two.')
+    step('#lockKey1','Follow the ribbon arrow from right to left. Press the flower seal first.')
+    step('#lockKey2','The flower fades. The kite comes next on the ribbon.')
+    step('#lockKey0','Press the envelope seal to open the box.')
   }else if(id===10||id>=29){
     if(id>=29)step('#bottom button','Tap Map to find a section. Each section is a small puzzle with 25 pieces.')
     place()
@@ -6153,13 +6706,14 @@ function puzzleGuide(id){
   markMode=1
   trayPage=0
   undo=[]
-  p=id>=29?create(10,5,3,undefined,42,projects[id-28].total):create(id,0,1,undefined,42,0)
+  const scene=!previous.landing&&previous.p?.kind===7?previous.p.variant??0:1
+  p=id>=29?create(10,5,3,undefined,42,projects[id-28].total):create(id,0,1,undefined,42,0,id===7?scene:undefined)
   if(previous.p?.panorama===p.panorama&&p.panorama&&previous.p.artwork)p.artwork=previous.p.artwork
   p.paid=p.bonus=true
   lesson.steps=lessonSteps(id)
   turning=!p.swaps
-  art=[0,1,5,7].includes(id)?painting(p.seed):''
-  picture=p.panorama?projectPicture(p):id===10?painting(p.seed,true):id===26?plateArt(p.seed):null
+  art=([0,1,5].includes(id)||id===7&&!p.variant)?painting(p.seed):''
+  picture=id===7&&p.variant?jigsawArt(p.variant+4,p.seed,900):p.panorama?projectPicture(p):id===10?painting(p.seed,true):id===26?plateArt(p.seed):null
   render()
   window.scrollTo(0,0)
 }
@@ -6176,7 +6730,7 @@ function leaveLesson(action){
   }
   window.scrollTo(0,previous.scroll)
   if(action==='list')tutorialMenu()
-  if(action==='play')options({...state,mode:id>=29?3:1,choice:id>=29?state.choice:id,project:id>=29?projects[id-28].total:state.project,level:0})
+  if(action==='play')options({...state,picked:id<29,mode:id>=29?3:1,choice:id>=29?state.choice:id,scene:id===7?1:undefined,project:id>=29?projects[id-28].total:state.project,level:0})
 }
 function coachRoll(cell){
   if(cell===lesson.steps[lesson.at]?.target){lesson.at++;lesson.route=p.path.slice()}
@@ -6420,11 +6974,17 @@ const puzzleFilters={
   Logic:[5,13,17,18,19,27]
 }
 
-function options(draft={...state}){
+function options(draft={...state,picked:p?.mode===1,scene:p?.kind===7?p.variant??0:undefined,lock:p?.kind===9?p.variant??1:undefined,artwork:p?.artwork}){
   show(modes[draft.mode])
   const description=['A new puzzle each time. Auto advances after a solve.','Choose a favorite puzzle.','Medium or harder, with no timer.','Large pictures saved after every move.','Play with color without a goal.']
-  if(draft.mode!==3)panel.append(description[draft.mode])
-  if(draft.mode===1){
+  if(draft.mode!==3&&!draft.picked)panel.append(description[draft.mode])
+  if(draft.mode===1&&draft.picked){
+    const back=button('‹ All puzzles',()=>{draft.picked=false;options(draft);dialog.scrollTop=0},'allPuzzles')
+    const title=document.createElement('h3')
+    title.textContent=names[draft.choice]
+    title.className='selectedPuzzle'
+    panel.append(back,title)
+  }else if(draft.mode===1){
     const search=document.createElement('input')
     search.type='search'
     search.placeholder='Find a puzzle'
@@ -6442,8 +7002,9 @@ function options(draft={...state}){
     }
     choices('Puzzle',names,draft.choice,i=>{
       draft.choice=i
+      draft.picked=true
       options(draft)
-      $('.startPuzzle').scrollIntoView({block:'nearest'})
+      dialog.scrollTop=0
     })
     const empty=document.createElement('p')
     empty.textContent='No matches. Try another group or search.'
@@ -6457,14 +7018,18 @@ function options(draft={...state}){
         b.setAttribute('aria-pressed',String(b.textContent===group))
       }
       panel.querySelectorAll('.puzzlePicker button').forEach((b,i)=>{
-        b.hidden=!!ids&&!ids.includes(i)||!b.textContent.toLowerCase().includes(query)
+        const tags=i===7?spyScenes.join(' '):i===9?'puzzle box '+lockChoices.join(' '):''
+        b.hidden=!!ids&&!ids.includes(i)||!(b.textContent+' '+tags).toLowerCase().includes(query)
         if(!b.hidden)visible++
       })
       empty.hidden=visible>0
     }
     search.oninput=filterPuzzles
     filterPuzzles()
+    return
   }
+  if(draft.mode===1&&draft.choice===7)spyPicker(draft)
+  if(draft.mode===1&&draft.choice===9)choices('Mechanism',lockChoices,draft.lock??0,i=>{draft.lock=i;options(draft)})
   if(draft.mode===3&&projectMenu(draft))return
   if(draft.mode===1&&draft.choice===10||draft.mode===3&&draft.project===10)artPicker(draft,false)
   const minimum=[0,0,2,4,0][draft.mode]
@@ -6534,7 +7099,7 @@ function library(tab=0,page=0){
   }
   for(const record of entries.slice(page*size,(page+1)*size)){
     const row=document.createElement('div')
-    row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):(record.artwork?artNames[record.artwork]:names[record.kind])+' · '+levels[record.level]),()=>{
+    row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):(record.artwork?artNames[record.artwork]:record.kind===7?spyScenes[record.variant??0]:record.kind===9&&record.variant?lockChoices[record.variant]:names[record.kind])+' · '+levels[record.level]),()=>{
       dialog.close()
       start(record)
     }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save(record);library(tab,page)}))
@@ -6568,7 +7133,7 @@ function beginMode(draft){
   state.difficulties[draft.mode]=draft.level
   Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level})
   dialog.close()
-  start(null,false,draft.artwork)
+  start(null,false,draft.artwork,draft.mode===1?(draft.choice===7?draft.scene:draft.lock):undefined)
 }
 function chooseMode(mode){
   const draft={...state,mode,level:state.difficulties?.[mode]??[0,0,2,4,0][mode]}
@@ -6695,7 +7260,8 @@ function advanceFeed(){
   const current=p
   const keyboard=play.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')
   function enter(){
-    start()
+    if(current.mode===1)start(null,false,current.artwork,current.variant)
+    else start()
     if(keyboard){
       $('main h1').tabIndex=-1
       $('main h1').focus({preventScroll:true})
@@ -6717,7 +7283,7 @@ function canScrollFeed(){
   return !landing&&!paused&&!switching&&!dialog.open&&p?.mode===0
 }
 function blockedGesture(target){
-  return target.closest('.parts,.viewPad,.lens,.tray,.marble,.magnified,.steering,.keypad,.clueStrip,.nonogram,.knots,.slides,.alignment,input,select')
+  return target.closest('.parts,.viewPad,.lens,.tray,.marble,.magnified,.spyScene,.puzzleBox,.steering,.keypad,.clueStrip,.nonogram,.knots,.slides,.alignment,input,select')
 }
 play.addEventListener('touchstart',e=>{
   const t=e.touches[0]
