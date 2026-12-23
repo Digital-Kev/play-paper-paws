@@ -1,5 +1,5 @@
 // Built beside index.html. Each release keeps its own complete, self-contained page.
-const version='e5fd0bc812e2501c532b'
+const version='c6e7195d84587139d462'
 const root=self.registration.scope
 const prefix='lax-pax:'+new URL(root).pathname+':'
 const cacheName=prefix+version

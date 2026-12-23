@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="e5fd0bc812e2501c532b"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="c6e7195d84587139d462"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -782,6 +782,43 @@ dialog,dialog.house{max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-
  .regionMap{width:min(100%,max(220px,100dvh - 300px))}
  .saveCompare{font-size:13px}
 }
+.artPicker{display:flex;gap:7px;margin-top:10px}
+.artPicker button{flex:1;min-width:0;margin:0;padding:4px 4px 7px;border-radius:14px;font-size:13px;border:2px solid transparent}
+.artPicker button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:white}
+.artPicker canvas{display:block;width:100%;max-height:132px;object-fit:cover;margin-bottom:6px;border-radius:9px}
+.red .artPicker canvas{filter:grayscale(1) brightness(.7) sepia(1) saturate(6) hue-rotate(320deg)}
+.regionPages.regionNav{grid-template-columns:48px 1fr 48px;gap:6px}
+.regionNav button:only-child{grid-column:1/-1}
+.regionNav button:not(.active){font-size:26px}
+.regionMap.atlas{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.regionMap.atlas button{background:#16223e18;border:1px solid #fff9}
+.atlas strong{display:inline-grid;place-items:center;border-radius:50%;width:29px;height:29px;background:#112b42bb;color:white}
+.mapDialog:has(.regionNav) .valleyPreview{width:min(100%,54dvh);margin:0 auto 8px}
+@media(orientation:portrait) and (max-height:680px){
+ .mapDialog:has(.regionNav) :is(.regionMap,.valleyPreview){width:min(100%,max(220px,100dvh - 250px))}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .mapDialog:has(.regionNav) :is(.regionMap,.valleyPreview){width:min(100%,80dvh);margin:auto}
+}
+main.tactile .tray button:not(.loose){min-width:44px}
+main.tactile .tray .loose{min-width:0;flex-shrink:1}
+main.tactile .tray{gap:2px}
+@media(max-width:360px){
+ .panorama #bottom button{padding-inline:7px}
+ .panorama #bottom .projectTotal{font-size:12px}
+ .panorama #top button:first-child{font-size:13px}
+}
+.projectChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;clear:both}
+.projectChoices h3{display:none}
+.projectChoices button{grid-column:span 2;padding:6px 3px;min-height:44px;border-radius:13px;margin:0}
+.projectChoices button:nth-last-child(-n+2){grid-column:span 3}
+section:has(.artPicker) .startPuzzle{position:static;width:100%;margin-inline:0}
+.tray button:has(small){display:grid;justify-items:center;align-content:center;line-height:1}
+.tray button small{font-size:11px;line-height:13px;font-variant-numeric:tabular-nums}
+@media(max-width:360px){
+ .projectChoices button{font-size:13px}
+ .projectChoices ~ p{margin:6px 0 10px;font-size:14px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -893,6 +930,218 @@ function meowFace(skin=0){
 function cat(skin=0){
   return '<svg aria-hidden="true" class="cat" viewBox="46 5 60 55">'+meowFace(skin)+'</svg>'
 }
+
+const artNames=['Mountain lake','Koi Garden','Starfall Woods']
+function artPicker(draft,large){
+  const group=document.createElement('div')
+  group.className='artPicker'
+  group.setAttribute('role','group')
+  group.setAttribute('aria-label','Jigsaw artwork')
+  const ids=large?[1,2]:[0,1,2]
+  if(!ids.includes(draft.artwork))draft.artwork=ids[0]
+  function select(id){
+    draft.artwork=id
+    Array.from(group.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(ids[i]===id)))
+  }
+  for(const id of ids){
+    const b=button(artNames[id],()=>select(id))
+    const thumb=jigsawArt(id,72,240)
+    thumb.setAttribute('aria-hidden','true')
+    b.prepend(thumb)
+    group.append(b)
+  }
+  select(draft.artwork)
+  panel.append(group)
+}
+
+// The same 2000-unit print is cropped for the atlas, map, tray and board.
+// All random draws occur outside the visibility checks so adjacent cuts agree.
+function jigsawArt(id,seed,width,left=0,top=0,span=20){
+  if(!id)return painting(seed,true)
+  const c=document.createElement('canvas')
+  c.width=c.height=width
+  const g=c.getContext('2d'),rand=randomSeed(seed),night=id===2
+  const x0=left*100,y0=top*100,size=span*100
+  g.scale(width/size,width/size)
+  g.translate(-x0,-y0)
+  const near=(x,y,r)=>x+r>=x0&&x-r<=x0+size&&y+r>=y0&&y-r<=y0+size
+  function poly(color,...pts){
+    g.fillStyle=color
+    g.beginPath()
+    for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1])
+    g.closePath()
+    g.fill()
+  }
+  function disc(x,y,r,color){
+    g.fillStyle=color
+    g.beginPath()
+    g.arc(x,y,r,0,Math.PI*2)
+    g.fill()
+  }
+  function wash(y,h,...colors){
+    const grad=g.createLinearGradient(0,y,0,y+h)
+    colors.forEach((v,i)=>grad.addColorStop(i/(colors.length-1),v))
+    g.fillStyle=grad
+    g.fillRect(0,y,2000,h)
+  }
+  function place(x,y,s,angle,draw){
+    g.save()
+    g.translate(x,y)
+    g.rotate(angle)
+    g.scale(s,s)
+    draw()
+    g.restore()
+  }
+  function star(x,y,r){
+    poly('#fff3be',x-r,y,x-r*.16,y-r*.18,x,y-r*1.5,x+r*.18,y-r*.18,x+r,y,x+r*.16,y+r*.18,x,y+r*1.5,x-r*.16,y+r*.18)
+  }
+  function blossom(x,y,r,angle){
+    if(!near(x,y,r*1.2))return
+    place(x,y,r,angle,()=>{
+      for(let j=0;j<5;j++){
+        g.rotate(Math.PI*.4)
+        poly('#ffded1',0,0,-.44,-.63,-.16,-1,.32,-.92,.43,-.56)
+        poly('#f88c91',0,0,-.16,-1,.36,-.56)
+      }
+      disc(0,0,.18,'#ed922f')
+    })
+  }
+  if(!night){
+    wash(0,2000,'#99d7c6','#309996','#196478','#103b5a')
+    for(let i=0;i<680;i++){
+      const x=rand()*2100,y=rand()*2020,d=30+rand()*222
+      if(near(x,y,d))poly(i%2?'#b7ffe535':'#13567825',x-d,y,x+d*.3,y-d*.25,x+d,y-d*.08,x,y+d*.02)
+    }
+    // Ripples and reflected sunlight under the fish.
+    for(let i=0;i<29;i++){
+      const x=rand()*2000,y=rand()*2000,r=35+rand()*134
+      if(!near(x,y,r))continue
+      for(let j=0;j<3;j++){
+        g.strokeStyle='#cdfde68a'
+        g.lineWidth=4-j
+        g.beginPath()
+        g.ellipse(x,y,r-j*14,(r-j*14)*.78,-.2,i,5+i-j)
+        g.stroke()
+      }
+    }
+    function koi(x,y,s,a,light,dark){
+      if(!near(x,y,s*380))return
+      place(x,y,s,a,()=>{
+        poly('#103f6050',-84,-117,-28,-210,62,-178,115,-55,40,130,50,280,0,171,-100,10)
+        poly('#fff1c6',-50,120,-36,224,-119,314,-28,294,5,253,65,323,75,246,24,168)
+        poly(light,-26,168,-32,252,-119,314,-20,275,5,253,75,246,20,170)
+        for(const side of [-1,1]){
+          g.scale(side,1)
+          poly('#ffe8b4',64,-62,166,-8,177,62,88,21)
+          poly(light,70,-33,177,62,88,21)
+          poly('#fff1d7',48,57,114,111,108,160,35,102)
+          g.scale(side,1)
+        }
+        poly('#fff4df',-102,-113,-69,-213,0,-246,66,-213,98,-120,80,-17,8,173,5,220,-52,151,-112,8)
+        poly('#dac4ab',0,-246,66,-213,98,-120,80,-17,8,173,5,220,-19,147,22,-89)
+        poly(light,-98,-122,-69,-213,0,-246,46,-210,55,-164,4,-104,-25,-144)
+        poly(dark,0,-246,46,-210,55,-164,4,-104,15,-173)
+        poly(light,-112,8,-105,-75,-38,-102,10,-42,82,-71,80,-17,31,67,-46,27,-78,86)
+        poly(dark,10,-42,82,-71,80,-17,31,67,-16,12)
+        poly(light,-51,151,-65,108,-23,79,26,111,8,173,5,220)
+        poly('#ffffffaa',-21,58,-9,-99,-48,-20)
+        for(const dx of [-1,1]){
+          disc(dx*75,-173,12,'#243042')
+          disc(dx*75-3,-177,4,'white')
+        }
+      })
+    }
+    koi(740,490,1.32,.86,'#ff6b39','#c83e26')
+    koi(1430,853,1.48,3.41,'#ffb333','#e87920')
+    koi(693,1396,1.62,-.88,'#ef5035','#ad2831')
+    koi(1222,1640,.75,4.6,'#ffaf40','#db5b29')
+    for(let i=0;i<78;i++){
+      const x=rand()*2180-90,y=rand()*2180-90,r=32+rand()*125,a=rand()*6
+      if(Math.min(x,y,2000-x,2000-y)>180+120*Math.sin(x*.009+y*.003)||!near(x,y,r*1.4))continue
+      place(x,y,r,a,()=>{
+        for(let j=0;j<11;j++){
+          g.rotate(Math.PI/6)
+          poly(['#3c875e','#78ac52','#a5c95d','#5ba476'][j%4],0,0,1,0,.867,.5)
+        }
+      })
+      if(i%3===0)blossom(x,y,r*.72,a)
+    }
+    for(let i=0;i<100;i++)blossom(rand()*2000,rand()*2000,5+rand()*22,rand()*6)
+  }else{
+    wash(0,2000,'#171c4b','#5261a2','#fd9377','#f9c778','#264875')
+    for(let i=0;i<56;i++){
+      const x=rand()*2400,y=rand()*710
+      poly('#a8f3ef13',x,y,x-670,y+300,x+160,y+10)
+    }
+    disc(1315,440,236,'#ffdab226')
+    disc(1315,440,198,'#ffdf9d')
+    disc(1315,440,186,'#fff2c4')
+    for(let j=0;j<580;j++){
+      const x=rand()*2000,y=rand()*855,r=rand()*11+2
+      if(near(x,y,20))star(x,y,r)
+    }
+    for(const [x,y,r] of [[450,378,25],[752,240,15],[1040,622,19]]){
+      poly('#fffaca99',x,y,x+562,y-310,x+15,y+2)
+      star(x,y,r)
+    }
+    for(let i=0;i<10;i++){
+      const x=i*238-90,y=544+rand()*435
+      poly('#7472a6',x-625,1380,x,y,x+644,1380)
+      poly('#4d578c',x,y,x+644,1380,x+110,1360,x-60,y+210)
+      poly('#ffcfc9',x-(1380-y)*.24,y+(1380-y)*.32,x,y,x+(1380-y)*.26,y+(1380-y)*.34,x+30,y+106,x-32,y+149)
+    }
+    function pine(x,y,h,lit,shade){
+      if(!near(x,y,h*1.1))return
+      for(let j=0;j<4;j++){
+        const t=y-h+j*h*.196,w=h*(.122+j*.037)
+        poly(lit,x,t,x+w,t+h*.41,x,t+h*.37,x-w,t+h*.41)
+        poly(shade,x,t,x+w,t+h*.41,x,t+h*.37)
+        poly('#ffffff30',x,t,x-w,t+h*.41,x-w*.29,t+h*.19)
+      }
+    }
+    for(let j=0;j<62;j++)pine(j*34,1360,158+rand()*491,'#496788','#314675')
+    poly('#749ab0',0,1280,584,1180,1463,1399,2000,1200,2000,2000,0,2000)
+    poly('#3f6981',0,1510,1153,1250,2000,1370,2000,2000,0,2000)
+    poly('#243762',0,1422,1000,1677,2000,1460,2000,2000,0,2000)
+    for(let i=0;i<18;i++)pine(i%2?rand()*470:2000-rand()*480,1250+rand()*642,500+rand()*900,'#1d5064','#142f51')
+    // A curled paper fox on a snow bank.
+    poly('#c6d4dd',280,1740,614,1556,1260,1490,1664,1695,1217,1850,673,1810)
+    poly('#889dbf',280,1740,975,1688,1664,1695,1217,1850,673,1810)
+    poly('#ef682b',563,1546,682,1282,924,1193,1223,1287,1360,1563,1180,1716,780,1690)
+    poly('#ab3934',563,1546,924,1193,868,1455,1180,1716,780,1690)
+    poly('#ff9842',898,1274,872,979,1071,1084,1251,1081,1446,943,1413,1276,1175,1500)
+    poly('#993431',911,1032,1044,1120,936,1185)
+    poly('#993431',1405,1002,1281,1111,1383,1191)
+    poly('#dd4d2b',1162,1079,1251,1081,1413,1276,1175,1500)
+    poly('#fff1ce',898,1274,1054,1239,1175,1437,1254,1241,1413,1276,1175,1500)
+    poly('#332741',1140,1424,1207,1418,1175,1460)
+    poly('#332741',992,1214,1044,1230,1095,1200,1048,1250)
+    poly('#332741',1237,1204,1288,1226,1342,1202,1284,1246)
+    poly('#ff912c',589,1440,831,1513,1252,1514,1404,1393,1310,1623,1118,1724,738,1698,561,1560)
+    poly('#da5023',561,1560,1040,1621,1310,1623,1118,1724,738,1698)
+    poly('#fff2d1',1100,1509,1252,1514,1404,1393,1310,1623,1195,1682,1217,1591)
+    for(let i=0;i<24;i++)pine(i*100-170,2220,258+rand()*310,'#173c56','#101f42')
+    for(let i=0;i<64;i++){
+      const x=rand()*2000,y=1650+rand()*365,r=7+rand()*14
+      if(near(x,y,r*1.6))star(x,y,r)
+    }
+    for(let i=0;i<340;i++){
+      const x=rand()*2000,y=rand()*2000,r=rand()*8+2
+      if(near(x,y,14))disc(x,y,r,'#fff5d99c')
+    }
+  }
+  // One small crease per piece, even in solid paper folds.
+  for(let row=Math.max(0,Math.floor(y0/20)-1);row<Math.min(100,(y0+size)/20+1);row++){
+    const grain=randomSeed(seed+row*984521)
+    for(let col=0;col<100;col++){
+      const x=col*20+5+grain()*10,y=row*20+5+grain()*10,r=3+grain()*10
+      if(!near(x,y,15))continue
+      poly('#fff8ce45',x-r,y,x+r*.5,y-r*.5,x+r*.65,y)
+      poly('#16134325',x-r,y,x+r*.65,y,x+r*.15,y+r*.33)
+    }
+  }
+  return c
+}
 </script><script>const $=s=>document.querySelector(s)
 const dialog=$('dialog'), panel=$('section'), play=$('#play')
 const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Forest path','Studio mix','Word search','Crane spotting','Shape sorting','Paper lockbox','Interlocking jigsaw','Marble maze','Crossword','Sudoku','Anagrams','Nonograms','Rebus','Logic grid','Kakuro','KenKen','Riddles','Gears','Sequential movement','Disentanglement','Optical illusions','Spot the difference','Object restoration','Packing','Perspective alignment']
@@ -933,7 +1182,7 @@ async function refresh(){
 const range=n=>Array.from({length:n},(_,i)=>i)
 function pick(){
   if(state.mode===1)return state.choice
-  if(state.mode===3)return [10,1000,5000].includes(state.project)?10:0
+  if(state.mode===3)return [10,1000,5000,10000].includes(state.project)?10:0
   if(state.mode===4)return 2
   let pool=config.weights.flatMap((w,i)=>Array(state.enabled[i]?w:0).fill(i))
   if(!pool.length)pool=state.enabled.flatMap((on,i)=>on?[i]:[])
@@ -972,7 +1221,11 @@ function create(kind,level,mode,original,seedOverride,project=state.project){
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
   const record={recipeVersion:1,seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
-  if(original?.panorama||!original&&mode===3&&kind===10&&[1000,5000].includes(project))return makePanorama(record,original?original.panorama:project===5000?2:1)
+  if(kind===10){
+    if(original?.artwork)record.artwork=original.artwork
+    const type=original?original.panorama:mode===3&&[0,1000,5000,10000].indexOf(project)
+    if(type>0)return makePanorama(record,type)
+  }
   if(kind>=26)return makeWorkshop(record,original)
   if(kind>=21)return makeMotion(record,original)
   if(kind>=12)return makeLogic(record,original)
@@ -980,7 +1233,7 @@ function create(kind,level,mode,original,seedOverride,project=state.project){
   return kind>=6?preparePuzzle(record):record
 }
 function swap(a,i,j){[a[i],a[j]]=[a[j],a[i]]}
-function start(record,resuming=false){
+function start(record,resuming=false,artwork=0){
   landing=false
   document.documentElement.classList.remove('landing')
   $('#feed').removeAttribute('aria-current')
@@ -991,7 +1244,12 @@ function start(record,resuming=false){
   const t=performance.now()
   if(!record){
     const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
-    record=create(pick(),state.mode===3&&state.project===5000?5:state.mode===3&&state.project===1000?4:level,state.mode)
+    record=create(pick(),state.mode===3&&state.project>=5000?5:state.mode===3&&state.project===1000?4:level,state.mode)
+    if(record.panorama===3)record.artwork=artwork||1
+    else if(record.kind===10&&!record.panorama){
+      const choice=record.mode===0||record.mode===2?record.seed%3:artwork
+      if(choice)record.artwork=choice
+    }
     state.records.unshift(record)
   }
   stopMarble()
@@ -999,7 +1257,7 @@ function start(record,resuming=false){
   markMode=1
   trayPage=record.tray??0
   zoomed=false
-  picture=record.panorama?projectPicture(record):record.kind===10?painting(record.seed,true):null
+  picture=record.panorama?projectPicture(record):record.kind===10?jigsawArt(record.artwork,record.seed,900):null
   if(record.kind===26)picture=plateArt(record.seed)
   p=record
   state.mode=p.mode
@@ -1159,7 +1417,7 @@ function render(){
   play.className=p.panorama?'tactile panorama':p.kind>=26?'logicPlay motionPlay workshop':p.kind>=21?'logicPlay motionPlay':p.kind>=12?'logicPlay':p.kind>=10?'tactile':''
   clearTimeout(timer)
   const {n,kind}=p
-  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the lake.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.','Match each shard to its break.','Fit every piece. Place the dot first.','Drag to align the paper facets.']
+  const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the picture.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.','Match each shard to its break.','Fit every piece. Place the dot first.','Drag to align the paper facets.']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
   $('#top').append(button(modes[p.mode]+'  ·  '+(p.mode===0&&p.level===0?'Quick':levels[p.level])+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
   $('.heart').setAttribute('aria-label',p.star?'Remove from favorites':'Add to favorites')
@@ -1679,8 +1937,12 @@ const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function checkPuzzle(r){
   requireSave(r&&r.recipeVersion===1&&whole(r.kind,names.length-1)&&whole(r.mode,4)&&whole(r.level,5)&&whole(r.seed,4294967295))
   const k=r.kind
-  if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2].includes(r.panorama))
+  if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2,3].includes(r.panorama))
   const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0)
+  if('artwork' in r){
+    requireSave(k===10&&(!r.panorama||r.panorama===3)&&[1,2].includes(r.artwork))
+    base.artwork=r.artwork
+  }
   const mutable=['tiles','rot','pairs','path','date','cursor','entry','star','done','paid','bonus','found','need','reward','section','earned','tray','sectionReward','swaps','turns','spot']
   if(!r.panorama)requireSave(!['earned','section','sectionReward'].some(key=>key in r))
   for(const key of Object.keys(r))requireSave(Object.hasOwn(base,key)||mutable.includes(key))
@@ -1733,7 +1995,7 @@ async function checkProgress(data){
   requireSave(whole(s.stage,3)&&whole(s.skin,3)&&listOf(s.enabled,flag)&&s.enabled.length<=names.length&&s.enabled.some(Boolean))
   requireSave(listOf(s.owned,x=>x===null||whole(x,shop.length-1))&&s.owned.length<=24)
   const checks={
-    project:v=>[0,10,1000,5000].includes(v),active:v=>whole(v)&&s.records.some(r=>r.date===v),
+    project:v=>[0,10,1000,5000,10000].includes(v),active:v=>whole(v)&&s.records.some(r=>r.date===v),
     difficulties:v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([key,x])=>/^[0-4]$/.test(key)&&whole(x,5)),
     room:v=>whole(v,s.stage),storage:v=>listOf(v,x=>whole(x,shop.length-1)),
     pets:v=>listOf(v,x=>whole(x))&&[4,7].includes(v.length),
@@ -1811,10 +2073,13 @@ async function previewImport(file){
     compare('Favorites',s=>s.records.filter(r=>r.star).length)
     compare('Rooms',s=>s.stage+1)
     compare('Cats',s=>s.adopted?.filter(Boolean).length??s.stage+1)
-    for(const id of [1,2])compare(projects[id].title,s=>{
-      const best=s.records.reduce((count,r)=>r.panorama===id?Math.max(count,r.pairs.length):count,0)
-      return best.toLocaleString()+(best===1?' pc':' pcs')
-    })
+    for(const [id,art] of [[1],[2],[3,1],[3,2]]){
+      if(art&&![state,incoming].some(s=>s.records.some(r=>r.panorama===id&&r.artwork===art)))continue
+      compare(art?artNames[art]:projects[id].title,s=>{
+        const best=s.records.reduce((count,r)=>r.panorama===id&&r.artwork===art?Math.max(count,r.pairs.length):count,0)
+        return best.toLocaleString()+(best===1?' pc':' pcs')
+      })
+    }
     status.textContent='This replaces all progress and settings here. Your current save becomes the only backup on this device.'
     panel.replaceChildren(panel.firstChild,table,status,button('Replace progress',()=>replaceProgress(incoming,status),'primary'),button('Cancel',settings),button('Export current save',exportProgress))
   }catch{
@@ -2439,16 +2704,17 @@ function fitPiece(index){
 
 function drawJigsaw(board){
   const {n,seed,tiles}=p
+  if(p.artwork&&!p.panorama)$('h1').textContent=artNames[p.artwork]
   const pairs=sectionPieces(p)
   const complete=pairs.length===tiles.length
   const panorama=projectInfo(p)
   const cuts=cutPieces(n,seed,p.section,panorama)
-  if(p.panorama===2&&picture.section!==p.section)picture=projectPicture(p)
+  if(p.panorama>=2&&picture.section!==p.section)picture=projectPicture(p)
   const padding=p.panorama ? .24 : 0
   const span=n+padding*2
   function image(ctx){
     if(!p.panorama)return ctx.drawImage(picture,0,0,n,n)
-    if(p.panorama===2)return ctx.drawImage(picture,-.25,-.25,n+.5,n+.5)
+    if(p.panorama>=2)return ctx.drawImage(picture,-.25,-.25,n+.5,n+.5)
     const x=p.section%panorama.columns*n
     const y=Math.floor(p.section/panorama.columns)*n
     ctx.drawImage(picture,-x,-y,n*panorama.columns,n*panorama.rows)
@@ -2501,15 +2767,24 @@ function drawJigsaw(board){
   board.after(tray)
   const pages=Math.ceil(remaining.length/4)
   trayPage=Math.min(pages-1,trayPage)
+  function turnPage(step){
+    trayPage=(trayPage+step+pages)%pages
+    selected=-1
+    if(p.panorama){p.tray=trayPage;save()}
+    render()
+    $('#announce').textContent='Piece tray '+(trayPage+1)+' of '+pages
+  }
   function arrow(step){
-    const b=button(step<0?'‹':'›',()=>{
-      trayPage=(trayPage+step+pages)%pages
-      selected=-1
-      if(p.panorama){p.tray=trayPage;save()}
-      render()
-    })
+    const b=button(step<0?'‹':'›',()=>turnPage(step))
     b.disabled=pages===1
-    b.setAttribute('aria-label',step<0?'Previous pieces':'More pieces')
+    if(step>0&&pages>1){
+      const counter=document.createElement('small')
+      counter.textContent=(trayPage+1)+'/'+pages
+      b.append(counter)
+    }
+    const label=step<0?'Previous pieces':'More pieces'
+    b.setAttribute('aria-label',label)
+    b.title=label+' · '+(trayPage+1)+' / '+pages
     return b
   }
   if(p.panorama){
@@ -2540,7 +2815,12 @@ function drawJigsaw(board){
         piece.onpointermove=null
         if(end.type==='pointercancel')return
         const frame=board.parentElement.getBoundingClientRect()
-        if(end.clientY<frame.top||end.clientY>frame.bottom||end.clientX<frame.left||end.clientX>frame.right)return
+        if(end.clientY<frame.top||end.clientY>frame.bottom||end.clientX<frame.left||end.clientX>frame.right){
+          // A sideways flick ends on the tray. A drop on the board always wins.
+          const dx=end.clientX-startX,dy=end.clientY-startY
+          if(pages>1&&Math.abs(dx)>48&&Math.abs(dx)>2*Math.abs(dy))turnPage(dx<0?1:-1)
+          return
+        }
         const box=sheet.getBoundingClientRect()
         const x=(end.clientX-box.left)/box.width
         const y=(end.clientY-box.top)/box.height
@@ -4804,7 +5084,8 @@ function botanicalArt(seed,glaze){
 </script><script>// Stable save identifiers. Each 5 × 5 section uses global seams.
 const projects={
   1:{columns:8,rows:5,total:1000,title:'Lantern Bay'},
-  2:{columns:20,rows:10,total:5000,title:'Moonrise Valley'}
+  2:{columns:20,rows:10,total:5000,title:'Moonrise Valley'},
+  3:{columns:20,rows:20,total:10000,title:'Garden & Woods'}
 }
 const sectionSize=25
 const projectInfo=r=>projects[r.panorama]??projects[1]
@@ -4812,6 +5093,7 @@ const projectSize=r=>projectInfo(r).total.toLocaleString('en-US')
 const sectionCount=r=>projectInfo(r).total/sectionSize
 function makePanorama(record,type=1){
   record.panorama=type
+  if(type===3)record.artwork??=1
   record.n=5
   record.tiles=shuffle(range(sectionSize),randomSeed(record.seed))
   record.rot=[]
@@ -4876,12 +5158,14 @@ function sectionReward(){
   if(p.pairs.length<projectInfo(p).total)say('Section '+sectionName(p.section)+' complete · +'+p.sectionReward)
 }
 
+const projectTitle=r=>r.artwork?artNames[r.artwork]:projectInfo(r).title
+const landscapeTile=(r,...args)=>r.panorama===3?jigsawArt(r.artwork,r.seed,...args):valleyArt(r.seed,...args)
 function projectLabel(record){
-  return projectInfo(record).title+' · '+record.pairs.length.toLocaleString('en-US')+' / '+projectSize(record)
+  return projectTitle(record)+' · '+record.pairs.length.toLocaleString('en-US')+' / '+projectSize(record)
 }
 
 function mapThumbnail(width){
-  if(p.panorama===2)return valleyArt(p.seed,width)
+  if(p.panorama>=2)return landscapeTile(p,width)
   const panorama=projectInfo(p)
   const canvas=document.createElement('canvas')
   canvas.width=width
@@ -4914,14 +5198,14 @@ function inspectSection(i){
   detail.width=detail.height=300
   detail.className='sectionDetail'
   const g=detail.getContext('2d')
-  if(p.panorama===2)g.drawImage(valleyArt(p.seed,300,i%20,Math.floor(i/20),1),0,0)
+  if(p.panorama>=2)g.drawImage(landscapeTile(p,300,i%20,Math.floor(i/20),1),0,0)
   else g.drawImage(picture,i%8*300,Math.floor(i/8)*300,300,300,0,0,300,300)
   panel.append(detail,button('Back to map',()=>projectMap(regionOf(i))))
 }
 
 const regionOf=i=>Math.floor(i/100)*4+Math.floor(i%20/5)
 function projectMap(region=regionOf(p.section)){
-  show(projectInfo(p).title)
+  show(projectTitle(p))
   dialog.scrollTop=0
   dialog.classList.add('mapDialog')
   const counts=sectionCounts(p)
@@ -4930,11 +5214,20 @@ function projectMap(region=regionOf(p.section)){
   const map=document.createElement('div')
   map.className='sectionMap'
   panel.append(tally)
-  const large=p.panorama===2
+  const large=p.panorama>=2
   if(large){
     const pages=document.createElement('div')
     pages.className='regionPages'
-    range(8).forEach(j=>{
+    const atlas=p.panorama===3&&region===-1
+    if(p.panorama===3){
+      pages.classList.add('regionNav')
+      const step=delta=>projectMap((region+delta+16)%16)
+      const prev=button('‹',()=>step(-1)),next=button('›',()=>step(1))
+      prev.setAttribute('aria-label','Previous region')
+      next.setAttribute('aria-label','Next region')
+      if(atlas)pages.append(button('Current region',()=>projectMap(),'active'))
+      else pages.append(prev,button('All 16 regions',()=>projectMap(-1),'active'),next)
+    }else range(8).forEach(j=>{
       const done=counts.filter((n,i)=>regionOf(i)===j&&n===25).length
       const b=button((done===25?'✓ ':'' )+(j+1),()=>projectMap(j),region===j?'active':'')
       b.setAttribute('aria-label','Region '+(j+1)+', '+done+' sections complete')
@@ -4942,11 +5235,35 @@ function projectMap(region=regionOf(p.section)){
       pages.append(b)
     })
     const summary=document.createElement('p')
+    if(atlas){
+      summary.textContent='Pick a region · 625 pieces each'
+      map.classList.add('regionMap','atlas')
+      map.append(mapThumbnail(800))
+      range(16).forEach(j=>{
+        const group=counts.filter((n,i)=>regionOf(i)===j)
+        const sum=group.reduce((a,b)=>a+b,0)
+        const b=button('',()=>projectMap(j))
+        const tag=document.createElement('strong')
+        tag.textContent=sum===625?'✓':j+1
+        b.append(tag)
+        if(sum){
+          const meter=document.createElement('span')
+          meter.style.width=sum/625*100+'%'
+          b.append(meter)
+        }
+        if(j===regionOf(p.section))b.setAttribute('aria-current','true')
+        b.setAttribute('aria-label','Region '+(j+1)+', '+sum+' of 625 pieces')
+        map.append(b)
+      })
+      panel.append(pages,summary,map)
+      if(!p.done)panel.append(button('Next unfinished',nextSection,'primary'))
+      return
+    }
     const local=counts.filter((n,i)=>regionOf(i)===region)
     summary.textContent='Region '+(region+1)+' · '+local.reduce((a,b)=>a+b,0)+' / 625 pieces'
     panel.append(pages,summary)
     map.classList.add('regionMap')
-    map.append(valleyArt(p.seed,600,region%4*5,Math.floor(region/4)*5,5))
+    map.append(landscapeTile(p,600,region%4*5,Math.floor(region/4)*5,5))
   }else map.append(mapThumbnail(800))
   counts.forEach((count,i)=>{
     if(large&&regionOf(i)!==region)return
@@ -4982,7 +5299,7 @@ function drawProjectControls(){
   const placed=sectionPieces(p).length
   const sectionDone=placed===sectionSize
   const total=p.pairs.length.toLocaleString('en-US')
-  $('h1').textContent=projectInfo(p).title
+  $('h1').textContent=projectTitle(p)
   $('#top button').textContent='Projects · '+projectSize(p)+' pieces ▾'
   $('#top button').onclick=()=>options({...state,mode:3,project:projectInfo(p).total})
   const status=$('main p')
@@ -5008,20 +5325,29 @@ function drawProjectControls(){
 
 function drawCompletedProject(board){
   board.className='finishedPicture'
-  if(p.panorama===2)board.style.aspectRatio='2/1'
+  if(p.panorama>=2)board.style.aspectRatio=p.panorama===2?'2/1':'1/1'
   board.append(mapThumbnail(1600))
 }
 
 function projectMenu(draft){
-  const types=[1000,5000,10,0]
+  const types=[1000,5000,10000,10,0]
   const selectedType=draft.project??1000
-  choices('Project',['1,000-piece jigsaw','5,000-piece jigsaw',names[10],names[0]],types.indexOf(selectedType),i=>{
+  choices('Project',['1,000-piece jigsaw','5,000-piece jigsaw','10,000-piece jigsaw',names[10],names[0]],types.indexOf(selectedType),i=>{
     draft.project=types[i]
     options(draft)
   })
+  const picker=panel.lastChild
+  picker.className='projectChoices'
+  picker.querySelectorAll('button').forEach((b,i)=>{
+    if(i>=3)return
+    b.setAttribute('aria-label',b.textContent)
+    b.textContent=types[i].toLocaleString('en-US')
+    b.append(document.createElement('br'),'pieces')
+  })
   if(selectedType<1000)return false
   const intro=document.createElement('p')
-  intro.textContent=selectedType===5000?'Moonrise Valley · 8 regions, each with 25 sections of 25 pieces. Start anywhere.':'Lantern Bay · 40 sections of 25 pieces. Choose any section from the map.'
+  if(selectedType===10000)artPicker(draft,true)
+  intro.textContent=selectedType===10000?'16 regions · 400 sections · 25 pieces at a time.':selectedType===5000?'Moonrise Valley · 8 regions, each with 25 sections of 25 pieces. Start anywhere.':'Lantern Bay · 40 sections of 25 pieces. Choose any section from the map.'
   panel.append(intro)
   for(const record of state.records.filter(r=>r.panorama&&projectInfo(r).total===selectedType&&!r.done)){
     panel.append(button('Resume '+sectionName(record.section,record)+' · '+projectLabel(record),()=>{
@@ -5033,7 +5359,7 @@ function projectMenu(draft){
     state.mode=3
     state.project=selectedType
     dialog.close()
-    start()
+    start(null,false,selectedType===10000?draft.artwork:0)
   },'primary startPuzzle'))
   return true
 }
@@ -5185,7 +5511,7 @@ function lanternBay(seed){
 function projectPicture(record){
   if(record.panorama===1)return lanternBay(record.seed)
   // Five design units of bleed cover the projecting tabs on each edge.
-  const tile=valleyArt(record.seed,660,record.section%20-.05,Math.floor(record.section/20)-.05,1.1)
+  const tile=landscapeTile(record,660,record.section%20-.05,Math.floor(record.section/20)-.05,1.1)
   tile.section=record.section
   return tile
 }
@@ -5317,7 +5643,7 @@ function valleyArt(seed,width,left=0,top=0,span=20){
     7:'Search the landscape for the long folded wings of the cranes. Tap each crane once. Leaves, kites and moths are decoys.',
     8:'Tap a loose shape in the left column, then its matching outline on the right. The other shape trades places with yours. Filled rows stay put.',
     9:'Compare each lower dial with the arrow above it. Tap the dial to turn clockwise. Match all three arrows to open a layer, then repeat until unlocked.',
-    10:'Look for an edge or a distinctive color in Preview. Return to the puzzle and drag a loose piece to its space, or tap the piece and then the space. Use the tray arrows for more pieces.',
+    10:'Look for an edge or a distinctive color in Preview. Return to the puzzle and drag a loose piece to its space, or tap the piece and then the space. Swipe sideways on a loose piece or use the tray arrows for more pieces.',
     11:'Hold toward the direction you want the marble to roll. Steer around holes and walls to the diamond. For motion controls, tap Enable tilt and hold your phone still to center it.',
     12:'Use the clue arrows to choose a word. Tap a square and enter letters on the keypad. Tap a crossing twice to switch direction. Both words share the letter at a crossing.',
     13:'Fill each row, column and outlined box with each digit exactly once. Tap a blank square, then choose a digit. Start with a row that has only one blank.',
@@ -5338,7 +5664,8 @@ function valleyArt(seed,width,left=0,top=0,span=20){
     27:'Fill every square without overlapping pieces. Select a piece, then tap the square where its white dot should land. You can also drag it there. Rotate turns the selected piece around the dot. Tap a selected piece again to deselect it. Tap a packed piece with nothing selected to return it to the tray. Any complete arrangement counts.',
     28:'Turn the view until the scattered paper facets meet. Drag in any direction or use the arrows for small adjustments. The bar fills as you get closer. Release near the correct angle to snap into place.',
     29:'Open Map and choose a section. Tap Pieces to see its loose pieces, then tap one and its matching space. Finish 25 pieces per section. Progress saves as you go, so you can return through Library → Projects.',
-    30:'Open Map and pick one of eight regions. Choose a section, then tap Pieces to see its tray. Match 25 pieces per section. Next unfinished finds the next open section across regions. View full picture shows the whole valley.'
+    30:'Open Map and pick one of eight regions. Choose a section, then tap Pieces to see its tray. Match 25 pieces per section. Next unfinished finds the next open section across regions. View full picture shows the whole valley.',
+    31:'Choose Koi Garden or Starfall Woods. On the map, tap All 16 regions to find a landmark. Tap a region, then a section. Fit 25 pieces at a time. Swipe sideways on a loose piece to browse the tray. Use the arrows to visit nearby regions or Next unfinished to keep going. Each artwork saves separately.'
   }
   return help[id]
 }
@@ -5374,7 +5701,8 @@ const examples=[
   ['You picked an L-shaped piece. What marks the cell you place first?','The white dot','The longest edge','The dot anchors the rest of the shape when you place or rotate it.'],
   ['The alignment meter drops after a small left turn. What should you try?','Turn back right','Keep turning left','Reverse a move that lowered the meter, then adjust the other axis.'],
   ['You finish one section. How many pieces have you placed there?','25','40','There are 40 sections of 25 pieces. The map tracks each one.'],
-  ['How many pieces fill a Moonrise Valley region?','625','25','Each region has 25 sections with 25 pieces each.']
+  ['How many pieces fill a Moonrise Valley region?','625','25','Each region has 25 sections with 25 pieces each.'],
+  ['How do you see every region at once?','Map → All 16 regions','Pieces','Choose a region in the picture, then a section to play.']
 ]
 function tutorialMenu(){
   show('Tutorials')
@@ -5388,7 +5716,7 @@ function tutorialMenu(){
   empty.textContent='No matching tutorials. Try another name.'
   empty.hidden=true
   panel.append(button('Getting started',()=>tutorial(),'primary'),input,list,empty)
-  ;[...names,'Lantern Bay · 1,000 pieces','Moonrise Valley · 5,000 pieces'].forEach((name,i)=>{
+  ;[...names,'Lantern Bay · 1,000 pieces','Moonrise Valley · 5,000 pieces','Garden & Woods · 10,000 pieces'].forEach((name,i)=>{
     list.append(button(name,()=>puzzleGuide(i)))
   })
   input.oninput=()=>{
@@ -5557,7 +5885,7 @@ const puzzleFilters={
 function options(draft={...state}){
   show(modes[draft.mode])
   const description=['A new puzzle each time. Auto advances after a solve.','Choose a favorite puzzle.','Medium or harder, with no timer.','Large pictures saved after every move.','Play with color without a goal.']
-  panel.append(description[draft.mode])
+  if(draft.mode!==3)panel.append(description[draft.mode])
   if(draft.mode===1){
     const search=document.createElement('input')
     search.type='search'
@@ -5600,6 +5928,7 @@ function options(draft={...state}){
     filterPuzzles()
   }
   if(draft.mode===3&&projectMenu(draft))return
+  if(draft.mode===1&&draft.choice===10||draft.mode===3&&draft.project===10)artPicker(draft,false)
   const minimum=[0,0,2,4,0][draft.mode]
   choices('Difficulty',levels.slice(minimum),Math.max(0,draft.level-minimum),i=>{draft.level=i+minimum;options(draft)})
   panel.append(button('Start puzzle',()=>beginMode(draft),'primary startPuzzle'))
@@ -5667,7 +5996,7 @@ function library(tab=0,page=0){
   }
   for(const record of entries.slice(page*size,(page+1)*size)){
     const row=document.createElement('div')
-    row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):names[record.kind]+' · '+levels[record.level]),()=>{
+    row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):(record.artwork?artNames[record.artwork]:names[record.kind])+' · '+levels[record.level]),()=>{
       dialog.close()
       start(record)
     }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save(record);library(tab,page)}))
@@ -5701,7 +6030,7 @@ function beginMode(draft){
   state.difficulties[draft.mode]=draft.level
   Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level})
   dialog.close()
-  start()
+  start(null,false,draft.artwork)
 }
 function chooseMode(mode){
   const draft={...state,mode,level:state.difficulties?.[mode]??[0,0,2,4,0][mode]}
