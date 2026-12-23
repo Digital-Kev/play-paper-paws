@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="527b73d9a03484272d44"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="e5fd0bc812e2501c532b"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -749,6 +749,39 @@ dialog,dialog.house{max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-
   .words{margin:0 0 5px;gap:2px 9px;line-height:1.2;font-size:13px}
 }
 .magnified .letter{font-size:21px}
+.regionMap{aspect-ratio:1;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);width:min(100%,52dvh);margin:0 auto 8px}
+.regionMap[hidden]{display:none}
+.regionMap button{font-size:15px}
+.regionPages{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.regionPages button{padding:3px 0;min-height:44px;margin:0;border-radius:12px}
+.valleyPreview{display:block;width:100%;border-radius:10px}
+.red .valleyPreview{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+@media(max-width:410px){
+ .regionPages{grid-template-columns:repeat(4,1fr)}
+ .panorama #top button:first-child{padding-inline:8px}
+ .panorama #bottom{width:96vw}
+ .panorama #bottom button.primary{padding-inline:8px;min-width:0}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .mapDialog:has(.regionPages) section{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .mapDialog:has(.regionPages) section>*{grid-column:2;margin:0}
+ .mapDialog:has(.regionPages) :is(.sectionMap,.valleyPreview){grid-column:1;grid-row:1/8;align-self:center;width:100%}
+ .regionPages{grid-template-columns:repeat(4,1fr)}
+}
+.mapActions{display:flex;gap:6px}
+.mapActions button{flex:1;margin:0;padding-inline:4px;min-height:44px}
+@media(max-width:350px){.mapActions button{font-size:13px}}
+.saveCompare{width:100%;font-size:15px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.saveCompare :is(td,th){text-align:right;padding:6px 2px;border-bottom:1px solid #88796340}
+.saveCompare :is(td,th):first-child{text-align:left}
+.saveCompare td:last-child{font-weight:700}
+@media(orientation:portrait) and (max-height:680px){
+ .mapDialog:has(.regionPages) h2{font-size:24px;margin:0 0 5px}
+ .mapDialog:has(.regionPages) p{margin:2px 0 4px;font-size:13px}
+ .mapDialog .regionPages{margin-bottom:5px}
+ .regionMap{width:min(100%,max(220px,100dvh - 300px))}
+ .saveCompare{font-size:13px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -900,7 +933,7 @@ async function refresh(){
 const range=n=>Array.from({length:n},(_,i)=>i)
 function pick(){
   if(state.mode===1)return state.choice
-  if(state.mode===3)return state.project===10||state.project===1000?10:0
+  if(state.mode===3)return [10,1000,5000].includes(state.project)?10:0
   if(state.mode===4)return 2
   let pool=config.weights.flatMap((w,i)=>Array(state.enabled[i]?w:0).fill(i))
   if(!pool.length)pool=state.enabled.flatMap((on,i)=>on?[i]:[])
@@ -921,8 +954,8 @@ function maze(n,rand){
   }
   return links
 }
-function create(kind,level,mode,original){
-  const seed=original?.seed??Math.floor(Math.random()*4294967296),rand=randomSeed(seed)
+function create(kind,level,mode,original,seedOverride,project=state.project){
+  const seed=seedOverride??original?.seed??Math.floor(Math.random()*4294967296),rand=randomSeed(seed)
   const n=kind===2?[5,6,7,8,9,10][level]:kind===4?[5,7,9,12,16,20][level]:
     kind===3?[2,4,4,6,6,8][level]:[3,4,5,6,8,12][level]
   const count=kind===2?n:n*n
@@ -939,7 +972,7 @@ function create(kind,level,mode,original){
   for(let i=0;i<turns;i++)rot[index()]=1+Math.floor(rand()*3)
   const record={recipeVersion:1,seed,kind,level,mode,n,tiles,rot,swaps,turns,found:false,need:kind===5&&!!config.find,
     spot:index(),path:[0],pairs:[],reward:config.reward*(level+1),date:Date.now()}
-  if(original?.panorama||!original&&mode===3&&kind===10&&state.project===1000)return makePanorama(record)
+  if(original?.panorama||!original&&mode===3&&kind===10&&[1000,5000].includes(project))return makePanorama(record,original?original.panorama:project===5000?2:1)
   if(kind>=26)return makeWorkshop(record,original)
   if(kind>=21)return makeMotion(record,original)
   if(kind>=12)return makeLogic(record,original)
@@ -958,7 +991,7 @@ function start(record,resuming=false){
   const t=performance.now()
   if(!record){
     const level=state.mode===2?Math.max(2,state.level):state.mode===3?Math.max(4,state.level):state.level
-    record=create(pick(),state.mode===3&&state.project===1000?4:level,state.mode)
+    record=create(pick(),state.mode===3&&state.project===5000?5:state.mode===3&&state.project===1000?4:level,state.mode)
     state.records.unshift(record)
   }
   stopMarble()
@@ -966,13 +999,13 @@ function start(record,resuming=false){
   markMode=1
   trayPage=record.tray??0
   zoomed=false
-  picture=record.panorama?lanternBay(record.seed):record.kind===10?painting(record.seed,true):null
+  picture=record.panorama?projectPicture(record):record.kind===10?painting(record.seed,true):null
   if(record.kind===26)picture=plateArt(record.seed)
   p=record
   state.mode=p.mode
   state.level=p.level
   if(p.mode===1)state.choice=p.kind
-  if(p.mode===3)state.project=p.panorama?1000:p.kind
+  if(p.mode===3)state.project=p.panorama?projectInfo(p).total:p.kind
   state.active=p.date
   selected=-1
   undo=[]
@@ -995,7 +1028,7 @@ function next(){
 }
 function won(){
   if(p.mode===4||p.need&&!p.found)return false
-  if(p.panorama)return p.pairs.length===totalPieces
+  if(p.panorama)return p.pairs.length===projectInfo(p).total
   if(p.kind>=26)return workshopSolved()
   if(p.kind>=21)return motionSolved()
   if(p.kind===17)return p.answer.every((v,i)=>v!==1||p.tiles[i]===1)
@@ -1632,6 +1665,192 @@ async function boot(){
   }
   document.body.inert=false
 }
+
+// Validate generated clues and geometry against their seed. Only player moves,
+// preferences and progress flags may vary from the generated recipe.
+function requireSave(ok){
+  if(!ok)throw Error('Incomplete or incompatible progress')
+}
+const whole=(x,max=Number.MAX_SAFE_INTEGER,min=0)=>Number.isSafeInteger(x)&&x>=min&&x<=max
+const listOf=(a,test,length)=>Array.isArray(a)&&(length===undefined||a.length===length)&&a.every(test)
+const flag=x=>typeof x==='boolean'
+const uniqueIds=(a,count)=>listOf(a,x=>whole(x,count-1))&&new Set(a).size===a.length
+const sameData=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+function checkPuzzle(r){
+  requireSave(r&&r.recipeVersion===1&&whole(r.kind,names.length-1)&&whole(r.mode,4)&&whole(r.level,5)&&whole(r.seed,4294967295))
+  const k=r.kind
+  if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2].includes(r.panorama))
+  const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0)
+  const mutable=['tiles','rot','pairs','path','date','cursor','entry','star','done','paid','bonus','found','need','reward','section','earned','tray','sectionReward','swaps','turns','spot']
+  if(!r.panorama)requireSave(!['earned','section','sectionReward'].some(key=>key in r))
+  for(const key of Object.keys(r))requireSave(Object.hasOwn(base,key)||mutable.includes(key))
+  for(const key of Object.keys(base))if(!mutable.includes(key))requireSave(sameData(base[key],r[key]))
+  for(const key of ['star','done','paid','bonus','found','need'])if(key in r)requireSave(flag(r[key]))
+  requireSave(whole(r.date,8640000000000000)&&whole(r.reward,300,1)&&whole(r.spot,400)&&(!r.done||r.paid))
+  for(const key of ['swaps','turns'])requireSave(k===5?whole(r[key],12):r[key]===base[key])
+  const {tiles,n,path,pairs}=r
+  requireSave(listOf(r.rot,x=>whole(x,3),base.rot.length)&&Array.isArray(tiles)&&tiles.length===base.tiles.length)
+  if(r.mode===4)requireSave(k===2)
+  if('cursor' in r)requireSave(whole(r.cursor,tiles.length-1,-1))
+  if('entry' in r)requireSave(whole(r.entry,(r.entries?.length||r.hints?.length||1)-1))
+  if([4,11,22].includes(k)){
+    requireSave(listOf(path,x=>whole(x,n*n-1))&&path.length>0)
+    if(k===22)requireSave(path.at(-1)===tiles.indexOf(0))
+    else{
+      const links=maze(n,randomSeed(r.seed))
+      requireSave(path[0]===0&&path.every((x,i)=>!i||links[path[i-1]].includes(x)))
+    }
+  }else if(k===6)requireSave(listOf(path,x=>whole(x,n*n-1)))
+  else requireSave(sameData(path,base.path))
+  if(r.panorama){
+    const total=projectInfo(r).total
+    requireSave(uniqueIds(pairs,total)&&uniqueIds(r.earned,sectionCount(r))&&whole(r.section,sectionCount(r)-1)&&whole(r.tray,6))
+    requireSave(r.sectionReward===r.reward/(r.level+1)&&!!r.done===(pairs.length===total))
+  }else{
+    const limits={3:tiles.length,6:r.words?.length,7:tiles.length,9:r.codes?.length,10:tiles.length,24:silhouettes.length,25:tiles.length}
+    requireSave(uniqueIds(pairs,limits[k]??0))
+    if(k===6)requireSave(pairs.length<=r.words.length)
+    if(k===7)requireSave(pairs.every(x=>tiles[x]===0))
+    if(k===25)requireSave(pairs.every(x=>r.changes.includes(x)))
+    if(k===9)requireSave(!!r.done===(pairs.length===r.codes.length))
+    if(k===24)requireSave(pairs.every((x,i)=>r.targets[i]===x))
+    if('tray' in r)requireSave(whole(r.tray,24))
+  }
+  if([0,1,2,3,5,8,22,23].includes(k))requireSave(tiles.every(x=>whole(x,tiles.length-1))&&sameData(tiles.slice().sort(),base.tiles.slice().sort()))
+  else if([12,14].includes(k))requireSave(tiles.every(x=>typeof x==='string'&&/^[A-Z]?$/.test(x)))
+  else if([16,20].includes(k))requireSave(tiles.every((v,i)=>v===''||v===r.answer[i])&&!!r.done===tiles.every(Boolean))
+  else if(k===18)requireSave(tiles.every((v,i)=>base.tiles[i]===null?v===null:whole(v,9)))
+  else if(k===28)requireSave(tiles.every(v=>Number.isFinite(v)&&Math.abs(v)<=100))
+  else{
+    const max={9:3,13:n,15:1,17:1,19:n,21:r.steps-1,24:100,26:1,27:n*n-1}[k]
+    requireSave(max===undefined?sameData(tiles,base.tiles):tiles.every(v=>whole(v,max,[15,17,27].includes(k)?-1:0)))
+  }
+}
+async function checkProgress(data){
+  requireSave(data?.format==='paper-paws'&&data.version===1)
+  const s=data.state
+  requireSave(s&&Array.isArray(s.records)&&whole(s.credits)&&whole(s.level,5)&&whole(s.mode,4)&&whole(s.choice,names.length-1))
+  requireSave(whole(s.stage,3)&&whole(s.skin,3)&&listOf(s.enabled,flag)&&s.enabled.length<=names.length&&s.enabled.some(Boolean))
+  requireSave(listOf(s.owned,x=>x===null||whole(x,shop.length-1))&&s.owned.length<=24)
+  const checks={
+    project:v=>[0,10,1000,5000].includes(v),active:v=>whole(v)&&s.records.some(r=>r.date===v),
+    difficulties:v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([key,x])=>/^[0-4]$/.test(key)&&whole(x,5)),
+    room:v=>whole(v,s.stage),storage:v=>listOf(v,x=>whole(x,shop.length-1)),
+    pets:v=>listOf(v,x=>whole(x))&&[4,7].includes(v.length),
+    adopted:v=>listOf(v,flag,7)&&v[0],address:v=>listOf(v,x=>whole(x,s.stage),7),
+    outfits:v=>listOf(v,row=>listOf(row,x=>whole(x,3),3),7),
+    closet:v=>listOf(v,x=>garments.flat().includes(x)),sensitivity:v=>Number.isFinite(v)&&v>=.5&&v<=2
+  }
+  for(const key of ['still','red','auto','skin0','skin1','skin2','skin3'])checks[key]=flag
+  for(const key of ['wall','floor','rug'])checks[key]=v=>listOf(v,x=>whole(x,2),4)
+  for(const key of ['gameMusic','gameFX','houseMusic','houseFX'])checks[key]=v=>whole(v,100)
+  for(const key of Object.keys(s)){
+    if(['records','credits','level','mode','choice','stage','skin','enabled','owned'].includes(key))continue
+    requireSave(Object.hasOwn(checks,key)&&checks[key](s[key]))
+  }
+  for(const [i,r] of s.records.entries()){
+    if(i%50===49)await new Promise(resolve=>setTimeout(resolve,0))
+    checkPuzzle(r)
+  }
+  return s
+}
+function importControls(){
+  const file=document.createElement('input')
+  file.type='file'
+  file.accept='.json,application/json'
+  file.hidden=true
+  file.setAttribute('aria-label','Choose progress file')
+  const pick=button('Import progress',()=>file.click())
+  const restore=button('Restore previous save',()=>previewImport())
+  restore.hidden=true
+  panel.append(file,pick,restore)
+  file.onchange=()=>{if(file.files[0])previewImport(file.files[0])}
+  const key=database.transaction('profile').objectStore('profile').getKey('beforeImport')
+  key.onsuccess=()=>restore.hidden=!key.result
+}
+function readBackup(){
+  return new Promise((resolve,reject)=>{
+    const read=database.transaction('profile').objectStore('profile').get('beforeImport')
+    read.onsuccess=()=>resolve(read.result)
+    read.onerror=()=>reject(read.error)
+  })
+}
+function importMessage(message){
+  const detail=document.createElement('p')
+  detail.textContent=message
+  detail.setAttribute('role','status')
+  panel.append(detail)
+  return detail
+}
+async function previewImport(file){
+  show(file?'Import progress':'Restore progress')
+  dialog.scrollTop=0
+  const status=importMessage('Checking progress…')
+  panel.append(button('Cancel',settings))
+  try{
+    if(file?.size>32*1024*1024){
+      status.textContent='Choose a Lax Pax JSON file up to 32 MB.'
+      return
+    }
+    const incoming=file?await checkProgress(JSON.parse(await file.text())):await readBackup()
+    if(!dialog.open||!status.isConnected)return
+    const table=document.createElement('table')
+    table.className='saveCompare'
+    function row(values,tag='td'){
+      const tr=table.insertRow()
+      for(const value of values){
+        const cell=document.createElement(tag)
+        cell.textContent=typeof value==='number'?value.toLocaleString():value
+        tr.append(cell)
+      }
+    }
+    row(['Progress','Here',file?'File':'Backup'],'th')
+    const compare=(label,read)=>row([label,read(state),read(incoming)])
+    compare('Credits',s=>s.credits)
+    compare('Puzzles',s=>s.records.length)
+    compare('Favorites',s=>s.records.filter(r=>r.star).length)
+    compare('Rooms',s=>s.stage+1)
+    compare('Cats',s=>s.adopted?.filter(Boolean).length??s.stage+1)
+    for(const id of [1,2])compare(projects[id].title,s=>{
+      const best=s.records.reduce((count,r)=>r.panorama===id?Math.max(count,r.pairs.length):count,0)
+      return best.toLocaleString()+(best===1?' pc':' pcs')
+    })
+    status.textContent='This replaces all progress and settings here. Your current save becomes the only backup on this device.'
+    panel.replaceChildren(panel.firstChild,table,status,button('Replace progress',()=>replaceProgress(incoming,status),'primary'),button('Cancel',settings),button('Export current save',exportProgress))
+  }catch{
+    status.textContent=file?'Could not read this save. Choose a JSON file from Export progress. Nothing changed.':'Could not read the previous save. Nothing changed.'
+  }
+}
+function replaceProgress(incoming,status){
+  if(saving||paused){status.textContent='Wait for saving to finish and try again.';return}
+  dialog.inert=true
+  dialog.oncancel=e=>e.preventDefault()
+  status.textContent='Saving progress…'
+  let tx,conflict=false
+  function failed(){
+    dialog.inert=false
+    dialog.oncancel=null
+    status.textContent=conflict?'Another tab saved first. Reload before importing.':'Could not replace progress. Check free space and try again. Your save is unchanged.'
+  }
+  try{
+    tx=database.transaction(['profile','history'],'readwrite')
+    const profile=tx.objectStore('profile'),history=tx.objectStore('history')
+    tx.onabort=failed
+    tx.oncomplete=()=>{
+      try{sessionStorage.removeItem(pendingKey);sessionStorage.removeItem('playing')}catch{}
+      location.reload()
+    }
+    const read=profile.get('current')
+    read.onsuccess=()=>{
+      if((read.result?.revision??0)!==revision){conflict=true;tx.abort();return}
+      const {records,...preferences}=incoming
+      profile.put(state,'beforeImport')
+      history.clear()
+      records.forEach((record,i)=>history.put(record,records.length-i))
+      profile.put({writer,revision:revision+1,count:records.length,preferences},'current')
+    }
+  }catch{failed()}
+}
 </script><script>const wordBank='CAT PAW NAP SUN TEA SKY FOX BAY OWL BEE MOSS LEAF PINE MOON FISH MILK YARN PURR BIRD FERN POND RAIN STAR SNOW DAWN'.split(' ')
 const shapes=['▲','◆','●','★','✚','⬟','☾','♥']
 const shapeNames=['triangle','diamond','circle','star','cross','pentagon','moon','heart']
@@ -2163,13 +2382,16 @@ function prepareBoard(record){
 
 // Each seam belongs to the piece above or to its left. Its neighbor
 // traverses the same profile backwards, with the opposite outward normal.
-function cutPieces(n,seed,section){
+let lastCuts
+function cutPieces(n,seed,section,panorama=projects[1]){
+  const key=[n,seed,section,panorama.columns].join('/')
+  if(lastCuts?.key===key)return lastCuts.paths
   const rand=randomSeed(seed)
   const width=section==null?n:n*panorama.columns
   const height=section==null?n:n*panorama.rows
   const area=width*height
   const edges=range(area*2).map(()=>rand()<.5?1:-1)
-  return range(n*n).map(i=>{
+  const paths=range(n*n).map(i=>{
     const col=i%n,row=Math.floor(i/n)
     const gx=col+(section==null?0:section%panorama.columns*n)
     const gy=row+(section==null?0:Math.floor(section/panorama.columns)*n)
@@ -2194,6 +2416,8 @@ function cutPieces(n,seed,section){
     path.closePath()
     return path
   })
+  lastCuts={key,paths}
+  return paths
 }
 
 function fitPiece(index){
@@ -2217,11 +2441,14 @@ function drawJigsaw(board){
   const {n,seed,tiles}=p
   const pairs=sectionPieces(p)
   const complete=pairs.length===tiles.length
-  const cuts=cutPieces(n,seed,p.section)
+  const panorama=projectInfo(p)
+  const cuts=cutPieces(n,seed,p.section,panorama)
+  if(p.panorama===2&&picture.section!==p.section)picture=projectPicture(p)
   const padding=p.panorama ? .24 : 0
   const span=n+padding*2
   function image(ctx){
     if(!p.panorama)return ctx.drawImage(picture,0,0,n,n)
+    if(p.panorama===2)return ctx.drawImage(picture,-.25,-.25,n+.5,n+.5)
     const x=p.section%panorama.columns*n
     const y=Math.floor(p.section/panorama.columns)*n
     ctx.drawImage(picture,-x,-y,n*panorama.columns,n*panorama.rows)
@@ -4574,17 +4801,18 @@ function botanicalArt(seed,glaze){
   flower(50,50,14)
   return canvas
 }
-</script><script>// One continuous 40 × 25 image. Every five-by-five window uses the same
-// coordinates and seam generator, including tabs that cross its boundary.
-const panorama={columns:8,rows:5,side:5}
-const sectionSize=panorama.side**2
-const sectionCount=panorama.columns*panorama.rows
-const totalPieces=sectionSize*sectionCount
-const panoramaTitle='Lantern Bay'
-
-function makePanorama(record){
-  record.panorama=1
-  record.n=panorama.side
+</script><script>// Stable save identifiers. Each 5 × 5 section uses global seams.
+const projects={
+  1:{columns:8,rows:5,total:1000,title:'Lantern Bay'},
+  2:{columns:20,rows:10,total:5000,title:'Moonrise Valley'}
+}
+const sectionSize=25
+const projectInfo=r=>projects[r.panorama]??projects[1]
+const projectSize=r=>projectInfo(r).total.toLocaleString('en-US')
+const sectionCount=r=>projectInfo(r).total/sectionSize
+function makePanorama(record,type=1){
+  record.panorama=type
+  record.n=5
   record.tiles=shuffle(range(sectionSize),randomSeed(record.seed))
   record.rot=[]
   record.section=0
@@ -4592,16 +4820,17 @@ function makePanorama(record){
   record.earned=[]
   record.sectionReward=record.reward/(record.level+1)
   record.spot=record.seed%sectionSize
-  record.catSection=Math.floor(record.seed/sectionSize)%sectionCount
+  record.catSection=Math.floor(record.seed/sectionSize)%sectionCount(record)
   return record
 }
 
-function sectionName(index){
+function sectionName(index,record=p){
+  const panorama=projectInfo(record)
   return String.fromCharCode(65+Math.floor(index/panorama.columns))+(index%panorama.columns+1)
 }
 
 function sectionCounts(record){
-  const counts=Array(sectionCount).fill(0)
+  const counts=Array(sectionCount(record)).fill(0)
   for(const id of record.pairs)counts[Math.floor(id/sectionSize)]++
   return counts
 }
@@ -4626,8 +4855,8 @@ function openSection(index){
 
 function nextSection(){
   const counts=sectionCounts(p)
-  for(let step=1;step<=sectionCount;step++){
-    const index=(p.section+step)%sectionCount
+  for(let step=1;step<=sectionCount(p);step++){
+    const index=(p.section+step)%sectionCount(p)
     if(counts[index]<sectionSize)return openSection(index)
   }
 }
@@ -4644,14 +4873,16 @@ function sectionReward(){
   if(p.paid||p.earned.includes(p.section))return
   p.earned.push(p.section)
   state.credits+=p.sectionReward
-  if(p.pairs.length<totalPieces)say('Section '+sectionName(p.section)+' complete · +'+p.sectionReward)
+  if(p.pairs.length<projectInfo(p).total)say('Section '+sectionName(p.section)+' complete · +'+p.sectionReward)
 }
 
 function projectLabel(record){
-  return panoramaTitle+' · '+record.pairs.length.toLocaleString('en-US')+' / 1,000'
+  return projectInfo(record).title+' · '+record.pairs.length.toLocaleString('en-US')+' / '+projectSize(record)
 }
 
 function mapThumbnail(width){
+  if(p.panorama===2)return valleyArt(p.seed,width)
+  const panorama=projectInfo(p)
   const canvas=document.createElement('canvas')
   canvas.width=width
   canvas.height=width*panorama.rows/panorama.columns
@@ -4682,20 +4913,43 @@ function inspectSection(i){
   const detail=document.createElement('canvas')
   detail.width=detail.height=300
   detail.className='sectionDetail'
-  detail.getContext('2d').drawImage(picture,i%8*300,Math.floor(i/8)*300,300,300,0,0,300,300)
-  panel.append(detail,button('Back to map',projectMap))
+  const g=detail.getContext('2d')
+  if(p.panorama===2)g.drawImage(valleyArt(p.seed,300,i%20,Math.floor(i/20),1),0,0)
+  else g.drawImage(picture,i%8*300,Math.floor(i/8)*300,300,300,0,0,300,300)
+  panel.append(detail,button('Back to map',()=>projectMap(regionOf(i))))
 }
 
-function projectMap(){
-  show(panoramaTitle)
+const regionOf=i=>Math.floor(i/100)*4+Math.floor(i%20/5)
+function projectMap(region=regionOf(p.section)){
+  show(projectInfo(p).title)
+  dialog.scrollTop=0
   dialog.classList.add('mapDialog')
   const counts=sectionCounts(p)
   const tally=document.createElement('p')
-  tally.textContent=p.pairs.length.toLocaleString('en-US')+' of 1,000 pieces · '+counts.filter(v=>v===sectionSize).length+' of 40 sections'
+  tally.textContent=p.pairs.length.toLocaleString('en-US')+' of '+projectSize(p)+' pieces · '+counts.filter(v=>v===sectionSize).length+' of '+counts.length+' sections'
   const map=document.createElement('div')
   map.className='sectionMap'
-  map.append(mapThumbnail(800))
+  panel.append(tally)
+  const large=p.panorama===2
+  if(large){
+    const pages=document.createElement('div')
+    pages.className='regionPages'
+    range(8).forEach(j=>{
+      const done=counts.filter((n,i)=>regionOf(i)===j&&n===25).length
+      const b=button((done===25?'✓ ':'' )+(j+1),()=>projectMap(j),region===j?'active':'')
+      b.setAttribute('aria-label','Region '+(j+1)+', '+done+' sections complete')
+      b.setAttribute('aria-pressed',String(j===region))
+      pages.append(b)
+    })
+    const summary=document.createElement('p')
+    const local=counts.filter((n,i)=>regionOf(i)===region)
+    summary.textContent='Region '+(region+1)+' · '+local.reduce((a,b)=>a+b,0)+' / 625 pieces'
+    panel.append(pages,summary)
+    map.classList.add('regionMap')
+    map.append(valleyArt(p.seed,600,region%4*5,Math.floor(region/4)*5,5))
+  }else map.append(mapThumbnail(800))
   counts.forEach((count,i)=>{
+    if(large&&regionOf(i)!==region)return
     const b=button(count===sectionSize?'✓':sectionName(i),()=>p.done?inspectSection(i):openSection(i))
     b.setAttribute('aria-label','Section '+sectionName(i)+', '+count+' of 25')
     if(i===p.section)b.setAttribute('aria-current','true')
@@ -4705,31 +4959,40 @@ function projectMap(){
     b.append(meter)
     map.append(b)
   })
-  panel.append(tally,map)
+  panel.append(map)
   const toggle=button('View full picture',()=>{
     const hidden=map.classList.toggle('pictureOnly')
+    if(large){
+      if(hidden){
+        const full=mapThumbnail(1200)
+        full.className='valleyPreview'
+        map.before(full)
+      }else $('.valleyPreview').remove()
+      map.hidden=hidden
+    }
     toggle.textContent=hidden?'Show sections':'View full picture'
   })
-  panel.append(toggle)
-  if(!p.done)panel.append(button('Next unfinished',nextSection,'primary'))
-  else panel.append(button('Back to panorama',()=>dialog.close()))
+  const actions=document.createElement('div')
+  actions.className='mapActions'
+  actions.append(toggle,p.done?button('Back to panorama',()=>dialog.close()):button('Next unfinished',nextSection,'primary'))
+  panel.append(actions)
 }
 
 function drawProjectControls(){
   const placed=sectionPieces(p).length
   const sectionDone=placed===sectionSize
   const total=p.pairs.length.toLocaleString('en-US')
-  $('h1').textContent=panoramaTitle
-  $('#top button').textContent='Projects · 1,000 pieces ▾'
-  $('#top button').onclick=()=>options({...state,mode:3,project:1000})
+  $('h1').textContent=projectInfo(p).title
+  $('#top button').textContent='Projects · '+projectSize(p)+' pieces ▾'
+  $('#top button').onclick=()=>options({...state,mode:3,project:projectInfo(p).total})
   const status=$('main p')
   status.textContent='Section '+sectionName(p.section)+' · '+placed+'/25'
-  if(p.done)status.textContent='All 40 sections complete'
+  if(p.done)status.textContent='All '+sectionCount(p)+' sections complete'
   const bottom=$('#bottom')
   const counter=document.createElement('span')
-  counter.textContent=total+' / 1,000'
+  counter.textContent=total+' / '+projectSize(p)
   counter.className='projectTotal'
-  bottom.replaceChildren(button('Map',projectMap),counter)
+  bottom.replaceChildren(button('Map',()=>projectMap()),counter)
   if(!p.done)bottom.append(button(sectionDone?'Continue →':'Next section →',nextSection,'primary'))
   else bottom.append(button('Projects',()=>options({...state,mode:3}),'primary'))
   if(!p.done){
@@ -4745,29 +5008,30 @@ function drawProjectControls(){
 
 function drawCompletedProject(board){
   board.className='finishedPicture'
+  if(p.panorama===2)board.style.aspectRatio='2/1'
   board.append(mapThumbnail(1600))
 }
 
 function projectMenu(draft){
-  const types=[1000,10,0]
+  const types=[1000,5000,10,0]
   const selectedType=draft.project??1000
-  choices('Project',['1,000-piece jigsaw',names[10],names[0]],types.indexOf(selectedType),i=>{
+  choices('Project',['1,000-piece jigsaw','5,000-piece jigsaw',names[10],names[0]],types.indexOf(selectedType),i=>{
     draft.project=types[i]
     options(draft)
   })
-  if(selectedType!==1000)return false
+  if(selectedType<1000)return false
   const intro=document.createElement('p')
-  intro.textContent='Lantern Bay · 40 sections of 25 pieces. Choose any section from the map.'
+  intro.textContent=selectedType===5000?'Moonrise Valley · 8 regions, each with 25 sections of 25 pieces. Start anywhere.':'Lantern Bay · 40 sections of 25 pieces. Choose any section from the map.'
   panel.append(intro)
-  for(const record of state.records.filter(r=>r.panorama&&!r.done)){
-    panel.append(button('Resume '+sectionName(record.section)+' · '+projectLabel(record),()=>{
+  for(const record of state.records.filter(r=>r.panorama&&projectInfo(r).total===selectedType&&!r.done)){
+    panel.append(button('Resume '+sectionName(record.section,record)+' · '+projectLabel(record),()=>{
       dialog.close()
       start(record)
     },'resumeProject'))
   }
   panel.append(button('Start new panorama',()=>{
     state.mode=3
-    state.project=1000
+    state.project=selectedType
     dialog.close()
     start()
   },'primary startPuzzle'))
@@ -4917,6 +5181,130 @@ function lanternBay(seed){
   return canvas
 }
 
+
+function projectPicture(record){
+  if(record.panorama===1)return lanternBay(record.seed)
+  // Five design units of bleed cover the projecting tabs on each edge.
+  const tile=valleyArt(record.seed,660,record.section%20-.05,Math.floor(record.section/20)-.05,1.1)
+  tile.section=record.section
+  return tile
+}
+
+// Draw the same seeded landscape through a section, region or overview window.
+// Consume the same random sequence even when a shape falls outside the window.
+function valleyArt(seed,width,left=0,top=0,span=20){
+  const canvas=document.createElement('canvas')
+  canvas.width=width
+  canvas.height=span===20?width/2:width
+  const g=canvas.getContext('2d')
+  g.scale(width/(span*100),width/(span*100))
+  g.translate(-left*100,-top*100)
+  const rand=randomSeed(seed),pick=arr=>arr[Math.floor(rand()*arr.length)]
+  function poly(color,...coords){
+    g.fillStyle=color
+    g.beginPath()
+    for(let j=0;j<coords.length;j+=2)g.lineTo(coords[j],coords[j+1])
+    g.closePath()
+    g.fill()
+  }
+  function circle(x,y,r,color){
+    g.fillStyle=color
+    g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill()
+  }
+  function wash(y,h,a,b){
+    const gradient=g.createLinearGradient(0,y,0,y+h)
+    gradient.addColorStop(0,a)
+    gradient.addColorStop(1,b)
+    g.fillStyle=gradient
+    g.fillRect(0,y,2000,h)
+  }
+  const moonX=1150+rand()*340
+  wash(0,560,'#182c56','#f5a78b')
+  for(let j=0;j<190;j++){
+    const x=rand()*2000,y=rand()*340
+    poly('#b8f8de18',x,y,x+rand()*350,y-60,x+100,y-6)
+  }
+  for(let j=0;j<520;j++){
+    const x=rand()*2000,y=rand()*410,r=rand()**4*7+1
+    poly('#ffeaba',x-r,y,x-1,y-1,x,y-r*1.6,x+1,y-1,x+r,y,x+1,y+1,x,y+r*1.6,x-1,y+1)
+  }
+  for(const r of [157,136,120])circle(moonX,217,r,r===120?'#fff0bb':'#ffc68140')
+  for(let j=0;j<75;j++){
+    const x=rand()*2100-50,y=rand()*350
+    poly('#e6b7ca77',x-90,y,x,y-12,x+rand()*160,y,x+30,y+4)
+  }
+  function balloon(x,y,r,c){
+    poly('#5b3746',x-r*.25,y+r*1.5,x+r*.25,y+r*1.5,x+r*.15,y+r*1.85,x-r*.15,y+r*1.85)
+    poly(c,x-r,y,x-r*.6,y-r*.75,x,y-r,x+r*.75,y-r*.6,x+r,y,x+r*.17,y+r*1.35,x-r*.17,y+r*1.35)
+    poly('#ffdb98',x,y-r,x+r*.42,y,x,y+r*1.35,x-r*.46,y)
+    poly('#40274640',x,y-r,x+r*.75,y-r*.6,x+r,y,x+r*.17,y+r*1.35,x,y+r*1.35)
+  }
+  for(let j=0;j<12;j++)balloon(j*180+35,72+rand()*215,13+rand()*28,pick(['#c05656','#438b96','#d17654']))
+  for(let k=0;k<2;k++)for(let j=0;j<14;j++){
+    const x=j*170,y=225+rand()*160+k*75,w=180+rand()*160
+    poly(k?'#37657a':'#77789a',x-w,600,x,y,x+w,600)
+    poly(k?'#28496a':'#595d87',x+34,600,x,y,x+w,600)
+    const b=(600-y)*.24
+    poly('#ffe0ce',x-w*.24,y+b,x,y,x+w*.24,y+b,x+16,y+b*.66,x-14,y+b*.95,x-30,y+b*.75)
+  }
+  function pine(x,y,h,c){
+    poly(c,x-h*.32,y,x,y-h,x+h*.32,y)
+    poly('#081d3d55',x,y-h,x,y,x+h*.32,y)
+    poly('#abd1a33b',x,y-h,x-h*.2,y-h*.19,x-h*.07,y-h*.26)
+  }
+  for(let j=0;j<330;j++)pine(rand()*2000,550+rand()*70,25+rand()*125,pick(['#285268','#247178','#254161']))
+  function cottage(x,y,w,c){
+    const h=w*.62
+    poly('#fad9ac',x-w/2,y,x-w/2,y-h,x,y-h*1.55,x+w/2,y-h,x+w/2,y)
+    poly('#b67768',x,y-h*1.55,x+w/2,y-h,x+w/2,y,x,y)
+    poly(c,x-w*.65,y-h*.87,x,y-h*1.73,x+w*.65,y-h*.87,x+w*.44,y-h*.87,x,y-h*1.4,x-w*.44,y-h*.87)
+    for(const a of [-.33,-.11,.16]){
+      g.fillStyle='#364360'
+      g.fillRect(x+a*w,y-h*.72,w*.16,h*.55)
+      g.fillStyle='#ffcd73'
+      g.fillRect(x+a*w+1,y-h*.72+1,w*.11,h*.35)
+    }
+  }
+  for(let j=0;j<65;j++)cottage(rand()*2000,554+rand()*67,30+rand()*72,pick(['#b54947','#d57852','#4d4167']))
+  wash(610,390,'#69b2b1','#1a3b64')
+  for(let j=0;j<1500;j++){
+    const x=rand()*2000,y=610+rand()*390
+    poly(Math.abs(x-moonX)<60+rand()*140?'#ffe099ab':pick(['#14396255','#97dcde88','#e7ced855']),x-30,y,x+rand()*90,y-5,x+25,y+1)
+  }
+  for(let j=0;j<14;j++){
+    const x=115+j*141,y=635+rand()*260,w=22+rand()*42
+    poly('#ffe8d0',x-w,y,x,y+w*.26,x+w,y,x+w*.5,y+w*.56,x-w*.5,y+w*.56)
+    poly('#c49e99',x-w*.5,y+w*.56,x,y+w*.26,x+w*.5,y+w*.56)
+    poly('#ef906b',x-w*.75,y,x-2,y-w,x-2,y+w*.17)
+    poly('#ffedba',x+2,y-w*.8,x+w*.63,y,x+2,y+w*.17)
+  }
+  for(const side of [0,1]){
+    g.save()
+    if(side){g.translate(2000,0);g.scale(-1,1)}
+    poly('#183853',0,530,540,960,0,1000)
+    for(let j=0;j<86;j++){
+      const x=rand()*550
+      pine(x,618+x*.64+rand()*130,55+rand()*205,pick(['#1b4457','#206361','#153c50']))
+    }
+    g.restore()
+  }
+  for(let j=0;j<500;j++){
+    const x=rand()*2000,y=1000-rand()*(54+125*Math.abs(x-1000)/1000),r=rand()*22+3
+    const c=pick(['#f5ab7b','#e48e94','#fcd1b3','#b6576b','#80b39c'])
+    g.save();g.translate(x,y);g.rotate(rand()*6)
+    for(let i=0;i<5;i++){g.rotate(Math.PI*.4);poly(c,0,0,-r*.48,-r*.72,0,-r,r*.46,-r*.68)}
+    circle(0,0,r*.21,'#ffe191');g.restore()
+  }
+  // Fine scattered creases give even a small piece of sky or water a landmark.
+  for(let j=0;j<5000;j++){
+    const x=(j%100+rand())*20,y=(Math.floor(j/100)+rand())*20
+    const d=4+rand()*15
+    if(x<left*100-30||x>left*100+span*100+30||y<top*100-30||y>top*100+span*100+30)continue
+    poly('#fff1ce40',x-d,y,x,y-d*.42,x+d*.4,y+2)
+    poly('#11173329',x-d,y,x+d*.4,y+2,x,y+d*.24)
+  }
+  return canvas
+}
 </script><script>function guideText(id,current){
   const help={
     0:'Preview the finished picture, then tap Resume. Tap any two pieces to swap them. Start with the horizon and work out toward the corners.',
@@ -4949,7 +5337,8 @@ function lanternBay(seed){
     26:'Rebuild the painted plate. Drag a shard into the matching gap, or tap the shard and then its gap. Look for the painted rim and the mountain scene. Gold seams appear as the pieces fit.',
     27:'Fill every square without overlapping pieces. Select a piece, then tap the square where its white dot should land. You can also drag it there. Rotate turns the selected piece around the dot. Tap a selected piece again to deselect it. Tap a packed piece with nothing selected to return it to the tray. Any complete arrangement counts.',
     28:'Turn the view until the scattered paper facets meet. Drag in any direction or use the arrows for small adjustments. The bar fills as you get closer. Release near the correct angle to snap into place.',
-    29:'Open Map and choose a section. Tap Pieces to see its loose pieces, then tap one and its matching space. Finish 25 pieces per section. Progress saves as you go, so you can return through Library → Projects.'
+    29:'Open Map and choose a section. Tap Pieces to see its loose pieces, then tap one and its matching space. Finish 25 pieces per section. Progress saves as you go, so you can return through Library → Projects.',
+    30:'Open Map and pick one of eight regions. Choose a section, then tap Pieces to see its tray. Match 25 pieces per section. Next unfinished finds the next open section across regions. View full picture shows the whole valley.'
   }
   return help[id]
 }
@@ -4984,7 +5373,8 @@ const examples=[
   ['A shard has a painted outer curve. Where should you look?','Along the rim','At the center','The plate’s curved edge gives you a starting point.'],
   ['You picked an L-shaped piece. What marks the cell you place first?','The white dot','The longest edge','The dot anchors the rest of the shape when you place or rotate it.'],
   ['The alignment meter drops after a small left turn. What should you try?','Turn back right','Keep turning left','Reverse a move that lowered the meter, then adjust the other axis.'],
-  ['You finish one section. How many pieces have you placed there?','25','40','There are 40 sections of 25 pieces. The map tracks each one.']
+  ['You finish one section. How many pieces have you placed there?','25','40','There are 40 sections of 25 pieces. The map tracks each one.'],
+  ['How many pieces fill a Moonrise Valley region?','625','25','Each region has 25 sections with 25 pieces each.']
 ]
 function tutorialMenu(){
   show('Tutorials')
@@ -4998,7 +5388,7 @@ function tutorialMenu(){
   empty.textContent='No matching tutorials. Try another name.'
   empty.hidden=true
   panel.append(button('Getting started',()=>tutorial(),'primary'),input,list,empty)
-  ;[...names,'Lantern Bay · 1,000 pieces'].forEach((name,i)=>{
+  ;[...names,'Lantern Bay · 1,000 pieces','Moonrise Valley · 5,000 pieces'].forEach((name,i)=>{
     list.append(button(name,()=>puzzleGuide(i)))
   })
   input.oninput=()=>{
@@ -5008,8 +5398,8 @@ function tutorialMenu(){
   dialog.scrollTop=0
 }
 function puzzleGuide(id){
-  const current=!landing&&id===(p.panorama?29:p.kind)
-  show(id===29?'Lantern Bay':names[id])
+  const current=!landing&&id===(p.panorama?28+p.panorama:p.kind)
+  show(id>=29?projects[id-28].title:names[id])
   const box=document.createElement('div')
   box.className='practiceCard'
   const [question,answer,other,why]=examples[id]
@@ -5036,7 +5426,7 @@ function puzzleGuide(id){
   }
   box.append(response)
   panel.append(note,box)
-  if(landing)panel.append(button(id===29?'Open Projects':'Choose difficulty',()=>options({...state,mode:id===29?3:1,choice:id===29?state.choice:id,project:id===29?1000:state.project,level:0}),'primary'))
+  if(landing)panel.append(button(id>=29?'Open Projects':'Choose difficulty',()=>options({...state,mode:id>=29?3:1,choice:id>=29?state.choice:id,project:id>=29?projects[id-28].total:state.project,level:0}),'primary'))
   else panel.append(button('Resume puzzle',()=>dialog.close(),'primary'))
   panel.append(button('All tutorials',tutorialMenu))
   dialog.scrollTop=0
@@ -5249,6 +5639,7 @@ function settings(){
   panel.append(button('Music & effects',soundSettings))
   if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)panel.append(button('Add to Home Screen',installGame))
   panel.append(button('Export progress · JSON',exportProgress))
+  importControls()
   choices('Include in Scroll and Focus',[],0)
   names.forEach((name,i)=>panel.append(button(name,()=>{
     if(state.enabled[i]&&state.enabled.filter(Boolean).length===1)return say('Keep one puzzle selected')
@@ -5304,7 +5695,7 @@ const navPaths=[
 ]
 document.querySelectorAll('nav button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+navPaths[i]+'"/></svg>'))
 $('#feed').onclick=homeScreen
-$('#guide').onclick=()=>landing?tutorialMenu():puzzleGuide(p.panorama?29:p.kind)
+$('#guide').onclick=()=>landing?tutorialMenu():puzzleGuide(p.panorama?28+p.panorama:p.kind)
 function beginMode(draft){
   state.difficulties??={}
   state.difficulties[draft.mode]=draft.level
