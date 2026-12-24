@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="9efb740911d7a4fdd00f"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="dbc590eb7447f6622481"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -1039,6 +1039,40 @@ section .selectedPuzzle{font:26px/1.2 Georgia;margin:6px 0 12px}
 @keyframes glint{to{transform:translateX(1.4px);opacity:.45}}
 .still .waterGlint{animation:none}
 @media(prefers-reduced-motion:reduce){.waterGlint{animation:none}}
+
+/* Small-screen sanctuary shop and room setups */
+.house .houseTools{padding:3px;border-radius:21px;position:sticky;top:44px;z-index:6;background:var(--paper)}
+.house .houseTools button{font-size:14px;padding-inline:2px;min-width:0}
+.house .shopSearch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+.house .shopSearch :is(input,select){box-sizing:border-box;width:100%;min-width:0;min-height:42px;margin:0;padding:6px 9px;font-size:16px;border-radius:12px;color:inherit;background:transparent;border:1px solid #a4987780}
+.house .shopSearch select{font-size:14px;background:var(--paper)}
+.house .shopChips{display:flex;align-items:center;gap:3px}
+.house .shopChips button{margin:0;padding:5px;min-height:38px;font-size:13px;flex:auto}
+.house .shopChips [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.house .catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.house .catalog h3{grid-column:1/-1}
+.house .catalog button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;margin:0;font-size:13px;line-height:1.1;padding:6px 3px;background:#b88f4f15;color:inherit;border:1px solid #b88f4f2b}
+.house .catalog small{font-size:13px;font-weight:bold}
+.house .catalog .model{scale:1;margin-bottom:7px}
+.house .setList{display:grid;gap:6px}
+.house .setCard{margin:0;text-align:left;display:grid;grid-template-columns:60px auto;align-items:center;column-gap:10px;background:#b48b4917;color:inherit;border:1px solid #bb94573d;border-radius:15px;padding:6px 12px}
+.house .setCard span{grid-row:span 2}
+.house .setCard small{opacity:.85}
+.house .setCard strong{font-size:16px}
+.house .saveLook{width:100%;margin:8px 0}
+.house .bill{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.house .bill>div{display:flex;align-items:center;font-size:13px;text-align:left}
+.house .bill .model{flex:none;scale:.72}
+.house .waterChoices h3{display:none}
+.house .waterChoices{margin:6px 0}
+.house .waterChoices button{min-height:37px}
+.house details{padding:2px}
+.house summary{min-height:36px;line-height:24px}
+.house:has(.setList) .houseFrame,.house:has(.shopSearch) .houseFrame{width:min(100%,49dvh)}
+.house .rooms:has(button:only-child){display:none}
+.house .overview .areaLabel span{white-space:nowrap}
+.red :is(.setCard,.bill,.storedDesign) .model{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+@media(max-width:360px){.house .houseTools button,.house .shopChips button{font-size:12px}.house .shopSearch input{padding-inline:6px}}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -2603,6 +2637,7 @@ async function checkProgress(data){
   requireSave(whole(s.stage,rooms.length-1)&&whole(s.skin,3)&&listOf(s.enabled,flag)&&s.enabled.length<=names.length&&s.enabled.some(Boolean))
   requireSave(listOf(s.owned,x=>x===null||whole(x,shop.length-1))&&s.owned.length<=rooms.length*30)
   const checks={
+    savedLooks:v=>validLooks(v,s.stage),previousLooks:v=>validLooks(v,s.stage),
     water:v=>whole(v,waters.length-1),
     finishes:v=>listOf(v,x=>x===null||whole(x,finishes.length-1))&&v.length<=rooms.length*30,
     storedFinishes:v=>listOf(v,x=>whole(x,finishes.length-1),s.storage?.length??0),
@@ -3225,7 +3260,10 @@ const gardenCollections=[
  ['Sculpture studio','#94465f','#e0a780','Gallery trio','Moon mirror','Paper fan','Carved sun','Stone cat','Crane figure','Clay urn','Orb lamp','Marble arch','Gallery bench','Cat totem','Stone lantern'],
  ['Climbing grove','#376c79','#efab51','Sky steps','Rope bridge','Window perch','Climbing hoop','Feather wand','Bell ball','Treat tower','Toy mouse','Spiral climber','Agility ring','Hideaway cube','Rope swing'],
  ['Fern pavilion','#467749','#db8385','Orchid basket','Fern ledge','Butterfly art','Garden trellis','Jade plant','Rose pot','Aloe','Dwarf pine','Palm tree','Flower cart','Bamboo stand','Garden arch'],
- ['Nap terrace','#6b528a','#ecae84','String lights','Cloud shelf','Kite mobile','Star wreath','Tea lantern','Windmill','Birdhouse','Shell statue','Porch swing','Canopy bed','Deck chair','Shade parasol']
+ ['Nap terrace','#6b528a','#ecae84','String lights','Cloud shelf','Kite mobile','Star wreath','Tea lantern','Windmill','Birdhouse','Shell statue','Porch swing','Canopy bed','Deck chair','Shade parasol'],
+ ['Tea house','#b4553e','#f4ba71','Tea scroll','Bamboo shades','Folded fan','Paper cranes','Matcha set','Rice cakes','Lucky cat','Peony bowl','Low tea table','Floor pillows','Shoji screen','Paper lantern'],
+ ['Cloud club','#457990','#e9a9ad','Paw hooks','Step shelf','Sky hammock','Plush moon','Ribbon wand','Treat puzzle','Bubble lamp','Cat grass','Cat wheel','Cloud couch','Play tunnel','Rocket den'],
+ ['Wild garden','#417669','#eea75a','Wall planter','Sunburst','Vine garland','Bee hotel','Mini fern','Butterfly dome','Pebble stack','Poppy vase','Lemon tree','Garden swing','Fox sculpture','Lily pool']
 ]
 function gardenObject(id,finish){
   const group=Math.floor((id-60)/12)
@@ -3254,67 +3292,103 @@ function gardenObject(id,finish){
   const kite=path('M50 5 81 29 50 64 18 29Z')+path('M50 5 50 64 18 29Z',h)
   const wheel=dot(50,43,36,c)+dot(50,43,27,pale)+dot(50,43,17,h)
   const art=[
-    line('M25 51 50 4 75 51')+plant+pot+line('M17 40V69M82 40V82',leaf,5),
-    shelf+repeat(3,j=>small(6+j*29,19-j*5,.34,plant+pot)),
-    line('M6 11H94M29 11V45M69 11V32')+dot(29,57,22,c)+dot(69,43,18)+dot(24,52,10,h),
-    path('M11 5H89V80H11Z')+dot(50,48,24)+path('M50 25 56 9 77 14Z',leaf),
-    trunk+leaves+small(12,21,.76,pot),
-    dot(23,44,17)+dot(50,34,20)+dot(75,44,16)+path('M5 43H95L75 79H25Z')+line('M10 50H90',pale),
-    line('M50 64V5M49 39H24V18M50 44H74V25',leaf,14)+pot,
-    dot(74,61,18,c)+dot(74,61,11,pale)+plant+blooms+pot,
-    legs+path('M3 34 55 13 98 34 41 58Z',h)+path('M3 34 41 58 98 34V43L41 68 3 43Z'),
-    legs+line('M20 54V6H76V43',c,9)+line('M39 11V43M58 11V43',h,6)+seat,
-    path('M16 4H84V85H16Z',w)+path('M21 10H79V48H21Z',pale)+dot(38,32,12)+dot(63,32,11,c)+path('M20 52H80V81H20Z')+dot(50,67,4),
-    trunk+leaves+repeat(5,j=>dot(24+j*12,26+j%2*14,4)),
-    repeat(3,j=>small(3+j*31,9+j%2*16,.32,path('M4 0H96V110H4Z',w)+path('M12 9H88V100H12Z',pale)+kite)),
-    wheel+dot(59,33,20,c),
-    path('M50 75 2 35 24 12 50 5 76 12 98 35Z')+line('M24 12 50 75 76 12M50 75V5',h,5),
-    rays(12,'M42 19 50 0 58 19Z')+dot(50,43,25),
-    cat,
-    path('M4 26 45 47 79 10 70 55 39 73Z')+path('M39 73 16 6 70 55Z',h)+line('M69 52 84 27H96',c),
-    path('M31 5H69L60 29 87 57 69 85H31L13 57 40 29Z')+path('M31 5 40 29 13 57 44 68 63 29Z',h),
-    line('M21 80H79M50 80V39',w,8)+bulb,
-    arch+line('M4 83H28M72 83H96',w,7),
-    legs+seat,
-    small(21,0,.58,cat)+small(20,37,.6,cat),
-    lamp+path('M3 29 50 2 97 29Z')+path('M10 85 28 67H72L90 85Z',w),
-    repeat(3,j=>small(2+27*j,50-j*21,.45,shelf)),
-    line('M4 7Q50 47 96 7M4 43Q50 83 96 43')+repeat(7,j=>line('M'+(6+j*14)+' '+(9+6*(3-Math.abs(j-3)))+'v38',j%2?c:h,8)),
-    line('M12 8 30 72M88 8 70 72')+seat,
-    line('M50 3V20')+dot(50,52,32,c)+dot(50,52,24,pale)+dot(50,52,20,h),
-    line('M18 85 67 28',w,6)+path('M50 49 49 19 85 3 80 31Z')+path('M50 49 85 3 80 31Z',h),
-    wheel+line('M21 43H79M50 13V73',c,5),
-    pot+line('M50 48V7',w,7)+dot(50,17,14),
-    dot(30,32,12)+dot(56,27,12)+path('M4 59 32 27 62 30 78 67Z')+dot(30,44,4,dark)+line('M71 60Q97 65 89 30'),
-    line('M50 85V7',w,10)+repeat(4,j=>line('M'+(j%2?44:12)+' '+(12+j*21)+'h43',j%2?h:c,9)),
-    legs+line('M50 68a31 31 0 1 0 -.1 0',c,10)+line('M8 84H92',w,5),
-    path('M10 21 61 6 90 21V74L28 86 10 73Z')+path('M10 21 61 6 90 21 32 36Z',h)+dot(56,56,19,dark),
-    arch+line('M27 22V66M73 22V66')+line('M22 67H78',h,10),
-    line('M20 51 50 4 80 51')+plant+blooms+pot,
-    shelf+small(10,-5,.8,plant),
-    path('M50 36Q0 -15 10 40L33 49Q12 84 50 66Q89 84 67 49L90 40Q100 -15 50 36Z')+dot(28,32,9)+dot(72,32,9),
-    line('M15 4V85M50 4V85M85 4V85M3 21H97M3 62H97')+plant,
-    small(9,12,.79,leaves)+pot,
-    blooms+pot,
-    plant+pot,
-    trunk+path('M50 0 15 34H30L6 55H94L70 34H85Z',leaf)+small(12,17,.76,pot),
-    trunk+plant+small(8,-4,.85,plant),
-    plant+blooms+seat+dot(25,74,12,w)+dot(74,74,12,w),
-    stems+plant+line('M8 76H94',c,14),
-    arch+small(9,1,.82,blooms),
-    line('M3 10Q50 73 97 10')+repeat(5,j=>dot(10+20*j,26+13*(2-Math.abs(j-2)),8,j%2?c:h)),
-    shelf+dot(29,48,15,h)+dot(50,40,23,h)+dot(72,48,16,h),
-    kite+line('M50 60Q38 72 59 84',w),
-    rays(8,'M42 16 50 1 58 16 50 28Z'),
-    lamp,
-    line('M50 84V40',w,7)+rays(4,'M50 43 41 3 66 13Z')+dot(50,43,7),
-    path('M18 31H82V82H18Z')+path('M5 36 50 1 95 36Z',h)+dot(50,50,13,dark),
-    rays(9,'M50 43 36 10 53 5Z')+dot(50,43,12,pale),
-    arch+line('M26 18V54M74 18V54')+seat,
-    legs+seat+line('M13 57V9H87V50',w)+path('M5 9H95L76 36 50 19 24 36Z'),
-    legs+line('M17 12 61 64M9 84 85 32',w,8)+path('M12 9H43L78 56H44Z')+path('M12 9H43L54 28H23Z',h),
-    line('M50 84V8',w,6)+path('M3 43 50 4 97 43Z')+path('M25 43 50 4 73 43Z',h)
-  ][id-60]
+    ()=>line('M25 51 50 4 75 51')+plant+pot+line('M17 40V69M82 40V82',leaf,5),
+    ()=>shelf+repeat(3,j=>small(6+j*29,19-j*5,.34,plant+pot)),
+    ()=>line('M6 11H94M29 11V45M69 11V32')+dot(29,57,22,c)+dot(69,43,18)+dot(24,52,10,h),
+    ()=>path('M11 5H89V80H11Z')+dot(50,48,24)+path('M50 25 56 9 77 14Z',leaf),
+    ()=>trunk+leaves+small(12,21,.76,pot),
+    ()=>dot(23,44,17)+dot(50,34,20)+dot(75,44,16)+path('M5 43H95L75 79H25Z')+line('M10 50H90',pale),
+    ()=>line('M50 64V5M49 39H24V18M50 44H74V25',leaf,14)+pot,
+    ()=>dot(74,61,18,c)+dot(74,61,11,pale)+plant+blooms+pot,
+    ()=>legs+path('M3 34 55 13 98 34 41 58Z',h)+path('M3 34 41 58 98 34V43L41 68 3 43Z'),
+    ()=>legs+line('M20 54V6H76V43',c,9)+line('M39 11V43M58 11V43',h,6)+seat,
+    ()=>path('M16 4H84V85H16Z',w)+path('M21 10H79V48H21Z',pale)+dot(38,32,12)+dot(63,32,11,c)+path('M20 52H80V81H20Z')+dot(50,67,4),
+    ()=>trunk+leaves+repeat(5,j=>dot(24+j*12,26+j%2*14,4)),
+    ()=>repeat(3,j=>small(3+j*31,9+j%2*16,.32,path('M4 0H96V110H4Z',w)+path('M12 9H88V100H12Z',pale)+kite)),
+    ()=>wheel+dot(59,33,20,c),
+    ()=>path('M50 75 2 35 24 12 50 5 76 12 98 35Z')+line('M24 12 50 75 76 12M50 75V5',h,5),
+    ()=>rays(12,'M42 19 50 0 58 19Z')+dot(50,43,25),
+    ()=>cat,
+    ()=>path('M4 26 45 47 79 10 70 55 39 73Z')+path('M39 73 16 6 70 55Z',h)+line('M69 52 84 27H96',c),
+    ()=>path('M31 5H69L60 29 87 57 69 85H31L13 57 40 29Z')+path('M31 5 40 29 13 57 44 68 63 29Z',h),
+    ()=>line('M21 80H79M50 80V39',w,8)+bulb,
+    ()=>arch+line('M4 83H28M72 83H96',w,7),
+    ()=>legs+seat,
+    ()=>small(21,0,.58,cat)+small(20,37,.6,cat),
+    ()=>lamp+path('M3 29 50 2 97 29Z')+path('M10 85 28 67H72L90 85Z',w),
+    ()=>repeat(3,j=>small(2+27*j,50-j*21,.45,shelf)),
+    ()=>line('M4 7Q50 47 96 7M4 43Q50 83 96 43')+repeat(7,j=>line('M'+(6+j*14)+' '+(9+6*(3-Math.abs(j-3)))+'v38',j%2?c:h,8)),
+    ()=>line('M12 8 30 72M88 8 70 72')+seat,
+    ()=>line('M50 3V20')+dot(50,52,32,c)+dot(50,52,24,pale)+dot(50,52,20,h),
+    ()=>line('M18 85 67 28',w,6)+path('M50 49 49 19 85 3 80 31Z')+path('M50 49 85 3 80 31Z',h),
+    ()=>wheel+line('M21 43H79M50 13V73',c,5),
+    ()=>pot+line('M50 48V7',w,7)+dot(50,17,14),
+    ()=>dot(30,32,12)+dot(56,27,12)+path('M4 59 32 27 62 30 78 67Z')+dot(30,44,4,dark)+line('M71 60Q97 65 89 30'),
+    ()=>line('M50 85V7',w,10)+repeat(4,j=>line('M'+(j%2?44:12)+' '+(12+j*21)+'h43',j%2?h:c,9)),
+    ()=>legs+line('M50 68a31 31 0 1 0 -.1 0',c,10)+line('M8 84H92',w,5),
+    ()=>path('M10 21 61 6 90 21V74L28 86 10 73Z')+path('M10 21 61 6 90 21 32 36Z',h)+dot(56,56,19,dark),
+    ()=>arch+line('M27 22V66M73 22V66')+line('M22 67H78',h,10),
+    ()=>line('M20 51 50 4 80 51')+plant+blooms+pot,
+    ()=>shelf+small(10,-5,.8,plant),
+    ()=>path('M50 36Q0 -15 10 40L33 49Q12 84 50 66Q89 84 67 49L90 40Q100 -15 50 36Z')+dot(28,32,9)+dot(72,32,9),
+    ()=>line('M15 4V85M50 4V85M85 4V85M3 21H97M3 62H97')+plant,
+    ()=>small(9,12,.79,leaves)+pot,
+    ()=>blooms+pot,
+    ()=>plant+pot,
+    ()=>trunk+path('M50 0 15 34H30L6 55H94L70 34H85Z',leaf)+small(12,17,.76,pot),
+    ()=>trunk+plant+small(8,-4,.85,plant),
+    ()=>plant+blooms+seat+dot(25,74,12,w)+dot(74,74,12,w),
+    ()=>stems+plant+line('M8 76H94',c,14),
+    ()=>arch+small(9,1,.82,blooms),
+    ()=>line('M3 10Q50 73 97 10')+repeat(5,j=>dot(10+20*j,26+13*(2-Math.abs(j-2)),8,j%2?c:h)),
+    ()=>shelf+dot(29,48,15,h)+dot(50,40,23,h)+dot(72,48,16,h),
+    ()=>kite+line('M50 60Q38 72 59 84',w),
+    ()=>rays(8,'M42 16 50 1 58 16 50 28Z'),
+    ()=>lamp,
+    ()=>line('M50 84V40',w,7)+rays(4,'M50 43 41 3 66 13Z')+dot(50,43,7),
+    ()=>path('M18 31H82V82H18Z')+path('M5 36 50 1 95 36Z',h)+dot(50,50,13,dark),
+    ()=>rays(9,'M50 43 36 10 53 5Z')+dot(50,43,12,pale),
+    ()=>arch+line('M26 18V54M74 18V54')+seat,
+    ()=>legs+seat+line('M13 57V9H87V50',w)+path('M5 9H95L76 36 50 19 24 36Z'),
+    ()=>legs+line('M17 12 61 64M9 84 85 32',w,8)+path('M12 9H43L78 56H44Z')+path('M12 9H43L54 28H23Z',h),
+    ()=>line('M50 84V8',w,6)+path('M3 43 50 4 97 43Z')+path('M25 43 50 4 73 43Z',h),
+    ()=>path('M22 8H78V81H22Z',pale)+line('M15 8H85M15 81H85',w,7)+small(24,19,.52,plant)+dot(58,27,8),
+    ()=>repeat(8,j=>line('M12 '+(9+j*9)+'H88',j%2?h:w,7))+line('M23 4V86M76 4V86',c,3),
+    ()=>path('M50 77 7 46 13 24 31 12 57 9 82 20 94 46Z',h)+path('M50 77 13 24 31 12ZM50 77 57 9 82 20Z')+dot(50,72,6,w),
+    ()=>line('M15 7H85M25 7V42M52 7V23M78 7V55')+repeat(3,j=>small(5+j*26,[27,12,40][j],.45,path('M0 12 44 46 98 6 58 83Z',j%2?c:h)+path('M44 46 25 4 63 62Z',pale))),
+    ()=>path('M2 59 66 41 99 57 37 81Z',w)+dot(37,41,24,c)+path('M20 42 3 28 10 51 24 57Z')+line('M20 21H54',h,6)+dot(73,55,12,pale)+dot(73,53,8,leaf),
+    ()=>path('M5 53H95L75 76H25Z')+dot(26,48,16,pale)+dot(52,45,17,h)+dot(77,48,15,pale)+dot(48,22,16,'#e5989b'),
+    ()=>small(0,10,.87,cat)+dot(78,24,12,h)+line('M78 24V61',h,12)+dot(45,62,10,h),
+    ()=>plant+blooms+path('M8 44H92L74 77H27Z')+path('M8 44H92L27 77Z',h),
+    ()=>line('M18 44V73M81 44V73',w,10)+seat+small(24,2,.48,lamp),
+    ()=>repeat(3,j=>small(j%2?6:17,30-j*17,.85,path('M3 37 58 15 97 37 47 63Z',j%2?c:h)+path('M3 37 47 49 97 37 47 63Z',w))),
+    ()=>path('M7 16 35 6 64 16 93 6V78L64 87 35 78 7 87Z',pale)+line('M7 14V87M35 6V78M64 16V87M93 6V78M7 42 35 32 64 42 93 32M7 67 35 57 64 67 93 57',w,4),
+    ()=>line('M49 5V82M21 83H78',w,5)+path('M21 15H79L86 34 79 65H21L14 34Z',h)+path('M21 15 46 34 21 65 14 34Z',pale)+line('M20 14H80M20 65H80',c,6),
+    ()=>line('M7 47H93',w,11)+repeat(3,j=>small(j*30,18,.4,dot(50,55,25,c)+dot(22,24,12)+dot(50,14,12)+dot(78,24,12))),
+    ()=>path('M5 72H33V46H62V18H96V30H73V57H45V84H5Z')+line('M62 17H97M5 71H35',h,5),
+    ()=>line('M12 9V42M88 9V42',w,6)+path('M5 32Q50 65 95 32Q49 126 5 32Z')+path('M5 32Q50 65 95 32Q49 95 5 32Z',h),
+    ()=>path('M64 4A40 40 0 1 0 91 62Q27 73 64 4Z')+dot(71,33,11),
+    ()=>line('M17 83 64 10Q97 12 83 47',c,6)+path('M83 44 65 61 74 83 92 66Z',h),
+    ()=>wheel+repeat(5,j=>turn(j*72,dot(50,26,7,w))),
+    ()=>line('M20 82H80M50 82V51',w,7)+small(8,4,.8,bulb)+dot(80,21,12,c)+dot(17,34,9,h),
+    ()=>repeat(9,j=>path('M'+(19+j*7)+' 61l'+(j-4)*3+' -'+(32+j%3*11)+' 10 41Z',j%2?leaf:c))+pot,
+    ()=>line('M8 84H92',w,8)+dot(50,41,39,c)+dot(50,41,32,h)+dot(50,41,26,pale)+small(29,31,.42,cat),
+    ()=>legs+dot(22,35,18,c)+dot(50,26,24,c)+dot(78,35,18,c)+seat+dot(18,48,10,h)+dot(81,48,10,h),
+    ()=>path('M8 45 60 10 84 19 98 48 45 85Z')+dot(34,55,30,h)+dot(34,55,22,dark)+line('M53 18Q80 22 83 56',pale,4),
+    ()=>path('M28 55 9 82H91L72 55Z',h)+path('M24 78Q19 25 50 3Q81 25 76 78Z')+dot(50,52,17,pale)+dot(50,52,13,dark),
+    ()=>repeat(3,j=>small(4+j*29,10+j%2*18,.4,plant+pot))+shelf,
+    ()=>rays(16,'M45 25 50 0 55 25Z')+dot(50,43,21,h)+dot(50,43,14,pale),
+    ()=>line('M2 18Q50 72 98 18',leaf)+repeat(7,j=>small(j*13,18+8*(3-Math.abs(j-3)),.23,plant)),
+    ()=>path('M13 31 50 4 87 31V82H13Z',w)+repeat(9,j=>dot(28+j%3*22,33+Math.floor(j/3)*18,8,h)+dot(28+j%3*22,33+Math.floor(j/3)*18,4,dark)),
+    ()=>repeat(5,j=>small(10+j*12,12+j%2*12,.35,plant))+pot,
+    ()=>arch+line('M8 79H92',w,8)+dot(36,40,12,c)+dot(63,40,12,h)+dot(42,56,8,h)+dot(58,56,8,c)+line('M50 28V60',dark),
+    ()=>repeat(4,j=>path('M'+(10+j*6)+' '+(73-j*17)+'l9 -12h'+(58-j*12)+'l9 12 -12 5H'+(20+j*6)+'Z',j%2?c:h)),
+    ()=>line('M49 58 17 20M48 56 77 29M49 61V12',leaf,4)+blooms+path('M32 44H68L77 76 50 85 23 76Z'),
+    ()=>trunk+leaves+repeat(6,j=>dot(21+j*11,23+j%3*9,6,'#ffdb5d'))+small(15,24,.7,pot),
+    ()=>arch+line('M27 19V61M73 19V61',w)+small(11,19,.78,seat)+small(14,0,.72,blooms),
+    ()=>path('M5 10 45 23 90 6 77 45 53 82 19 45Z',h)+path('M5 10 50 44 90 6 77 45 53 82 19 45Z')+path('M19 45 53 59 77 45 53 82Z',pale)+dot(53,65,6,dark)+dot(34,41,4,dark)+dot(66,41,4,dark),
+    ()=>path('M4 46 28 19 73 19 96 46 80 75H20Z',w)+path('M4 46 28 19 73 19 96 46 73 63H27Z')+dot(34,40,16,leaf)+dot(55,35,11,h)+dot(70,49,8,pale)
+  ][id-60]()
   return '<svg viewBox="0 0 100 90" aria-hidden="true">'+art+'</svg>'
 }
 </script><script>// Coordinates are measured in hundredths of the room width. The room is 100 × 80.
@@ -3474,6 +3548,7 @@ function dropItem(r,point){
 function drawRoom(room,r,fold){
   room.innerHTML=roomScene(r)
   room.style.setProperty('--rug',['#c96e55','#317d7f','#dca141'][state.rug[r]])
+  if(setupPreview&&r===state.room&&!setupPreview.before)return drawSetup(room)
   const point=e=>{
     const box=room.getBoundingClientRect()
     return [100*(e.clientX-box.left)/box.width,80*(e.clientY-box.top)/box.height]
@@ -3517,6 +3592,278 @@ function drawRoom(room,r,fold){
     arrange(marker,moving.id,initialSpot(r,moving.slot,moving.id))
     room.append(marker)
   }
+}
+</script><script>// Each layout stores design, finish and foot position only. It never grants inventory.
+let setupPreview=null
+const setNames=[
+  ['Bedtime stories','Tea for two','Window garden'],
+  ['Morning studio','Cloud lounge','Lemon light'],
+  ['Koi garden','Agility park','Garden party'],
+  ['Kitten care','Quiet den','Forest retreat'],
+  ['Sunday brunch','Matcha break','Orchard table'],
+  ['Sculpture walk','Crane gallery','Still life'],
+  ['Adventure trail','Kitten gym','Jungle run'],
+  ['Flower market','Tea garden','Orchid walk'],
+  ['Golden hour','Stargazing','Lantern picnic']
+]
+// Four anchors along the wall and desk, followed by freestanding pieces.
+const roomPlans=[
+ [[12,16,17,20,21],[120,122,124,126,128,129,21],[145,146,148,151,152,154,20]],
+ [[24,28,31,32,35],[132,134,136,138,140,141,35],[145,25,148,31,152,33,131]],
+ [[36,40,43,44,46],[84,85,88,89,92,93,142],[108,146,112,101,153,119,105]],
+ [[48,52,55,56,57],[135,51,138,139,141,143,59],[144,146,55,150,152,154,57]],
+ [[60,64,65,68,69],[120,61,124,125,128,129,70],[145,63,65,67,71,68,152]],
+ [[72,76,78,80,82],[123,74,77,126,130,81,131],[144,75,150,78,154,80,152]],
+ [[84,88,89,92,95],[133,134,136,137,140,142,94],[146,85,148,139,106,92,107]],
+ [[96,100,101,104,105],[120,97,124,127,128,129,153],[144,99,101,103,107,152,155]],
+ [[108,112,114,116,119],[135,110,138,112,141,117,143],[121,108,124,125,131,118,128]]
+]
+function roomPieces(r){
+  return roomSlots(r).filter(i=>state.owned[i]!=null).map(i=>[state.owned[i],state.finishes[i]??0,...state.positions[i]])
+}
+function preset(r,n){
+  const ids=roomPlans[r][n]
+  const coords=[
+    [[65,26],[61,33],[81,41],[21,56],[76,60]],
+    [[62,25],[84,34],[61,33],[81,41],[24,58],[75,61],[39,49]],
+    [[40,27],[74,30],[67,35],[85,42],[18,57],[76,60],[39,48]]
+  ][n]
+  const finish=[0,r%5+1,5][n]
+  return ids.map((id,i)=>{
+    const point=r===2&&i===6?[46,71]:coords[i]
+    return [id,i%2?0:finish,...placePoint(id,...point)]
+  })
+}
+function planSetup(r,items){
+  const pool=state.storage.map((id,i)=>[id,state.storedFinishes[i]??0])
+  pool.push(...roomPieces(r).map(([id,finish])=>[id,finish]))
+  let cost=0
+  const missing=[]
+  for(const [id,finish] of items){
+    let index=pool.findIndex(([a,b])=>a===id&&b===finish)
+    if(index<0)index=pool.findIndex(([a])=>a===id)
+    if(index<0){cost+=prices[id];missing.push(id)}
+    else pool.splice(index,1)
+  }
+  return {cost,pool,missing}
+}
+// Spread existing pieces out without buying anything or using the center of the pond.
+function tidyRoom(r){
+  const anchors={
+    Wall:[[63,25],[84,33],[41,25],[13,41],[28,31],[70,40]],
+    Small:[[61,33],[74,38],[87,43],[34,65],[65,67]],
+    Floor:[[19,57],[78,60],[38,48],[57,69],[31,62]]
+  }
+  const used=r===2&&state.water!==3?[[50,57]]:[]
+  return roomPieces(r).sort((a,b)=>Number(surfaceFor(a[0])==='Small')-Number(surfaceFor(b[0])==='Small')).map(([id,finish])=>{
+    const zone=surfaceFor(id)
+    const options=anchors[zone].concat(range(90).map(i=>[11+i*17%78,15+i*13%60]))
+    const points=options.map(pt=>placePoint(id,...pt))
+    const gap=([x,y])=>Math.min(...used.map(([a,b])=>Math.hypot(x-a,y-b)))
+    const pt=points.find(p=>gap(p)>=(zone==='Floor'?18:12))||points.sort((a,b)=>gap(b)-gap(a))[0]
+    used.push(pt)
+    return [id,finish,...pt]
+  })
+}
+function roomSetups(r){
+  const layouts=setupPreview?[]:setNames[r].map((name,i)=>({name,items:preset(r,i)}))
+  if(!setupPreview&&roomPieces(r).length)layouts.unshift({name:'Tidy this room',items:tidyRoom(r)})
+  for(const [key,name] of [['savedLooks','My saved setup'],['previousLooks','Previous setup']]){
+    const items=state[key]?.[r]
+    if(items)layouts.unshift({name,items})
+  }
+  if(!setupPreview){
+    const list=document.createElement('div')
+    list.className='setList'
+    const note=document.createElement('p')
+    note.textContent='Preview a whole room. Pay only for missing pieces.'
+    panel.append(note,list)
+    for(const layout of layouts){
+      const {cost}=planSetup(r,layout.items)
+      const card=button('',()=>{
+        setupPreview=layout
+        focusRoom(r)
+        sanctuary()
+      },'setCard')
+      const title=document.createElement('strong')
+      title.textContent=layout.name
+      const tag=document.createElement('small')
+      tag.textContent=layout.items.length+' items · '+(cost?'◆ '+cost:'Free')
+      const sample=layout.items.at(-1)
+      if(sample)card.append(furniture(sample[0],false,sample[1]))
+      else card.append(document.createElement('span'))
+      card.append(title,tag)
+      list.append(card)
+    }
+    const saved=state.savedLooks?.[r]
+    const keep=button(saved?'Update saved setup':'Save current setup',()=>{
+      state.savedLooks??={}
+      state.savedLooks[r]=roomPieces(r)
+      save()
+      sanctuary()
+      say('Saved this arrangement in '+rooms[r])
+    },'saveLook')
+    keep.disabled=!roomPieces(r).length
+    panel.append(keep)
+    return
+  }
+  const draft=setupPreview
+  const {cost,missing,pool}=planSetup(r,draft.items)
+  const title=document.createElement('h3')
+  title.textContent=draft.before?'Current room':draft.name
+  const info=document.createElement('p')
+  info.textContent=(state.credits<cost?'Need '+(cost-state.credits)+' more credits. ':missing.length+' new · '+(draft.items.length-missing.length)+' reused. ')+'Unused pieces go to storage.'
+  const actions=document.createElement('div')
+  actions.className='sampleActions'
+  const apply=button(cost?'Buy ◆ '+cost:'Apply setup',()=>{
+    if(setupPreview!==draft||draft.before)return
+    purchase(cost,()=>{
+      state.previousLooks??={}
+      state.previousLooks[r]=roomPieces(r)
+      state.storage=pool.map(a=>a[0])
+      state.storedFinishes=pool.map(a=>a[1])
+      roomSlots(r).forEach((slot,index)=>{
+        const piece=draft.items[index]
+        state.owned[slot]=piece?.[0]??null
+        state.finishes[slot]=piece?.[1]??0
+        state.positions[slot]=piece?piece.slice(2):null
+      })
+      setupPreview=null
+      focusRoom(r)
+    },roomSlots(r)[0])
+  },'primary')
+  apply.disabled=cost>state.credits||draft.before
+  actions.append(button('Cancel',()=>{setupPreview=null;sanctuary()}),
+    button(draft.before?'Preview':'Before',()=>{draft.before=!draft.before;sanctuary()}),apply)
+  panel.append(title,actions,info)
+  const bill=document.createElement('div')
+  bill.className='bill'
+  const needed=missing.slice()
+  for(const [id,finish] of draft.items){
+    const i=needed.indexOf(id)
+    const row=document.createElement('div')
+    row.append(furniture(id,false,finish),shop[id]+(i<0?' · Owned':' · ◆ '+prices[id]))
+    if(i>=0)needed.splice(i,1)
+    bill.append(row)
+  }
+  panel.append(bill)
+  dialog.scrollTop=0
+}
+function drawSetup(room){
+  for(const [id,finish,x,y] of setupPreview.items){
+    const sample=document.createElement('span')
+    sample.className='slot prop'
+    sample.append(furniture(id,false,finish))
+    arrange(sample,id,[x,y])
+    room.append(sample)
+  }
+}
+function validLooks(value,stage){
+  return value&&typeof value==='object'&&!Array.isArray(value)&&Object.entries(value).every(([r,items])=>
+    /^[0-8]$/.test(r)&&Number(r)<=stage&&Array.isArray(items)&&items.length<=30&&items.every(piece=>
+      Array.isArray(piece)&&piece.length===4&&whole(piece[0],shop.length-1)&&whole(piece[1],finishes.length-1)&&
+      Number.isFinite(piece[2])&&piece[2]>=0&&piece[2]<=100&&Number.isFinite(piece[3])&&piece[3]>=0&&piece[3]<=80))
+}
+
+let shopFilters={}
+function furnitureShop(r){
+  const prefs=shopFilters[r]??={group:'all',query:'',zone:'All'}
+  const stock=document.createElement('details')
+  const placed=roomSlots(r).filter(i=>state.owned[i]!=null)
+  const summary=document.createElement('summary')
+  summary.textContent='In room '+placed.length+'/30 · Storage '+state.storage.length
+  stock.append(summary)
+  const section=(name,ids)=>{
+    if(!ids.length)return
+    const h=document.createElement('h3')
+    h.textContent=name
+    stock.append(h)
+  }
+  section('Move or style',placed)
+  for(const slot of placed){
+    const id=state.owned[slot]
+    const b=button(shop[id],()=>{
+      moving={slot,id};focusRoom(r);sanctuary();dialog.scrollTop=0
+    },'storedDesign')
+    b.prepend(furniture(id,false,state.finishes[slot]))
+    stock.append(b)
+  }
+  section('Place from storage',state.storage)
+  state.storage.forEach((id,storage)=>{
+    const finish=state.storedFinishes[storage]??0
+    const b=button(shop[id]+(finish?' · '+finishes[finish][0]:''),()=>{
+      moving={storage,id};focusRoom(r);sanctuary();dialog.scrollTop=0
+    },'storedDesign')
+    b.prepend(furniture(id,false,finish))
+    stock.append(b)
+  })
+  const tools=document.createElement('div')
+  tools.className='shopSearch'
+  const search=document.createElement('input')
+  search.type='search'
+  search.placeholder='Find furniture'
+  search.setAttribute('aria-label','Find furniture')
+  search.value=prefs.query
+  const filter=document.createElement('select')
+  filter.className='collectionFilter'
+  filter.setAttribute('aria-label','Furniture collection')
+  filter.add(new Option('All collections','all'))
+  const available=range(collections.length).filter(i=>i>=9||i<=state.stage||outside(r)&&outside(i))
+  const groups=[...new Set([r,-1,9,10,11,...available])]
+  for(const i of groups)filter.add(new Option(i<0?'Every room':collections[i][0],i))
+  filter.value=prefs.group
+  tools.append(search,filter)
+  const chips=document.createElement('div')
+  chips.className='shopChips'
+  const catalog=document.createElement('div')
+  catalog.className='catalog'
+  const names=['All','Wall','Desk','Floor','Affordable']
+  for(const name of names)chips.append(button(name,()=>{
+    prefs.zone=name
+    draw()
+  }))
+  function draw(){
+    catalog.replaceChildren()
+    Array.from(chips.children).forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===prefs.zone)))
+    const query=prefs.query.toLowerCase().trim()
+    for(const g of groups){
+      if(prefs.group!=='all'&&Number(prefs.group)!==g)continue
+      const title=g<0?'Every room':collections[g][0]
+      const ids=range(12).map(i=>12+g*12+i).filter(id=>{
+        const zone=surfaceFor(id)
+        if(prefs.zone==='Desk'&&zone!=='Small'||prefs.zone==='Floor'&&zone==='Wall'||prefs.zone==='Wall'&&zone!=='Wall')return false
+        if(prefs.zone==='Affordable'&&prices[id]>state.credits&&!state.storage.includes(id))return false
+        return (shop[id]+' '+title).toLowerCase().includes(query)
+      })
+      if(!ids.length)continue
+      const heading=document.createElement('h3')
+      heading.textContent=title
+      catalog.append(heading)
+      for(const id of ids){
+        const label=shop[id],stored=state.storage.indexOf(id)
+        const b=button(label,()=>beginPreview(id))
+        const tag=document.createElement('small')
+        tag.textContent=stored>=0?'In storage':'◆ '+prices[id]
+        b.setAttribute('aria-label',label+(stored>=0?' · In storage':' ◆ '+prices[id]))
+        b.prepend(furniture(id,false,state.storedFinishes[stored]))
+        b.append(tag)
+        catalog.append(b)
+      }
+    }
+    if(!catalog.childElementCount){
+      const clear=button('Clear filters',()=>{
+        search.value=prefs.query=''
+        filter.value=prefs.group='all'
+        prefs.zone='All'
+        draw()
+      })
+      catalog.append('No matching items. ',clear)
+    }
+  }
+  filter.onchange=()=>{prefs.group=filter.value;draw()}
+  search.oninput=()=>{prefs.query=search.value;draw()}
+  draw()
+  panel.append(stock,tools,chips,catalog)
 }
 </script><script>const rooms=['Little room','Sunroom','Catio','Sanctuary','Kitchen','Gallery','Climbing grove','Pavilion','Terrace']
 const residents=['Meowigami','Mochi','Sora','Pip','Maple','Nori','Cloud']
@@ -3637,6 +3984,7 @@ function focusRoom(i){
   viewpoint={scale:3,x:-plots[i][0],y:-plots[i][1]}
 }
 function houseView(fold){
+  const previewing=decorPreview||setupPreview
   const frame=document.createElement('div')
   frame.className='houseFrame'
   const world=document.createElement('div')
@@ -3658,9 +4006,9 @@ function houseView(fold){
       b.style.animationDelay=-(j*6+i%2)+'s'
       room.append(b)
     })
-    if(moving||decorPreview)room.classList.add('placing')
+    if(moving||previewing)room.classList.add('placing')
     const cover=button(r>state.stage?name+' · Build':name,()=>{
-      if(decorPreview)return
+      if(previewing)return
       if(r>state.stage){shopPage=2;sanctuary();return say('Build '+rooms[state.stage+1]+' next')}
       focusRoom(r);save();sanctuary()
     },'areaLabel')
@@ -3685,8 +4033,8 @@ function houseView(fold){
   function paint(){
     const v=viewpoint
     for(const k of ['x','y']){
-      const cell=decorPreview?plots[state.room][k==='x'?0:1]:0
-      const span=decorPreview?v.scale/3:v.scale
+      const cell=previewing?plots[state.room][k==='x'?0:1]:0
+      const span=previewing?v.scale/3:v.scale
       v[k]=Math.min(-cell*span,Math.max(1-(cell+1)*span,v[k]))
     }
     world.style.transform='translate('+v.x*100+'%,'+v.y*100+'%) scale('+v.scale+')'
@@ -3695,13 +4043,13 @@ function houseView(fold){
     world.classList.toggle('overview',v.scale<2.25)
     world.querySelectorAll('.room').forEach((el,r)=>{
       const active=r===state.room&&v.scale>=2.25
-      el.querySelector('.areaLabel').hidden=active||!!decorPreview
-      el.querySelectorAll('.slot,.pet').forEach(b=>b.inert=!active||!!decorPreview)
+      el.querySelector('.areaLabel').hidden=active||!!previewing
+      el.querySelectorAll('.slot,.pet').forEach(b=>b.inert=!active||!!previewing)
     })
   }
   function adjust(factor,from=[.5,.5],to=from){
     const v=viewpoint
-    const s=Math.max(decorPreview?3:1,Math.min(10.5,v.scale*factor))
+    const s=Math.max(previewing?3:1,Math.min(10.5,v.scale*factor))
     v.x=to[0]-(from[0]-v.x)*s/v.scale
     v.y=to[1]-(from[1]-v.y)*s/v.scale
     v.scale=s
@@ -3771,7 +4119,7 @@ function houseView(fold){
   controls.append(button('House',()=>{viewpoint={x:0,y:0,scale:1};paint()}),button('−',()=>adjust(.8)),zoom,button('+',()=>adjust(1.25)),button('Center',()=>{focusRoom(state.room);paint()}))
   controls.children[1].setAttribute('aria-label','Zoom out')
   controls.children[3].setAttribute('aria-label','Zoom in')
-  if(decorPreview)controls.firstChild.remove()
+  if(previewing)controls.firstChild.remove()
   panel.append(controls)
   paint()
 }
@@ -3844,7 +4192,8 @@ function wardrobe(){
 function sanctuary(fold=-1){
   prepareHouse()
   if(!dialog.open||!dialog.classList.contains('house')){
-    decorPreview=null
+    setupPreview=decorPreview=null
+    shopFilters={}
     focusRoom(state.room)
     shopPage=0
     chosenCat=0
@@ -3858,7 +4207,7 @@ function sanctuary(fold=-1){
   rooms.slice(0,state.stage+1).forEach((label,i)=>tabs.append(button(label,()=>{
     focusRoom(i);save();sanctuary();dialog.scrollTop=0
   },current===i?'active':'')))
-  if(!decorPreview){
+  if(!decorPreview&&!setupPreview){
     if(state.stage>=4){
       const jump=document.createElement('select')
       jump.setAttribute('aria-label','Select room')
@@ -3876,6 +4225,7 @@ function sanctuary(fold=-1){
     panel.append(tabs)
   }
   houseView(fold)
+  if(setupPreview)return roomSetups(current)
   if(decorPreview){
     previewControls()
     dialog.scrollTop=0
@@ -3883,8 +4233,8 @@ function sanctuary(fold=-1){
   }
   const tip=document.createElement('p')
   tip.textContent=moving?'Tap '+(surfaceFor(moving.id)==='Wall'?'either wall':surfaceFor(moving.id)==='Small'?'the desk or floor':'the floor')+' to place '+shop[moving.id]+', or change rooms.':'Pinch to zoom · Drag furniture to move · Tap for more options'
-  panel.append(tip)
   if(moving){
+    panel.append(tip)
     if(moving.slot!=null&&roomSlots(current).includes(moving.slot)){
       panel.append(button('Style or swap',()=>beginPreview(moving.id,moving.slot),'primary'))
     }
@@ -3901,12 +4251,14 @@ function sanctuary(fold=-1){
   }
   const tools=document.createElement('div')
   tools.className='houseTools'
-  ;['Furniture','Cats','Build'].forEach((label,i)=>tools.append(button(label,()=>{
+  ;['Furniture','Cats','Build','Setups'].forEach((label,i)=>tools.append(button(label,()=>{
     shopPage=i
+    if(viewpoint.scale<2.25)focusRoom(current)
     sanctuary()
+    dialog.scrollTop=0
   },shopPage===i?'active':'')))
   panel.append(tools)
-  if(current===2&&shopPage!==1){
+  if(current===2&&[0,2].includes(shopPage)){
     const row=document.createElement('div')
     row.className='waterChoices'
     row.innerHTML='<h3>Courtyard centerpiece</h3>'
@@ -3923,7 +4275,8 @@ function sanctuary(fold=-1){
     })
     panel.append(row)
   }
-  if(shopPage===1)wardrobe()
+  if(shopPage===3)roomSetups(current)
+  else if(shopPage===1)wardrobe()
   else if(shopPage===2){
     const cost=[30,65,110,85,95,110,120,130][state.stage]
     if(cost)panel.append(button('Build '+rooms[state.stage+1]+' ◆ '+cost,()=>purchase(cost,()=>{
@@ -3940,64 +4293,7 @@ function sanctuary(fold=-1){
       })
     }
   }else{
-    if(state.storage.length){
-      const stored=document.createElement('div')
-      stored.textContent='Storage '
-      state.storage.forEach((id,storage)=>{
-        const finish=state.storedFinishes[storage]??0
-        const b=button(shop[id]+(finish?' · '+finishes[finish][0]:''),()=>{
-          moving={storage,id};focusRoom(current);sanctuary();dialog.scrollTop=0
-        },'storedDesign')
-        b.prepend(furniture(id,false,finish))
-        stored.append(b)
-      })
-      panel.append(stored)
-    }
-    const catalog=document.createElement('div')
-    catalog.className='catalog'
-    const inventory=document.createElement('details')
-    const summary=document.createElement('summary')
-    const placed=roomSlots(current).filter(i=>state.owned[i]!=null)
-    summary.textContent='Move or store · '+placed.length+' / 30'
-    inventory.append(summary)
-    for(const slot of placed)inventory.append(button(shop[state.owned[slot]],()=>{
-      moving={slot,id:state.owned[slot]};focusRoom(current);sanctuary();dialog.scrollTop=0
-    }))
-    panel.append(inventory)
-    panel.insertAdjacentHTML('beforeend','<p>Tap a design to preview it. Tap a placed item to style or swap.</p>')
-    const filter=document.createElement('select')
-    filter.className='collectionFilter'
-    filter.setAttribute('aria-label','Furniture collection')
-    filter.add(new Option('Browse · '+rooms[current],'local'))
-    const available=range(rooms.length).filter(r=>r<=state.stage||outside(current)&&outside(r))
-    for(const r of available)filter.add(new Option(collections[r][0],r))
-    filter.add(new Option('Every room','shared'))
-    panel.append(filter)
-    const ids=range(12).map(i=>12+current*12+i)
-    if(outside(current)){
-      for(const group of [6,7,8,2])if(group!==current)ids.push(...range(12).map(i=>12+group*12+i))
-    }
-    ids.push(...range(12))
-    function showCollection(){
-      const group=filter.value
-      const visible=group==='local'?ids:range(12).map(i=>group==='shared'?i:i+12+12*Number(group))
-      catalog.replaceChildren()
-      visible.forEach(i=>{
-        const label=shop[i]
-        if(i>=12&&i%12===0)catalog.insertAdjacentHTML('beforeend','<h3>'+collections[i/12-1][0]+'</h3>')
-        if(i===0)catalog.insertAdjacentHTML('beforeend','<h3>Every room</h3>')
-        const b=button(label+' ◆ '+prices[i],()=>beginPreview(i))
-        const tag=document.createElement('small')
-        tag.textContent=surfaceFor(i)==='Small'?'Desk or floor':surfaceFor(i)
-        b.setAttribute('aria-label',label+' ◆ '+prices[i])
-        b.append(tag)
-        b.prepend(furniture(i))
-        catalog.append(b)
-      })
-    }
-    filter.onchange=showCollection
-    showCollection()
-    panel.append(catalog)
+    furnitureShop(current)
   }
   dialog.scrollTop=fold>=0?0:scroll
 }
@@ -4031,7 +4327,7 @@ function previewControls(){
   title.textContent=(before?'Before · '+(shop[original]??'Empty spot'):'Preview · '+shop[id])
   title.setAttribute('aria-live','polite')
   const candidates=range(shop.length).filter(i=>surfaceFor(i)===surfaceFor(id)&&(
-    i===original||i<12||outside(state.room)&&i>=84||Math.floor((i-12)/12)<=state.stage||state.storage.includes(i)))
+    i===original||i<12||i>=120||outside(state.room)&&i>=84||Math.floor((i-12)/12)<=state.stage||state.storage.includes(i)))
   const change=i=>{
     draft.choices.set(id,finish)
     draft.finish=draft.choices.get(i)??state.storedFinishes[state.storage.indexOf(i)]??0
@@ -8007,7 +8303,7 @@ function library(tab=0,page=0){
   if(!entries.length&&tab===2)panel.append(button('Start a project',()=>options({...state,mode:3})))
 }
 $('#close').onclick=()=>dialog.close()
-dialog.onclose=()=>{if(dialog.open)return;setSoundScene('game');moving=decorPreview=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
+dialog.onclose=()=>{if(dialog.open)return;setSoundScene('game');setupPreview=moving=decorPreview=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
 const brandIcon=new Image(38,38)
 brandIcon.src=$('link[rel="icon"]').href
 brandIcon.alt=''
