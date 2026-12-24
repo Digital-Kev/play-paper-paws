@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="a210295914832dfc44f8"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="22e2bf6522378f7b9e55"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -958,6 +958,34 @@ section:has(.selectedPuzzle) .startPuzzle{position:static;width:100%;margin-inli
 section:has(.selectedPuzzle) h2{display:none}
 section .allPuzzles{font-size:14px;margin:0;background:transparent;padding:8px 0}
 section .selectedPuzzle{font:26px/1.2 Georgia;margin:6px 0 12px}
+
+/* Favorites and the cutaway house */
+.favoriteHome{font-size:15px;min-height:44px;margin:0;background:#f7e6be;color:#69411d}
+.typeChoice{display:inline-flex;align-items:center;width:50%;font-size:14px;cursor:pointer}
+.typeStar{font-size:17px}
+.typeChoice .typeStar,#top .typeStar{font-size:24px;padding:2px 6px;min-width:40px}
+.typeStar[aria-pressed=true]{background:#f7e3af;color:#864516}
+#top .heart{margin-left:auto}
+#top button:first-child{min-width:0;padding-inline:6px}
+.house .houseFrame{aspect-ratio:1.25;overscroll-behavior:contain;background:linear-gradient(#afdeda,#f9edd0);-webkit-touch-callout:none;-webkit-user-select:none}
+.house .dollhouse .room{border:0;background:none;touch-action:none}
+.house .cutaway{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 1cqw 1cqw #62391e33)}
+.house .room .slot{position:absolute;height:auto;aspect-ratio:1.11;transform:translate(-50%,-100%) skewY(var(--skew));padding:0;min-height:0;min-width:0;touch-action:none;cursor:grab;outline:none}
+.house .room .slot:focus-visible,.house .room .slot.selected{outline:1cqw dashed #fff7cb}
+.house .prop :is(.model,.item,.flap,svg){display:block;width:100%;height:100%;pointer-events:none}
+.house .model svg{width:100%;height:100%}
+.house .room .destination{background:#fff6cd!important;color:#6b4323;outline:1px solid #754832;z-index:120!important;border-radius:50%;width:11%!important;aspect-ratio:1;transform:translate(-50%,-70%);cursor:pointer}
+.house .room .areaLabel{z-index:125;font-size:6.3cqw}
+.house .room .pet{left:calc(18% + var(--lane)*23%);animation-name:walkRug;bottom:calc(17% + var(--lane)*5%);width:17%;z-index:85;min-height:0}
+@keyframes walkRug{0%,100%{left:20%}45%,63%{left:62%}}
+.house .catalog small{display:block;font-size:11px;margin-top:3px;opacity:.82}
+.house details{padding:7px;border-radius:10px;background:#81683512}
+.house summary{cursor:pointer;padding:6px;font-size:14px;text-align:center}
+.house .rooms{flex-wrap:nowrap}
+.house .rooms button{min-width:0;overflow-wrap:anywhere}
+.house .catalog h3{margin:10px 0 6px}
+.red .houseFrame,.red .favoriteHome,.red .typeStar{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+@media(max-width:365px){.typeChoice{width:100%}#top button:first-child{font-size:13px}}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -1636,7 +1664,7 @@ const names=['Mountain lake','Turning tides','Paper shades','Matching folds','Fo
 const levels=['Scrolling','Easy','Medium','Hard','Not One Session','Why Though']
 const modes=['Scroll','Relax','Focus','Projects','Zen']
 const state={
-  credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
+  favoriteTypes:[],credits:0,mode:0,level:0,choice:0,enabled:names.map(()=>true),records:[],owned:[],stage:0,skin:0
 }
 let config={"reward":10,"delay":3,"swap":3,"turn":2,"find":1,"weights":[4,3,3,3,2,2,3,3,3,3,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3]}
 let p,selected=-1,undo=[],timer,notice,preview=false,art,turning=false
@@ -1670,7 +1698,13 @@ async function refresh(){
   }catch{}
 }
 const range=n=>Array.from({length:n},(_,i)=>i)
+let favoriteStream=null
 function pick(){
+  if(favoriteStream==='types'&&state.favoriteTypes.length){
+    const other=state.favoriteTypes.filter(i=>i!==p?.kind)
+    const pool=other.length?other:state.favoriteTypes
+    return pool[Math.floor(Math.random()*pool.length)]
+  }
   if(state.mode===1)return state.choice
   if(state.mode===3)return [10,1000,5000,10000,100000].includes(state.project)?10:0
   if(state.mode===4)return 2
@@ -1912,8 +1946,10 @@ function render(){
   const {n,kind}=p
   const instructions=['Tap two pieces to trade places.','Tap each piece to turn it upright.','Arrange the folds from light to dark.','Flip two squares to find a pair.','Follow the openings from ● to ◆.',[p.swaps?'Swap pieces.':'',p.turns?'Turn tiles upright.':'',p.need?'Find Meowigami.':''].join(' '),'Tap the first and last letter in a row or column.','Find the folded cranes.','Tap a shape, then its matching slot.','Turn the dials to match the arrows above.','Match the pieces to the picture.','Hold to steer toward ◆ or enable tilt.','Tap a crossing twice to change direction.','Fill each row, column and box.','Tap letters to spell the clue. Tap again to return.','Fill runs of squares. Leave a gap between runs.','Which phrase does the layout suggest?','Match each cat to a different toy.','Sum each run with 1–9. No repeats.','Use 1–'+n+' once per row and column. Match each cage.','Which answer fits the clue?','Turn the pointers upright, starting with 1.','Tap or slide tiles into order. Leave the last space empty.','Swap pegs until no threads cross.','Slide to reveal the shape.','Tap a difference in either picture.','Match each shard to its break.','Fit every piece. Place the dot first.','Drag to align the paper facets.']
   play.innerHTML='<div id="top"></div><h1>'+names[kind]+'</h1><p>'+(p.done?'Complete · Saved in your library':p.mode===4?'Arrange the shades however you like.':instructions[kind])+'</p><div id="board"></div><div id="tools"></div><div id="bottom"></div>'
-  $('#top').append(button(modes[p.mode]+'  ·  '+(p.mode===0&&p.level===0?'Quick':levels[p.level])+'  ▾',()=>options()),button(p.star?'♥':'♡',()=>{p.star=!p.star;save();render()},'heart'))
-  $('.heart').setAttribute('aria-label',p.star?'Remove from favorites':'Add to favorites')
+  const savedBoard=favoriteStream?.source??p
+  $('#top').append(button((favoriteStream?'Favorites':modes[p.mode])+'  ·  '+(p.mode===0&&p.level===0?'Quick':levels[p.level])+'  ▾',()=>favoriteStream?library(1):options()),button(savedBoard.star?'♥':'♡',()=>{savedBoard.star=!savedBoard.star;save(savedBoard);render()},'heart'))
+  if(!lesson)$('#top').append(typeStar(p.kind))
+  $('.heart').setAttribute('aria-label',savedBoard.star?'Remove from favorites':'Add to favorites')
   const board=$('#board')
   board.style.setProperty('--n',n)
   const links=kind===4?maze(n,randomSeed(p.seed)):null
@@ -1984,7 +2020,7 @@ function render(){
   const finePieces=kind===26||kind===27&&n>=4
   if(kind===10&&!(p.panorama&&p.done)||largeBoard||denseClues||finePieces||kind===25||kind===22&&n>=5)enableZoom(board,tools,scroll)
   const bottom=$('#bottom')
-  if(p.mode===0){
+  if(p.mode===0||favoriteStream){
     const auto=button(state.auto?'Auto on':'Auto off',()=>{state.auto=!state.auto;save();render()},'autoToggle')
     auto.setAttribute('aria-pressed',String(!!state.auto))
     bottom.append(auto)
@@ -2006,7 +2042,7 @@ function render(){
     replacement?.focus({preventScroll:true})
   }
   if(lesson)return coachBoard()
-  if(!paused&&p.done&&state.auto&&!document.hidden&&!dialog.open&&p.mode===0)timer=setTimeout(next,config.delay*1000)
+  if(!paused&&p.done&&state.auto&&!document.hidden&&!dialog.open&&(p.mode===0||favoriteStream))timer=setTimeout(next,config.delay*1000)
 }
 function replay(record){
   const fresh=create(record.kind,record.level,record.mode,record)
@@ -2512,8 +2548,10 @@ async function checkProgress(data){
   const s=data.state
   requireSave(s&&Array.isArray(s.records)&&whole(s.credits)&&whole(s.level,5)&&whole(s.mode,4)&&whole(s.choice,names.length-1))
   requireSave(whole(s.stage,3)&&whole(s.skin,3)&&listOf(s.enabled,flag)&&s.enabled.length<=names.length&&s.enabled.some(Boolean))
-  requireSave(listOf(s.owned,x=>x===null||whole(x,shop.length-1))&&s.owned.length<=24)
+  requireSave(listOf(s.owned,x=>x===null||whole(x,shop.length-1))&&s.owned.length<=120)
   const checks={
+    positions:v=>listOf(v,pt=>pt===null||listOf(pt,x=>Number.isFinite(x)&&x>=0&&x<=100,2)&&pt[1]<=80)&&v.length<=120,
+    favoriteTypes:v=>listOf(v,i=>whole(i,names.length-1))&&new Set(v).size===v.length,
     project:v=>[0,10,1000,5000,10000,100000].includes(v),active:v=>whole(v)&&s.records.some(r=>r.date===v),
     difficulties:v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([key,x])=>/^[0-4]$/.test(key)&&whole(x,5)),
     room:v=>whole(v,s.stage),storage:v=>listOf(v,x=>whole(x,shop.length-1)),
@@ -3039,10 +3077,193 @@ function drawLock(board){
   }
   if(type===2)clues.textContent='1 → 2 → 3'
 }
+</script><script>// Coordinates are measured in hundredths of the room width. The room is 100 × 80.
+const collections=[
+ ['Reading nook','#b34f43','#f3b76c','Moon print','Cat clock','Poetry shelf','Woven banner','Tea mug','Storybooks','Reading light','Tulip vase','Wing chair','Patchwork bed','Bookcase','Footstool'],
+ ['Sunroom studio','#237d78','#ffb45f','Coast print','Sun clock','Paint shelf','Sun catcher','Brush pot','Sketchbooks','Studio lamp','Lily vase','Studio chair','Daybed','Paint cabinet','Canvas easel'],
+ ['Catio garden','#527746','#e89080','Fern print','Garden clock','Seed shelf','Wind chime','Seedling','Seed packets','Firefly jar','Wildflowers','Garden seat','Planter box','Potting stand','Watering can'],
+ ['Rescue lodge','#625c92','#e8a666','Night print','Paw clock','Care shelf','Star mobile','Treat jar','Care journals','Night light','Lavender','Lounge chair','Kitten basket','Supply cabinet','Pet tunnel']
+]
+function decorArt(id){
+  const [theme,c,h]=collections[Math.floor((id-12)/12)]
+  const k=(id-12)%12,r=Math.floor((id-12)/12)
+  const wood='#95563e',ink='#603c39',ivory='#fff2d1',mint='#67a78a'
+  const path=(d,f)=>'<path d="'+d+'" fill="'+f+'"/>'
+  const rect=(x,y,w,t,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+t+'" fill="'+f+'"/>'
+  const dot=(x,y,a,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+a+'" fill="'+f+'"/>'
+  const books=range(5).map(j=>rect(23+j*11,50-(j*7+r*3)%13,10,27+(j*7+r*3)%13,[c,ivory,h,mint,wood][j])+rect(24+j*11,63,8,3,ink)).join('')
+  const plant=path('M50 68 25 19 48 45 56 8 57 43 80 21Z',mint)+path('M50 68 9 39 39 44 50 63 77 40 94 43Z','#32735e')
+  const petals=range(3).map(j=>dot(26+25*j,22-j%2*12,10,[h,c,h][j])+dot(26+25*j,22-j%2*12,4,ivory)).join('')
+  const crest=[dot(70,31,13,ivory)+dot(75,26,12,c),dot(35,35,14,h),plant,path('M48 14 53 29 67 29 56 38 60 52 48 43 35 52 40 38 28 29 43 29Z',h)][r]
+  let art=[
+    rect(5,4,90,78,wood)+rect(10,9,80,68,ivory)+rect(15,14,70,58,c)+crest+path('M15 72 36 38 53 58 65 44 85 72Z',mint)+path('M15 72 36 38 41 72Z','#265c57'),
+    (r===0?path('M12 45V3L50 27 88 3V45Z',c):'')+dot(50,44,41,c)+dot(50,44,33,ivory)+range(12).map(j=>dot(50+27*Math.sin(j*.524),44+27*Math.cos(j*.524),2,wood)).join('')+path('M47 20H53V42L68 50 65 55 47 46Z',ink)+dot(50,44,5,h),
+    path('M16 71H84L76 90H67L65 74H35L32 90H23Z',ink)+books+rect(5,74,90,8,wood)+rect(5,72,90,3,h),
+    rect(10,5,80,5,wood)+(r?range(3).map(j=>rect(25+j*25,10,2,30+j%2*22,ink)+path('M'+(26+j*25)+' '+(28+j%2*22)+'l12 18 -12 18 -12 -18Z',j%2?c:h)).join(''):path('M20 10H80V58L50 85 20 58Z',c)+path('M20 28 50 54 80 28V40L50 66 20 40Z',h)),
+    [dot(75,54,21,c)+dot(75,54,13,ivory),path('M36 60 14 7 22 4 43 45 48 2H56L55 42 76 6 82 14 61 60Z',wood),plant,rect(24,18,52,44,h)+rect(21,12,58,10,wood)][r]+path('M12 30H77L70 79H22Z',c)+path('M12 30H77L22 79Z','#ffffff35')+rect(27,50,37,7,h),
+    range(3).map(j=>'<g transform="translate('+[5,15,9][j]+' '+(64-j*20)+')">'+rect(0,0,76,19,[c,h,mint][j])+rect(9,3,67,12,ivory)+rect(19,9,57,2,'#cca477')+'</g>').join(''),
+    rect(45,35,10,42,wood)+path('M31 71H69L84 83H16Z',c)+path('M27 8H73L92 54H8Z',h)+path('M27 8 57 54H8Z',ivory)+dot(50,54,6,'#fff5a4'),
+    plant+petals+path('M30 46H70L82 67 69 87H31L19 67Z',c)+path('M30 46 69 87H31L19 67Z',h),
+    path('M18 86 23 55H81L84 86H75L69 66H32L27 86Z',wood)+path('M15 14 65 5 79 16 76 55 91 66 32 78 8 61Z',c)+path('M8 44 62 36 91 52 35 66Z',h)+path('M24 17 59 12 63 32 30 40Z',ivory)+path('M6 40 34 53V74L6 60ZM64 35 88 44V64L65 51Z',c),
+    path('M4 57 64 35 97 51 93 72 37 86 6 72Z',wood)+path('M4 57 64 35 97 51 37 71Z',h)+path('M37 71 97 51 93 72 37 86Z',c)+[path('M8 52 26 40 46 49 27 61Z',ivory),path('M24 51 61 36 87 50 50 64Z',ivory),plant+petals,path('M13 55 61 41 84 51 38 65Z',ivory)][r],
+    rect(14,5,72,80,wood)+rect(20,10,60,69,ink)+'<g transform="translate(0 -33)">'+books+'</g>'+rect(20,42,60,5,h)+books+rect(20,54,60,25,c)+dot(50,64,4,h),
+    [rect(19,49,62,34,wood)+path('M9 37 66 28 91 41 91 62 29 71 9 59Z',c)+path('M9 37 66 28 91 41 29 52Z',h),
+     path('M14 86 44 3H56L86 86H77L50 21 24 86Z',wood)+rect(15,12,70,53,ivory)+dot(64,27,11,h)+path('M19 60 36 28 54 51 76 35 80 60Z',c),
+     dot(72,47,24,c)+dot(72,47,15,ivory)+path('M40 78 3 24 29 43 34 29H71V78Z',c)+rect(31,42,41,8,h),
+     path('M8 45 60 19Q91 10 96 61L41 84Z',c)+dot(33,58,28,h)+dot(33,58,21,ink)][r]
+  ][k]
+  return '<svg viewBox="0 0 100 90" aria-hidden="true">'+art+'</svg>'
+}
+function roomScene(r){
+  const [,accent,light]=collections[r]
+  const planks=range(12).map(i=>'<path d="M'+(4+i*4)+' '+(56-i*1.6)+'l46 18.4" stroke="#77422a35" stroke-width=".32"/>').join('')
+  const vines=range(9).map(i=>'<path d="M'+(6+i*4.8)+' 3l2 5 2 -5Z" fill="'+[light,accent,'#fff3ca'][i%3]+'"/>').join('')
+  return `<svg class="cutaway" viewBox="0 0 100 80" aria-hidden="true">
+    <path fill="#503d45" d="M1 20 50 0 99 20V60L50 80 1 60Z"/>
+    <path fill="var(--floor)" d="M2 57 50 37 98 57 50 77Z"/>
+    <path fill="#fff1c638" d="M2 57 50 37 64 43 18 64Z"/>${planks}
+    <g transform="matrix(1 -.4 0 1 2 20)">
+      <path fill="var(--wall)" d="M0 0H48V38H0Z"/>
+      <path fill="#fff6d744" d="M0 0H48V38H0Z"/>
+      <path fill="#fff6d7" d="M0 34H48V37H0Z"/>
+      <path fill="#91573c" d="M7 29V13C7 2 32 2 32 13V29Z"/>
+      <path fill="var(--sky)" d="M9 28V13C9 4 30 4 30 13V28Z"/>
+      <circle fill="#ffedaa" cx="24" cy="13" r="3.6"/>
+      <path fill="#81aa85" d="M9 20 14 15 25 25 30 17V28H9Z"/>
+      <path fill="#42796c" d="M9 28 12 20 16 25 20 21 24 26 30 19V28Z"/>
+      <path stroke="#905a40" stroke-width="1.25" d="M19 6V28M8 17H31"/>
+      <path fill="#b8784d" d="M5 28H34V31H5Z"/>
+      ${r<2?'<path fill="'+accent+'" d="M5 4H15L9 19 12 28H5ZM34 4H24L30 19 27 28H34Z"/>':vines}
+    </g>
+    <g transform="matrix(1 .4 0 1 50 .8)">
+      <path fill="${r>=2?'var(--sky)':'var(--wall)'}" d="M0 0H48V38H0Z"/>
+      <path fill="#74422c12" d="M0 0H48V38H0Z"/>
+      ${range(8).map(i=>'<path stroke="#fff5dd55" stroke-width=".55" d="M'+i*6+' 0v37"/>').join('')}
+      <path fill="#fff6d7" d="M0 34H48V37H0Z"/>
+      ${r===1?'<path fill="#fff1b37a" d="M0 3H22L48 31V36H32Z"/><path fill="#ffe9a6" d="M0 0H48V4H0Z"/>':''}
+      ${r===2?'<path fill="#729865" d="M0 25 11 14 17 26 35 11 48 24V35H0Z"/><path fill="#376a56" d="M0 34 13 21 24 30 40 15 48 29V36H0Z"/>'+range(9).map(i=>'<path stroke="#fff2ce" stroke-width="1.2" d="M'+i*6+' 0v35"/>').join('')+'<path fill="#b6764b" d="M0 25H48V27H0Z"/>':''}
+      ${r===3?'<path fill="#415779" d="M0 0H48V27H0Z"/><circle cx="37" cy="12" r="5" fill="#fce7b3"/><path fill="#326054" d="M0 25 8 13 14 24 18 11 31 28 41 17 48 25V34H0Z"/>'+range(10).map(i=>'<circle fill="#fff6cd" cx="'+(i*4+3)+'" cy="'+(3+i*7%10)+'" r=".5"/>').join(''):''}
+      ${vines}
+      <path stroke="#925638" stroke-width=".5" d="M3 3H46"/>
+    </g>
+    <ellipse cx="45" cy="59" rx="24" ry="9.6" fill="var(--rug)" stroke="#fff4d5" stroke-width=".65"/>
+    <ellipse cx="45" cy="59" rx="21" ry="8" stroke="#fff4d5" stroke-dasharray="1 1" stroke-width=".5" fill="none"/>
+    <path fill="#fff4d578" d="M31 59 45 56 59 59 45 62Z"/>
+    <path fill="#5d382733"  d="M48 46 60 41 94 54 82 60Z"/>
+    <path fill="#81482e" d="M53 34 56 35V46L53 45ZM80 45H83V57L80 56ZM89 41H92V53L89 54Z"/>
+    <path fill="${accent}" d="M53 33 82 45V52L53 40Z"/>
+    <path fill="#81482e" d="M82 45 93 40V48L82 52Z"/>
+    <path fill="#edb778" d="M50 33 63 28 95 41 82 46Z"/>
+    <path fill="#ab6640" d="M50 33 82 46 95 41V43L82 48 50 35Z"/>
+    <path stroke="#ffe6ac" stroke-width=".65" d="M60 40l5 2M72 45l5 2"/>
+  </svg>`
+}
+
+function roomSlots(r){
+  // Retain the original six save indices per area, then allocate 24 more.
+  return range(30).map(j=>j<6?r*6+j:24+r*24+j-6)
+}
+function surfaceFor(id){
+  if(id<12)return [1,2,4,6,7,10].includes(id)?'Small':'Floor'
+  return ['Wall','Small','Floor'][Math.floor((id-12)%12/4)]
+}
+function placePoint(id,x,y){
+  const clamp=(n,a,b)=>Math.round(Math.max(a,Math.min(b,n))*100)/100
+  const type=surfaceFor(id)
+  if(type==='Wall'){
+    x=clamp(x,10,90)
+    const top=Math.abs(x-50)*.4
+    return [x,clamp(y,top+16,top+35)]
+  }
+  if(type==='Small'&&x>=50&&y<46+(x-64)*.4){
+    x=clamp(x,56,89)
+    const center=32+(x-60)*.4
+    return [x,clamp(y,center-1.8,center+2.4)]
+  }
+  x=clamp(x,11,89)
+  const edge=Math.abs(x-50)*.4
+  return [x,clamp(y,41+edge,76-edge)]
+}
+function arrange(b,id,[x,y]){
+  const wall=surfaceFor(id)==='Wall',desk=!wall&&y<39+Math.abs(x-50)*.4
+  const width=wall?14:desk?10:surfaceFor(id)==='Small'?12:21
+  b.style.cssText='left:'+x+'%;top:'+y*1.25+'%;width:'+width+'%;z-index:'+Math.round(y+5)+';--skew:'+(wall?(x>50?22:-22):0)+'deg'
+}
+function initialSpot(r,index,id){
+  const spots=surfaceFor(id)==='Wall'?[[63,24],[84,32],[41,25],[14,45],[72,41],[31,40]]:
+    surfaceFor(id)==='Small'?[[61,33],[75,38],[87,43],[25,62],[66,66],[44,50]]:
+    [[22,56],[74,59],[43,67],[39,48],[59,58],[51,74]]
+  const used=roomSlots(r).filter(j=>j!==index&&state.owned[j]!=null).map(j=>state.positions[j]).filter(Boolean)
+  const options=spots.concat(range(45).map(i=>[12+(i*17)%76,18+(i*13)%56])).map(([x,y])=>placePoint(id,x,y))
+  if(surfaceFor(id)==='Small'){
+    const desk=options.slice(0,3).find(([x,y])=>roomSlots(r).every(j=>{
+      if(j===index||state.owned[j]==null||surfaceFor(state.owned[j])!=='Small'||!state.positions[j])return true
+      const [a,b]=state.positions[j]
+      return Math.hypot(a-x,b-y)>10
+    }))
+    if(desk)return desk
+  }
+  const distance=([x,y])=>Math.min(...used.map(([a,b])=>Math.hypot(a-x,b-y)))
+  return options.find(pt=>distance(pt)>12)||options.sort((a,b)=>distance(b)-distance(a))[0]
+}
+function dropItem(r,point){
+  const slot=roomSlots(r).includes(moving.slot)?moving.slot:roomSlots(r).find(i=>state.owned[i]==null)
+  if(slot==null)return say('Store an item to make space')
+  const {id}=moving
+  if(moving.storage!=null)state.storage.splice(moving.storage,1)
+  else{
+    state.owned[moving.slot]=null
+    state.positions[moving.slot]=null
+  }
+  state.owned[slot]=id
+  state.positions[slot]=point?placePoint(id,...point):initialSpot(r,slot,id)
+  moving=null
+  save()
+  sanctuary(slot)
+  playEffect('house','place')
+}
+function drawRoom(room,r,fold){
+  room.innerHTML=roomScene(r)
+  room.style.setProperty('--rug',['#c96e55','#317d7f','#dca141'][state.rug[r]])
+  const point=e=>{
+    const box=room.getBoundingClientRect()
+    return [100*(e.clientX-box.left)/box.width,80*(e.clientY-box.top)/box.height]
+  }
+  room.onclick=e=>{
+    if(!moving||r!==state.room||viewpoint.scale<1.55||e.target.closest('button'))return
+    dropItem(r,point(e))
+  }
+  for(const index of roomSlots(r)){
+    const id=state.owned[index]
+    if(id==null)continue
+    const b=button('',e=>{
+      if(moving)return dropItem(r,e.detail?point(e):state.positions[index])
+      moving={slot:index,id}
+      sanctuary()
+    },'slot prop'+(moving?.slot===index?' selected':''))
+    b.dataset.slot=index
+    b.setAttribute('aria-label',shop[id])
+    b.append(furniture(id,fold===index))
+    arrange(b,id,state.positions[index]??=initialSpot(r,index,id))
+    room.append(b)
+  }
+  if(moving&&r===state.room){
+    const zones={Wall:'M3 21 49 3V36L3 54ZM51 3 97 21V54L51 36Z',Floor:'M5 57 50 39 95 57 50 75Z',Small:'M51 33 63 28 95 41 82 46Z'}
+    room.querySelector('.cutaway').insertAdjacentHTML('beforeend','<path d="'+zones[surfaceFor(moving.id)]+'" stroke="#fff9c9" stroke-width=".8" stroke-dasharray="2 1" fill="#fff8a730"/>')
+    const marker=button('+',()=>dropItem(r),'slot destination')
+    marker.setAttribute('aria-label','Place '+shop[moving.id])
+    arrange(marker,moving.id,initialSpot(r,moving.slot,moving.id))
+    room.append(marker)
+  }
+}
 </script><script>const rooms=['Little room','Sunroom','Catio','Sanctuary']
 const residents=['Meowigami','Mochi','Sora','Pip','Maple','Nori','Cloud']
 const shop=['Cushion','Fern','Fish toy','Tent','Yarn','Cat tree','Lantern','Bowl','Hammock','Paper house','Daisy','Scratcher']
 const prices=[10,13,16,19,22,25,28,31,36,40,18,24]
+for(const group of collections){
+  shop.push(...group.slice(3))
+  prices.push(12,17,22,14,7,9,16,10,24,28,34,19)
+}
 const walls=['Sage','Peach','Dusk']
 const floors=['Honey','Cedar','Mint']
 let moving=null
@@ -3058,7 +3279,7 @@ function furniture(id,animate=false){
   for(const side of ['north','west','east','south']){
     const flap=document.createElement('span')
     flap.className='flap '+side
-    flap.innerHTML='<span class="item obj'+id+'"></span>'
+    flap.innerHTML=id>=12?decorArt(id):'<span class="item obj'+id+'"></span>'
     piece.append(flap)
   }
   return piece
@@ -3075,28 +3296,12 @@ function purchase(cost,change,fold=-1){
   playEffect('house')
 }
 
-function place(slot){
-  if(!moving){
-    if(state.owned[slot]!=null)moving={slot,id:state.owned[slot]}
-    return sanctuary()
-  }
-  const previous=state.owned[slot]
-  if(moving.storage!=null){
-    state.storage.splice(moving.storage,1)
-    if(previous!=null)state.storage.push(previous)
-  }else state.owned[moving.slot]=previous??null
-  state.owned[slot]=moving.id
-  moving=null
-  save()
-  sanctuary(slot)
-  playEffect('house','place')
-}
-
 const catCosts=[0,18,24,30,20,35,45]
 const garments=[['Crown','Beanie','Flower'],['Scarf','Vest','Bow tie'],['Satchel','Fish charm','Star']]
 const coatColors=[null,'#98a9b2','#c7798e','#e2be87','#bb613c','#525363','#e7e6d9']
 let shopPage=0,chosenCat=0,viewpoint
 function prepareHouse(){
+  state.positions??=[]
   state.rug??=[0,0,1,1]
   state.adopted??=residents.map((_,i)=>i<=state.stage)
   state.address??=residents.map((_,i)=>Math.min(i,state.stage))
@@ -3145,19 +3350,6 @@ function focusRoom(i){
   state.room=i
   viewpoint={scale:2,x:-(i%2),y:-Math.floor(i/2)}
 }
-function trimRoom(r){
-  const pots=[8,80].map(x=>`<g transform="translate(${x},24)"><path fill="#a05339" d="M0 0H12L10 6H2Z"/><path fill="#ea9560" d="M0 0H6L5 6H2Z"/><path fill="#ffce92" d="M-1 0V-1.5H13V0Z"/></g>`).join('')
-  const curtain='<path fill="#bf614d" d="M25 1H35L30 16 34 28H24L28 16Z"/><path fill="#f49d74" d="M25 1H29L28 16 24 28 25 16Z"/><path fill="#f7cc73" d="M25 15H31V17H25Z"/>'
-  const garland=range(11).map(i=>{
-    const y=Math.sin(i*Math.PI/5)**2*4+1
-    return `<path fill="${['#ee9059','#ffe5a9','#589995'][i%3]}" d="M${i*10-3} ${y}h6l-3 5Z"/>`
-  }).join('')
-  return `<svg aria-hidden="true" class="trim" viewBox="0 0 100 30" preserveAspectRatio="none">
-    ${r<2?pots:''}
-    ${r===0?curtain+'<g transform="translate(100 0) scale(-1 1)">'+curtain+'</g><path fill="#90543b" d="M23 0H77V2H23Z"/>':garland}
-    ${r===3?'<path fill="#34604c" d="M0 0H26L11 8 5 6 0 17ZM100 0H79L90 10 97 9 100 19Z"/>':''}
-  </svg>`
-}
 function houseView(fold){
   const frame=document.createElement('div')
   frame.className='houseFrame'
@@ -3167,22 +3359,7 @@ function houseView(fold){
   rooms.forEach((name,r)=>{
     const room=document.createElement('div')
     room.className='room stage'+r+' wall'+state.wall[r]+' floor'+state.floor[r]+' rug'+state.rug[r]
-    room.innerHTML='<div class="vista"><div class="view"></div><i></i><b></b>'+(r>=2?'<div class="garden">'+'<span></span>'.repeat(5)+'</div>':'')+'</div><div class="mat"></div>'
-    room.querySelector('.vista').insertAdjacentHTML('beforeend',trimRoom(r))
-    const grid=document.createElement('div')
-    grid.className='spaces'
-    range(6).forEach(j=>{
-      const index=r*6+j,id=state.owned[index]
-      const b=button('',()=>{
-        if(id==null&&!moving){shopPage=0;sanctuary();$('.catalog').scrollIntoView({block:'nearest'});return}
-        place(index)
-      },'slot'+(moving?.slot===index?' selected':''))
-      b.setAttribute('aria-label',shop[id]||'Empty space '+(j+1))
-      if(id!=null)b.append(furniture(id,fold===index))
-      else b.textContent='+'
-      grid.append(b)
-    })
-    room.append(grid)
+    drawRoom(room,r,fold)
     const inhabitants=range(residents.length).filter(i=>state.adopted[i]&&state.address[i]===r)
     inhabitants.forEach((i,j)=>{
       const b=button('',()=>pet(i,b),'pet')
@@ -3208,7 +3385,11 @@ function houseView(fold){
   controls.className='camera'
   const zoom=document.createElement('output')
   const pointers=new Map()
-  let dragged=false
+  let dragged=false,carry
+  function cancelCarry(){
+    if(carry)arrange(carry.b,carry.id,state.positions[carry.slot])
+    carry=null
+  }
   function paint(){
     const v=viewpoint
     for(const k of ['x','y'])v[k]=Math.min(0,Math.max(1-v.scale,v[k]))
@@ -3223,7 +3404,7 @@ function houseView(fold){
   }
   function adjust(factor,from=[.5,.5],to=from){
     const v=viewpoint
-    const s=Math.max(1,Math.min(5,v.scale*factor))
+    const s=Math.max(1,Math.min(7,v.scale*factor))
     v.x=to[0]-(from[0]-v.x)*s/v.scale
     v.y=to[1]-(from[1]-v.y)*s/v.scale
     v.scale=s
@@ -3235,8 +3416,17 @@ function houseView(fold){
     return {center:[((a.x+b.x)/2-box.left)/box.width,((a.y+b.y)/2-box.top)/box.height],distance:Math.hypot(b.x-a.x,b.y-a.y)}
   }
   frame.onpointerdown=e=>{
-    if(!pointers.size)dragged=false
-    else dragged=true
+    if(!pointers.size){
+      dragged=false
+      const b=e.target.closest('.prop')
+      if(b&&!b.inert&&!moving){
+        const slot=Number(b.dataset.slot)
+        carry={slot,b,id:state.owned[slot],x:e.clientX,y:e.clientY}
+      }
+    }else{
+      dragged=true
+      cancelCarry()
+    }
     pointers.set(e.pointerId,e)
     e.target.setPointerCapture(e.pointerId)
   }
@@ -3245,13 +3435,36 @@ function houseView(fold){
     if(!first)return
     if(!dragged&&Math.hypot(first.x-e.x,first.y-e.y)<6)return
     dragged=true
+    if(carry){
+      const {slot,b,id,x,y}=carry
+      const box=b.parentElement.getBoundingClientRect()
+      const [a,c]=state.positions[slot]
+      carry.point=placePoint(id,a+(e.clientX-x)*100/box.width,c+(e.clientY-y)*80/box.height)
+      arrange(b,id,carry.point)
+      return
+    }
     const before=gesture()
     pointers.set(e.pointerId,e)
     const after=gesture()
     adjust(before.distance?after.distance/before.distance:1,before.center,after.center)
   }
-  frame.onpointerup=frame.onpointercancel=e=>pointers.delete(e.pointerId)
+  frame.onpointercancel=e=>{pointers.delete(e.pointerId);cancelCarry();dragged=true}
+  frame.onpointerup=e=>{
+    pointers.delete(e.pointerId)
+    if(carry?.point){
+      const {slot,id,point}=carry
+      moving={slot,id}
+      dropItem(state.room,point)
+    }
+    carry=null
+  }
   frame.addEventListener('click',e=>{if(dragged&&e.detail){e.stopPropagation();e.preventDefault()}},true)
+  frame.ondblclick=e=>{
+    if(e.target.closest('button')||moving)return
+    const rect=frame.getBoundingClientRect()
+    if(viewpoint.scale>3){focusRoom(state.room);paint()}
+    else adjust(2,[(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height],[.5,.5])
+  }
   frame.onwheel=e=>{
     if(!e.ctrlKey&&!e.metaKey&&dialog.scrollHeight>dialog.clientHeight)return
     e.preventDefault()
@@ -3321,25 +3534,27 @@ function sanctuary(fold=-1){
     chosenCat=0
     setSoundScene('house')
   }
-  const current=state.room,offset=current*6,scroll=dialog.open?dialog.scrollTop:0
+  const current=state.room,scroll=dialog.open?dialog.scrollTop:0
   show('Sanctuary · ◆ '+state.credits)
   dialog.classList.add('house')
   const tabs=document.createElement('div')
   tabs.className='rooms'
   rooms.slice(0,state.stage+1).forEach((label,i)=>tabs.append(button(label,()=>{
-    focusRoom(i);save();sanctuary()
+    focusRoom(i);save();sanctuary();dialog.scrollTop=0
   },current===i?'active':'')))
   panel.append(tabs)
   houseView(fold)
   const tip=document.createElement('p')
-  tip.textContent=moving?'Place '+shop[moving.id]+' here or choose another room.':'Pinch or use + to zoom. Drag to explore. Tap a cat to pet it.'
+  tip.textContent=moving?'Tap '+(surfaceFor(moving.id)==='Wall'?'either wall':surfaceFor(moving.id)==='Small'?'the desk or floor':'the floor')+' to place '+shop[moving.id]+', or change rooms.':'Pinch to zoom · Drag furniture to move · Tap for more options'
   panel.append(tip)
   if(moving){
     if(moving.slot!=null)panel.append(button('Store item',()=>{
       state.storage.push(moving.id)
       state.owned[moving.slot]=null
+      state.positions[moving.slot]=null
       moving=null;save();sanctuary()
     }))
+    panel.append(button('Place here',()=>dropItem(current),'primary'))
     panel.append(button('Cancel move',()=>{moving=null;sanctuary()}))
     return
   }
@@ -3370,18 +3585,37 @@ function sanctuary(fold=-1){
       const stored=document.createElement('div')
       stored.textContent='Storage '
       state.storage.forEach((id,storage)=>stored.append(button(shop[id],()=>{
-        moving={storage,id};sanctuary()
+        moving={storage,id};focusRoom(current);sanctuary();dialog.scrollTop=0
       })))
       panel.append(stored)
     }
     const catalog=document.createElement('div')
     catalog.className='catalog'
-    shop.forEach((label,i)=>{
+    const inventory=document.createElement('details')
+    const summary=document.createElement('summary')
+    const placed=roomSlots(current).filter(i=>state.owned[i]!=null)
+    summary.textContent='Move or store · '+placed.length+' / 30'
+    inventory.append(summary)
+    for(const slot of placed)inventory.append(button(shop[state.owned[slot]],()=>{
+      moving={slot,id:state.owned[slot]};focusRoom(current);sanctuary();dialog.scrollTop=0
+    }))
+    panel.append(inventory)
+    const heading=document.createElement('h3')
+    heading.textContent=collections[current][0]+' · '+rooms[current]
+    catalog.append(heading)
+    const ids=range(12).map(i=>12+current*12+i).concat(range(12))
+    ids.forEach(i=>{
+      const label=shop[i]
+      if(i===0)catalog.insertAdjacentHTML('beforeend','<h3>Every room</h3>')
       const b=button(label+' ◆ '+prices[i],()=>{
-        const index=range(6).map(j=>offset+j).find(j=>state.owned[j]==null)
+        const index=roomSlots(current).find(j=>state.owned[j]==null)
         if(index==null)return say('Store an item to free a space')
-        purchase(prices[i],()=>{state.owned[index]=i;focusRoom(current)},index)
+        purchase(prices[i],()=>{state.positions[index]=initialSpot(current,index,i);state.owned[index]=i;focusRoom(current)},index)
       })
+      const tag=document.createElement('small')
+      tag.textContent=surfaceFor(i)==='Small'?'Desk or floor':surfaceFor(i)
+      b.setAttribute('aria-label',label+' ◆ '+prices[i])
+      b.append(tag)
       b.prepend(furniture(i))
       catalog.append(b)
     })
@@ -7091,7 +7325,7 @@ function options(draft={...state,picked:p?.mode===1,scene:p?.kind===7?p.variant?
     const title=document.createElement('h3')
     title.textContent=names[draft.choice]
     title.className='selectedPuzzle'
-    panel.append(back,title)
+    panel.append(back,title,typeStar(draft.choice,true))
   }else if(draft.mode===1){
     const search=document.createElement('input')
     search.type='search'
@@ -7189,9 +7423,87 @@ function settings(){
   },state.enabled[i]?'active':'')))
   panel.append(document.createElement('hr'),'Look for Meowigami in each puzzle for 2 extra credits. In Scroll, swipe up on the title or tap Skip. Tap the mode above a puzzle to change difficulty.')
 }
+function typeStar(kind,full=false){
+  const b=button('',()=>{
+    const ids=state.favoriteTypes
+    if(ids.includes(kind))ids.splice(ids.indexOf(kind),1)
+    else ids.push(kind)
+    if(!ids.length&&favoriteStream==='types'){
+      favoriteStream=null
+      if(!dialog.open)render()
+    }
+    save()
+    label()
+    say(names[kind]+(ids.includes(kind)?' added to favorite types':' removed from favorite types'))
+  },'typeStar')
+  function label(){
+    const on=state.favoriteTypes.includes(kind)
+    b.textContent=(on?'★':'☆')+(full?' Favorite type':'')
+    b.title='Favorite type · '+names[kind]
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',String(on))
+  }
+  label()
+  return b
+}
+function scrollSaved(){
+  const list=favoriteStream.list
+  for(let i=0;i<list.length;i++){
+    const r=list[favoriteStream.index++%list.length]
+    if(!r.star)continue
+    favoriteStream.source=r
+    const copy=favoriteStream.replays.get(r)
+    if(!r.done)return start(r)
+    if(copy&&!copy.done)return start(copy)
+    replay(r)
+    favoriteStream.replays.set(r,p)
+    return
+  }
+  favoriteStream=null
+  library(1)
+}
+function favoriteMenu(){
+  const entries=state.records.filter(r=>r.star)
+  const ids=state.favoriteTypes
+  const hint=document.createElement('p')
+  hint.textContent='♥ saves this board. ★ saves its puzzle type for a stream of new puzzles.'
+  panel.append(hint)
+  if(entries.length)panel.append(button('Scroll saved puzzles',()=>{
+    favoriteStream={list:entries,index:0,replays:new Map()}
+    dialog.close()
+    scrollSaved()
+  },'primary'))
+  if(ids.length){
+    panel.append(button('Scroll favorite types',()=>{
+      favoriteStream='types'
+      state.mode=0
+      state.level=state.difficulties?.[0]??0
+      dialog.close()
+      start()
+    },'primary'))
+    const types=document.createElement('div')
+    for(const id of ids)types.append(button('★ '+names[id],()=>options({...state,mode:1,choice:id,picked:true})))
+    panel.append(types)
+  }
+  panel.append(button('Choose favorite types',()=>{
+    show('Favorite types')
+    const back=button('‹ Favorites',()=>library(1),'allPuzzles')
+    panel.append(back)
+    for(let i=0;i<names.length;i++){
+      const b=typeStar(i)
+      const row=document.createElement('div')
+      row.className='typeChoice'
+      row.append(b,names[i])
+      row.onclick=e=>{if(e.target!==b)b.click()}
+      panel.append(row)
+    }
+    dialog.scrollTop=0
+  }))
+}
 function library(tab=0,page=0){
   show('Library')
   choices('Revisit a puzzle',['History','Favorites','Projects'],tab,library)
+  if(tab===1)favoriteMenu()
   const entries=state.records.filter(r=>tab===2?r.mode===3:tab===1?r.star:true)
   const size=12
   page=Math.min(page,Math.max(0,Math.ceil(entries.length/size)-1))
@@ -7208,6 +7520,7 @@ function library(tab=0,page=0){
   for(const record of entries.slice(page*size,(page+1)*size)){
     const row=document.createElement('div')
     row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):(record.artwork?artNames[record.artwork]:record.kind===7?spyScenes[record.variant??0]:record.kind===9&&record.variant?lockChoices[record.variant]:names[record.kind])+' · '+levels[record.level]),()=>{
+      favoriteStream=null
       dialog.close()
       start(record)
     }),button(record.star?'♥':'♡',()=>{record.star=!record.star;save(record);library(tab,page)}))
@@ -7237,6 +7550,7 @@ document.querySelectorAll('nav button').forEach((b,i)=>b.insertAdjacentHTML('aft
 $('#feed').onclick=homeScreen
 $('#guide').onclick=()=>landing?tutorialMenu():puzzleGuide(p.panorama?28+p.panorama:p.kind)
 function beginMode(draft){
+  favoriteStream=null
   state.difficulties??={}
   state.difficulties[draft.mode]=draft.level
   Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level})
@@ -7295,6 +7609,7 @@ function updateHome(){
   if(resume)resume.textContent='Resume · '+(p.panorama?projectLabel(p):names[p.kind])+' →'
 }
 function homeScreen(){
+  favoriteStream=null
   landing=true
   clearTimeout(timer)
   stopMarble()
@@ -7320,6 +7635,7 @@ function homeScreen(){
     b.innerHTML=foldIcon(i)+'<span>'+label+'<small>'+modeNotes[i]+'</small></span><i aria-hidden="true">›</i>'
     play.append(b)
   })
+  play.append(button('★  Favorites · scroll or choose',()=>library(1),'favoriteHome'))
   updateHome()
   window.scrollTo(0,0)
 }
@@ -7368,7 +7684,8 @@ function advanceFeed(){
   const current=p
   const keyboard=play.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')
   function enter(){
-    if(current.mode===1)start(null,false,current.artwork,current.variant)
+    if(favoriteStream&&favoriteStream!=='types')scrollSaved()
+    else if(current.mode===1)start(null,false,current.artwork,current.variant)
     else start()
     if(keyboard){
       $('main h1').tabIndex=-1
@@ -7388,7 +7705,7 @@ function advanceFeed(){
   }).finally(()=>{play.inert=false;switching=false})
 }
 function canScrollFeed(){
-  return !landing&&!paused&&!switching&&!dialog.open&&p?.mode===0
+  return !landing&&!paused&&!switching&&!dialog.open&&(p?.mode===0||!!favoriteStream)
 }
 function blockedGesture(target){
   return target.closest('.parts,.viewPad,.lens,.tray,.marble,.magnified,.spyScene,.puzzleBox,.steering,.keypad,.clueStrip,.nonogram,.knots,.slides,.alignment,input,select')
