@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="5986c0fb92ac394fdd40"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="c4d4e48434518fb51d61"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -564,7 +564,17 @@ section li{margin-bottom:12px}
   .panorama #bottom button{padding:6px 9px}
 }
 .mapDialog{width:min(98vw,630px);padding:16px}
-.pieceMenu{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.pieceMenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px}
+.pieceMenu.largePieces{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}
+.pieceMenu button{max-width:135px}
+.pieceMenu .selected{outline:2px solid var(--accent)}
+.pieceFilters{display:flex;gap:3px;position:sticky;top:0;background:var(--paper);padding:6px 0;z-index:3;clear:both}
+.pieceFilters button{flex:1;min-height:44px;font-size:14px;padding:3px;margin:0}
+.pieceFilters button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pieceFilters+p{text-align:center;font-size:14px;margin:4px auto 10px}
+dialog:has(.pieceMenu) #close{position:sticky;top:0;z-index:4;background:var(--paper)}
+dialog:has(.pieceMenu) .pieceFilters{padding-right:42px}
+@media(max-width:400px){dialog:has(.pieceMenu){padding:10px;width:97vw}.pieceFilters button{font-size:12px}}
 .pieceMenu button{aspect-ratio:1;min-height:0;min-width:0;border-radius:8px;padding:2px;margin:0}
 .pieceMenu canvas,.sectionDetail{display:block;width:100%}
 .red .pieceMenu canvas,.red .sectionDetail{filter:grayscale(1) brightness(.66) sepia(1) saturate(6) hue-rotate(320deg)}
@@ -1078,6 +1088,27 @@ section .selectedPuzzle{font:26px/1.2 Georgia;margin:6px 0 12px}
 .house .overview .areaLabel span{white-space:nowrap}
 .red :is(.setCard,.bill,.storedDesign) .model{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
 @media(max-width:360px){.house .houseTools button,.house .shopChips button{font-size:12px}.house .shopSearch input{padding-inline:6px}}
+/* Mobile board controls */
+@media(orientation:portrait) and (max-height:680px){
+  main.tactile:not(.panorama){--size:clamp(180px,100dvh - 359px,90vw)}
+}
+.frame.magnified button:focus-visible{outline:3px solid #ee903a;outline-offset:-4px;z-index:2}
+.frame.magnified .nonogram .logicCell{scroll-margin:72px 0 0 72px}
+main.tactile .steering:has(.rollStep){width:min(94vw,410px);gap:3px}
+main.tactile .steering:has(.rollStep) button{min-height:44px;margin:0;padding:3px 5px;font-size:13px}
+main.tactile .steering .rollStep.rollStep{font-size:22px;flex:1;max-width:58px;min-width:40px}
+.steering .rollStep[aria-disabled=true]{opacity:.38}
+.steering input{height:44px}
+main.tactile:has(.jigsaw) #tools{gap:2px;width:min(97vw,480px);flex-wrap:nowrap}
+main.tactile:has(.jigsaw) #tools button{padding-inline:6px;margin:0}
+@media(max-width:370px){
+ main.tactile:has(.jigsaw) #tools button{padding-inline:4px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ main.tactile .steering:has(.rollStep),main.tactile:has(.jigsaw) #tools{width:48vw}
+ main.tactile:has(.jigsaw) #tools button{font-size:12px;padding-inline:4px}
+ main.tactile .steering:has(.rollStep) button{font-size:12px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -1942,6 +1973,9 @@ function commit(effect='move'){
     eventLog('solved')
     effect='finish'
   }
+  if(state.haptics&&!lesson&&navigator.vibrate){
+    try{navigator.vibrate(effect==='finish'?32:9)}catch{}
+  }
   playEffect('game',effect)
   save()
   render()
@@ -2137,7 +2171,12 @@ function render(){
   if(focusIndex>=0){
     const moveFocus=focused.id.startsWith('cell')&&focused.matches(':focus-visible')&&[12,13,18,19].includes(kind)
     const replacement=(moveFocus&&$('#cell'+p.cursor))||document.getElementById(focused.id)||play.querySelectorAll('button')[focusIndex]
-    replacement?.focus({preventScroll:true})
+    const target=replacement&&!replacement.disabled?replacement:
+      play.querySelector('.loose:enabled,.part:enabled')||play.querySelector('#bottom .primary')
+    target?.focus({preventScroll:true})
+    if(target?.matches(':focus-visible')&&target.closest('.magnified')){
+      target.scrollIntoView({block:'nearest',inline:'nearest'})
+    }
   }
   if(lesson)return coachBoard()
   if(!paused&&p.done&&state.auto&&!document.hidden&&!dialog.open&&(p.mode===0||favoriteStream))timer=setTimeout(next,config.delay*1000)
@@ -2662,7 +2701,7 @@ async function checkProgress(data){
     outfits:v=>listOf(v,row=>listOf(row,x=>whole(x,3),3),7),
     closet:v=>listOf(v,x=>garments.flat().includes(x)),sensitivity:v=>Number.isFinite(v)&&v>=.5&&v<=2
   }
-  for(const key of ['still','red','auto','skin0','skin1','skin2','skin3'])checks[key]=flag
+  for(const key of ['still','red','auto','haptics','skin0','skin1','skin2','skin3'])checks[key]=flag
   for(const key of ['wall','floor','rug'])checks[key]=v=>listOf(v,x=>whole(x,2))&&[4,rooms.length].includes(v.length)
   for(const key of ['gameMusic','gameFX','houseMusic','houseFX'])checks[key]=v=>whole(v,100)
   for(const key of Object.keys(s)){
@@ -4569,7 +4608,7 @@ function drawJigsaw(board){
     b.title=label+' · '+(trayPage+1)+' / '+pages
     return b
   }
-  if(p.panorama){
+  if(!lesson){
     const browse=button('Pieces',()=>browseSection(remaining,paint))
     browse.id='browsePieces'
     $('#tools').append(browse)
@@ -4577,6 +4616,7 @@ function drawJigsaw(board){
   tray.append(arrow(-1))
   for(const i of remaining.slice(trayPage*4,trayPage*4+4)){
     const piece=button('',()=>{selected=i;render()},'loose'+(selected===i?' selected':''))
+    piece.setAttribute('aria-pressed',String(selected===i))
     piece.id='piece'+i
     piece.setAttribute('aria-label','Loose piece '+(tiles.indexOf(i)+1))
     const icon=pieceIcon(i,paint)
@@ -4633,9 +4673,47 @@ function enableZoom(board,tools,scroll){
   board.before(frame)
   frame.append(board)
   if(zoomed){
-    board.style.width='max(calc(var(--size)*1.8), '+(p.n*46)+'px)'
+    const extra=p.kind===15?Math.max(...p.clues.map(c=>c.length))*.65:p.panorama ? .48 : 0
+    board.style.width='max(calc(var(--size)*1.8), '+Math.ceil((p.n+extra)*48+12)+'px)'
     frame.scrollLeft=scroll[0]
     frame.scrollTop=scroll[1]
+  }
+  // A two-finger gesture changes the board scale only. Preserve the point between the fingers.
+  let pinch
+  const distance=([a,b])=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+  if(!lesson){
+    frame.addEventListener('touchstart',e=>{
+      if(e.touches.length!==2)return
+      e.preventDefault()
+      const [a,b]=e.touches,box=board.getBoundingClientRect()
+      pinch={start:distance(e.touches),x:((a.clientX+b.clientX)/2-box.left)/box.width,
+        y:((a.clientY+b.clientY)/2-box.top)/box.height}
+    },{passive:false})
+    frame.addEventListener('touchmove',e=>{
+      if(!pinch||e.touches.length!==2)return
+      e.preventDefault()
+      pinch.delta=distance(e.touches)-pinch.start
+    },{passive:false})
+    for(const name of ['pointerup','pointermove','pointercancel','click']){
+      frame.addEventListener(name,e=>{if(pinch)e.stopPropagation()},true)
+    }
+    function finishPinch(e){
+      if(!pinch||e.touches.length)return
+      const {x,y,delta}=pinch
+      pinch=null
+      if(e.type!=='touchcancel'&&(zoomed?delta<-26:delta>26)){
+        zoomed=!zoomed
+        render()
+        if(zoomed){
+          const view=$('.frame')
+          view.scrollLeft=x*view.scrollWidth-view.clientWidth/2
+          view.scrollTop=y*view.scrollHeight-view.clientHeight/2
+        }
+        $('#announce').textContent=zoomed?'Zoomed in. Drag to pan.':'Full board'
+      }else render()
+    }
+    frame.addEventListener('touchend',finishPinch)
+    frame.addEventListener('touchcancel',finishPinch)
   }
   const toggle=button(zoomed?'Fit':'Zoom',()=>{
     zoomed=!zoomed
@@ -4749,9 +4827,10 @@ function drawMarble(board){
       say('Tilt centered')
     }
     const radians=angle*Math.PI/180
-    const dx=e.gamma-neutral.gamma,dy=e.beta-neutral.beta
+    const delta=(a,b)=>(a-b+540)%360-180
+    const dx=delta(e.gamma,neutral.gamma),dy=delta(e.beta,neutral.beta)
     const scale=(state.sensitivity??1)/16
-    const axis=v=>Math.abs(v)<1.4?0:v*scale
+    const axis=v=>Math.sign(v)*Math.max(0,Math.abs(v)-1.4)*scale
     ax=axis(dx*Math.cos(radians)+dy*Math.sin(radians))
     ay=axis(dy*Math.cos(radians)-dx*Math.sin(radians))
   }
@@ -4782,6 +4861,44 @@ function drawMarble(board){
       say('Hold still to set the center')
     }catch{say('Tilt unavailable. Touch controls are ready.')}
   }
+  function enterCell(next){
+    snapshot()
+    if(path.at(-2)===next)path.pop()
+    else path.push(next)
+    cell=next
+    if(lesson)return coachRoll(cell)
+    if(cell===n*n-1)return commit()
+    save()
+    $('#undo').disabled=false
+    updateArrows()
+  }
+  const arrows=[]
+  function updateArrows(){
+    for(const {b,offset} of arrows){
+      b.setAttribute('aria-disabled',String(!links[cell].includes(cell+offset)))
+    }
+    board.setAttribute('aria-label','Marble maze · row '+(Math.floor(cell/n)+1)+', column '+(cell%n+1)+'. Hold to steer or use arrows.')
+  }
+  if(!tiltEnabled&&!lesson){
+    for(const [label,symbol,offset] of [['left','←',-1],['up','↑',-n],['down','↓',n],['right','→',1]]){
+      const b=button(symbol,()=>{
+        const next=cell+offset
+        if(!active||!links[cell].includes(next))return
+        target=null
+        vx=vy=0
+        x=next%n+.5
+        y=Math.floor(next/n)+.5
+        draw()
+        enterCell(next)
+        $('#announce').textContent=record.done?'Marble maze complete':board.getAttribute('aria-label')
+      },'rollStep')
+      b.setAttribute('aria-label','Roll '+label)
+      arrows.push({b,offset})
+      controls.append(b)
+    }
+    updateArrows()
+    $('main p').textContent='Hold to steer or tap an arrow to roll one space.'
+  }
   controls.append(button(tiltEnabled?'Use touch':'Enable tilt',tilt))
   if(tiltEnabled){
     controls.append(button('Center',()=>{neutral=null;ax=ay=0;say('Hold still to center')}))
@@ -4793,7 +4910,7 @@ function drawMarble(board){
     sensitivity.value=state.sensitivity??1
     sensitivity.setAttribute('aria-label','Tilt sensitivity')
     sensitivity.oninput=()=>state.sensitivity=Number(sensitivity.value)
-    sensitivity.onchange=save
+    sensitivity.onchange=()=>save()
     controls.append(sensitivity)
   }
   function step(dt){
@@ -4823,16 +4940,7 @@ function drawMarble(board){
       vy-=ny*impact
     }
     const next=Math.floor(y)*n+Math.floor(x)
-    if(next!==cell&&links[cell].includes(next)){
-      snapshot()
-      if(path.at(-2)===next)path.pop()
-      else path.push(next)
-      cell=next
-      if(lesson)return coachRoll(cell)
-      if(cell===n*n-1)return commit()
-      save()
-      $('#undo').disabled=false
-    }
+    if(next!==cell&&links[cell].includes(next))enterCell(next)
   }
   function tick(time){
     if(!active)return
@@ -5395,6 +5503,23 @@ document.addEventListener('keydown',e=>{
     if(b&&b.textContent===key){
       e.preventDefault()
       b.click()
+    }
+    return
+  }
+  // External keyboards can move through the board without tabbing through every control.
+  const step={ARROWLEFT:-1,ARROWRIGHT:1,ARROWUP:-p.n,ARROWDOWN:p.n}[key]
+  const from=e.target.id?.match(/^(cell|socket|tile)(\d+)$/)
+  if(step&&from&&e.target.closest('#board')){
+    e.preventDefault()
+    const start=Number(from[2])
+    for(let i=start+step;i>=0&&i<p.n*p.n;i+=step){
+      if(Math.abs(step)===1&&Math.floor(start/p.n)!==Math.floor(i/p.n))break
+      const next=document.getElementById(from[1]+i)
+      if(!next||next.disabled)continue
+      next.focus({preventScroll:true})
+      if([12,13,18,19].includes(p.kind))selectSquare(i)
+      else next.scrollIntoView({block:'nearest',inline:'nearest'})
+      break
     }
     return
   }
@@ -7205,21 +7330,48 @@ function mapThumbnail(width,view=p){
 }
 
 function browseSection(remaining,paint){
-  show('Section '+sectionName(p.section))
+  show(p.panorama?'Section '+sectionName(p.section):'Jigsaw pieces')
   const grid=document.createElement('div')
   grid.className='pieceMenu'
-  remaining.forEach((i,index)=>{
+  const filters=document.createElement('div')
+  filters.className='pieceFilters'
+  const count=document.createElement('p')
+  count.setAttribute('role','status')
+  const edge=i=>i<p.n||i>=p.n*(p.n-1)||i%p.n===0||i%p.n===p.n-1
+  const options=['All',p.panorama?'Outer row':'Edges','Inside']
+  const buttons=remaining.map((i,index)=>{
     const b=button('',()=>{
       selected=i
-      trayPage=p.tray=Math.floor(index/4)
-      save()
+      trayPage=Math.floor(index/4)
+      if(p.panorama){p.tray=trayPage;save()}
       dialog.close()
     },i===selected?'selected':'')
     b.setAttribute('aria-label','Loose piece '+(p.tiles.indexOf(i)+1))
+    b.setAttribute('aria-pressed',String(i===selected))
     b.append(pieceIcon(i,paint))
-    grid.append(b)
+    return b
   })
-  panel.append(grid)
+  function choose(group){
+    const visible=buttons.filter((_,j)=>group===0||edge(remaining[j])===(group===1))
+    grid.replaceChildren(...visible)
+    count.textContent=visible.length+' of '+remaining.length+' remaining · Tap to select'
+    options.forEach((_,j)=>filters.children[j].setAttribute('aria-pressed',String(j===group)))
+  }
+  options.forEach((name,j)=>{
+    const b=button(name,()=>choose(j))
+    b.disabled=j>0&&!remaining.some(i=>edge(i)===(j===1))
+    filters.append(b)
+  })
+  const size=button('Larger',()=>{
+    const large=grid.classList.toggle('largePieces')
+    size.setAttribute('aria-pressed',String(large))
+    size.textContent=large?'Smaller':'Larger'
+  })
+  size.setAttribute('aria-pressed','false')
+  filters.append(size)
+  panel.append(filters,count,grid)
+  choose(0)
+  dialog.scrollTop=0
 }
 
 function inspectSection(i){
@@ -8335,6 +8487,16 @@ function settings(){
   if(hosted)panel.append(offlineBadge())
   for(const [key,label] of [['red','Red light'],['still','Reduced motion'],['auto','Auto after solving in Scroll']]){
     panel.append(button(label+(state[key]?' · On':' · Off'),()=>{state[key]=!state[key];save();settings()},state[key]?'active':''))
+  }
+  if(typeof navigator.vibrate==='function'){
+    const haptic=button('Vibration · '+(state.haptics?'On':'Off'),()=>{
+      state.haptics=!state.haptics
+      save()
+      if(state.haptics)try{navigator.vibrate(20)}catch{}
+      settings()
+    },state.haptics?'active':'')
+    haptic.setAttribute('aria-pressed',String(!!state.haptics))
+    panel.append(haptic)
   }
   panel.append(button('Music & effects',soundSettings))
   if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)panel.append(button('Add to Home Screen',installGame))
