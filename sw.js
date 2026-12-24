@@ -1,17 +1,29 @@
 // Built beside index.html. Each release keeps its own complete, self-contained page.
-const version='c4d4e48434518fb51d61'
+const version='65a9034b5ff2821b0b27'
 const root=self.registration.scope
 const prefix='lax-pax:'+new URL(root).pathname+':'
 const cacheName=prefix+version
 const entry=new URL('index.html',root).href
 
-async function download(){
+let downloading
+function download(){
+  downloading??=storeRelease().finally(()=>{downloading=null})
+  return downloading
+}
+async function storeRelease(){
   const response=await fetch(entry+'?build='+version,{cache:'no-store'})
   if(!response.ok||response.redirected||!response.headers.get('content-type')?.includes('text/html'))throw Error('Missing game')
-  const body=await response.clone().text()
-  if(!body.includes('<meta name="lax-release" content="'+version+'">')||!body.trimEnd().endsWith('</html>'))throw Error('Incomplete or mismatched release')
+  // Read only the header and trailer as text. The browser can spool the
+  // decoded bundle to disk without holding another full string in JS.
+  const body=await response.blob()
+  const header=await body.slice(0,512).text()
+  const tail=await body.slice(-128).text()
+  if(body.size!==4796179||!header.includes('<meta name="lax-release" content="'+version+'">')||!tail.trimEnd().endsWith('</html>'))throw Error('Incomplete or mismatched release')
+  const headers=new Headers(response.headers)
+  headers.delete('content-encoding')
+  headers.delete('content-length')
   const cache=await caches.open(cacheName)
-  await cache.put(root,response)
+  await cache.put(root,new Response(body,{headers}))
 }
 self.addEventListener('install',event=>{
   event.waitUntil(download().then(()=>self.skipWaiting()))
@@ -32,15 +44,19 @@ self.addEventListener('fetch',event=>{
   url.hash=''
   if(url.href!==root&&url.href!==entry)return
   event.respondWith((async()=>{
-    const saved=await caches.match(root,{cacheName})
-    return saved||fetch(request)
+    const saved=await caches.match(root,{cacheName}).catch(()=>null)
+    if(saved)return saved
+    try{return await fetch(request)}catch{
+      return new Response('<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lax Pax</title><body style="background:#fff8eb;color:#174d75;font:18px/1.5 system-ui;padding:8vw"><h1>Lax Pax</h1><p>Your offline copy is missing. Reconnect and try again. Keep site data so your browser can reopen any saved progress.</p><button style="font:inherit;padding:12px 24px" onclick="location.reload()">Try again</button>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})
+    }
   })())
 })
 self.addEventListener('message',event=>{
   if(event.data!=='offline-status'||!event.ports[0])return
   event.waitUntil((async()=>{
     try{
-      if(!await caches.match(root,{cacheName}))await download()
+      const cache=await caches.open(cacheName)
+      if(!(await cache.keys(root)).length)await download()
       event.ports[0].postMessage(version)
     }catch{event.ports[0].postMessage(null)}
   })())
