@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="c2a9ef54f32b89fd0204"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="a210295914832dfc44f8"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -333,7 +333,16 @@ section li{margin-bottom:12px}
 .wordCard small{font-size:13px;letter-spacing:.12em}
 .paperClue{font:700 10cqw/1.08 Georgia;white-space:pre;text-align:center}
 .paperClue.riddle{white-space:normal;font:500 clamp(16px,6.5cqw,26px)/1.25 Georgia;text-wrap:balance}
-.paperClue.tiny{font-size:5cqw}
+.paperClue.tiny{font-size:max(14px,5cqw)}
+@container (max-width:285px){
+  .wordCard .answers{gap:5px}
+  .wordCard .answers button{min-height:44px;padding:4px;font-size:13px;text-wrap:balance}
+  .wordCard .paperClue.riddle{font-size:16px;line-height:1.18;text-wrap:pretty}
+}
+@media(max-height:640px){
+  main.logicPlay #board.wordCard{padding:7px;gap:4px}
+  main.logicPlay #board.anagram strong{font-size:16px;line-height:1.1;text-wrap:balance}
+}
 .paperClue.big{font-size:29cqw}
 .paperClue.reverse,.paperClue.square{transform:scaleX(-1)}
 .paperClue.flip{transform:rotate(180deg)}
@@ -435,6 +444,9 @@ section li{margin-bottom:12px}
 .lens{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;width:min(94vw,450px);margin-top:5px}
 .lens input{width:96%;height:40px;accent-color:#24675f;touch-action:pan-y}
 .lens button{min-height:44px;flex:1;padding:4px 2px;background:#e5d8b9;color:#244947;border-radius:10px;font-size:14px}
+.stripeRail{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;width:100%;gap:6px}
+.motionPlay .stripeRail button{font-size:21px;line-height:1}
+.stripeRail input{min-width:0;justify-self:center}
 .red .lens button{color:#ffc4a1;background:#581b10}
 .red .lens input{accent-color:#8a291d}
 #board.differences{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:5px;background:#fff9e9}
@@ -1681,7 +1693,7 @@ function maze(n,rand){
   }
   return links
 }
-function create(kind,level,mode,original,seedOverride,project=state.project,variant){
+function create(kind,level,mode,original,seedOverride,project=state.project,variant,version){
   const seed=seedOverride??original?.seed??Math.floor(Math.random()*4294967296),rand=randomSeed(seed)
   const n=kind===2?[5,6,7,8,9,10][level]:kind===4?[5,7,9,12,16,20][level]:
     kind===3?[2,4,4,6,6,8][level]:[3,4,5,6,8,12][level]
@@ -1705,8 +1717,8 @@ function create(kind,level,mode,original,seedOverride,project=state.project,vari
     if(type>0)return makePanorama(record,type)
   }
   if(kind>=26)return makeWorkshop(record,original)
-  if(kind>=21)return makeMotion(record,original)
-  if(kind>=12)return makeLogic(record,original)
+  if(kind>=21)return makeMotion(record,original,version)
+  if(kind>=12)return makeLogic(record,original,version)
   if(kind>=10)return prepareBoard(record)
   return kind>=6?preparePuzzle(record,original?original.variant??null:variant):record
 }
@@ -2422,7 +2434,7 @@ function checkPuzzle(r){
   const k=r.kind
   if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2,3,4].includes(r.panorama))
   if('variant' in r)requireSave([7,9].includes(k)&&whole(r.variant,k===7?3:4))
-  const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0,r.variant??null)
+  const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0,r.variant??null,r.version)
   if('artwork' in r){
     requireSave(k===10&&(r.panorama===4?[3,4]:r.panorama===3?[1,2]:!r.panorama?[1,2,3,4,5,6,7]:[]).includes(r.artwork))
     base.artwork=r.artwork
@@ -3829,7 +3841,7 @@ function drawMarble(board){
     frame=requestAnimationFrame(tick)
   }
 }
-</script><script>const clueBook={
+</script><script>const originalClues={
   CAT:'A pet that purrs',PAW:'A furry foot',NAP:'A short sleep',TEA:'A drink made by steeping leaves',
   SUN:'Our nearest star',BEE:'Honey maker',OWL:'A bird that hoots',FOX:'Bushy-tailed woodland canine',
   SEA:'A large body of salt water',ICE:'Frozen water',SKY:'Where clouds drift',BUD:'An unopened flower',
@@ -3860,7 +3872,27 @@ function drawMarble(board){
   WATERFALL:'A river cascading over a ledge',STARLIGHT:'A distant twinkle from the night sky'
 }
 
+const expandedClues={
+  DEW:'Morning beads on grass',HAY:'Dried grass in a bale',OAK:'Tree that drops acorns',WEB:'A spider spins one',
+  INK:'Liquid in a fountain pen',HUT:'A tiny rustic shelter',JAM:'Fruit spread for toast',CUB:'A young bear',
+  WOOL:'Fiber from a sheep',HIVE:'Home for a bee colony',REEF:'A ridge of coral',TIDE:'The sea’s rise and fall',
+  MINT:'A fragrant herb in tea',HARP:'Stringed instrument with a triangular frame',BARK:'A tree’s outer coat',LOOM:'Frame used for weaving',
+  HERON:'Long-legged bird that fishes in shallows',QUILT:'Patchwork bed cover',CEDAR:'Fragrant wood used in chests',BROOK:'A little stream',
+  FLUTE:'A wind instrument held sideways',BREAD:'A loaf from the oven',CABIN:'A small log home',CORAL:'Tiny reef builders form this colony',
+  PEBBLE:'A smooth little stone',BURROW:'A rabbit’s tunnel home',TURTLE:'A shell-backed reptile',CHERRY:'Small red fruit with a stone',
+  PENCIL:'Write with its graphite tip',KETTLE:'It whistles when water boils',SALMON:'Fish that swims upstream to spawn',VELVET:'Fabric with a soft short pile',
+  SPARROW:'Small brown bird at a feeder',ORCHARD:'A grove of fruit trees',GIRAFFE:'Tall spotted animal with a long neck',DOLPHIN:'Ocean mammal with a blowhole and beak',
+  THIMBLE:'Finger shield for sewing',SEASONS:'Spring, summer, autumn and winter',TEACUPS:'Small china vessels on saucers',POPCORN:'Kernels that burst when heated',
+  SEAHORSE:'A fish with a curled tail and long snout',MUSHROOM:'A fungus with a cap and stem',NOTEBOOK:'Bound pages for jotting ideas',PINECONE:'A scaly seed holder beneath an evergreen',
+  LAVENDER:'Purple herb used in scented sachets',FIREFLIES:'Beetles that blink at dusk',BUTTERCUP:'A shiny yellow wildflower',BOOKSHELF:'A ledge for novels',
+  BLUEBERRY:'Small indigo fruit in muffins',HOURGLASS:'Sand trickles through its narrow waist',PAPERCLIP:'Bent wire that holds sheets together',SNOWFLAKE:'An ice crystal with six arms'
+}
+function vocabularyFor(r){
+  return r.version===1?originalClues:{...originalClues,...expandedClues}
+}
+
 function crossword(r,rand){
+  const clueBook=vocabularyFor(r)
   const n=r.n=[5,7,8,9,11,13][r.level]
   const target=[3,5,7,9,12,16][r.level]
   const vocabulary=Object.keys(clueBook).filter(word=>word.length<=Math.min(n,5+r.level))
@@ -3988,6 +4020,17 @@ function lineOptions(n,lengths){
   return result
 }
 
+const paperMotifs=[
+  ['00100','01110','11111','00100','01110'], // arrow
+  ['10101','11111','01110','01110','11111'], // crown
+  ['01010','11111','11111','01110','00100'], // heart
+  ['00100','01010','10001','01010','00100'], // diamond
+  ['01110','01010','11111','11011','11111'], // lock
+  ['10101','01110','00100','10101','01110'], // tulip
+  ['00100','01110','11111','01010','01010'], // tent
+  ['01010','10001','10101','10001','01110']  // paw print
+]
+
 function nonogram(r,rand){
   const n=r.n=[5,6,7,8,10,12][r.level]
   const patterns=[
@@ -4006,8 +4049,16 @@ function nonogram(r,rand){
     (x,y)=>x<.78&&y>.6&&y<.9||x<.16&&y>.1&&y<.7||x<.8&&Math.abs(y-.45)<.08,
     (x,y)=>x<.15&&y<.8||y>.18&&y<.8&&Math.abs(x-.42)<.32*Math.sin(y*4)
   )
-  const draw=patterns[Math.floor(rand()*patterns.length)]
-  const stretch=.9+rand()*.2
+  const classicCount=patterns.length
+  // Sample five-row paper motifs at the current grid size, preserving narrow strokes.
+  if(r.version===2){
+    for(const rows of paperMotifs){
+      patterns.push((x,y)=>rows[Math.floor(y*5)][Math.min(4,Math.floor((1+x)*2.5))]==='1')
+    }
+  }
+  const patternIndex=Math.floor(rand()*patterns.length)
+  const draw=patterns[patternIndex]
+  const stretch=patternIndex>=classicCount?1:.9+rand()*.2
   r.answer=range(n*n).map(i=>draw(Math.abs((i%n+.5)/n*2-1)*stretch,(Math.floor(i/n)+.5)/n)?1:-1)
   const lines=pictureLines(n)
   r.clues=lines.map(line=>runs(line.map(i=>r.answer[i])))
@@ -4034,17 +4085,18 @@ function nonogram(r,rand){
   r.fixed=r.tiles.map(Boolean)
 }
 
-function makeLogic(r,original){
-  if(original?.version===1){
+function makeLogic(r,original,version){
+  if(original?.version===1||original?.version===2){
     const copy=structuredClone(original)
     return {...copy,tiles:copy.initial.slice(),date:r.date,done:false,found:false,pairs:[],rot:[],cursor:undefined,entry:0}
   }
   const rand=randomSeed(r.seed)
-  r.version=1
+  r.version=version!==1&&[12,14,15,16,20].includes(r.kind)?2:1
   r.rot=[]
   if(r.kind===12)crossword(r,rand)
   if(r.kind===13)sudoku(r,rand)
   if(r.kind===14){
+    const clueBook=vocabularyFor(r)
     const words=Object.keys(clueBook).filter(word=>word.length===4+r.level)
     const word=words[Math.floor(rand()*words.length)]
     r.answer=[...word]
@@ -4549,8 +4601,43 @@ const riddles=[
   ['A waterfall','I tumble down a cliff all day, yet the river keeps me whole.']
 ]
 
+const extraRebuses=[
+  ['Double vision','VISION  VISION','split','Vision appears twice side by side'],
+  ['Rising sun','S U N','rise','The letters of sun rise from left to right'],
+  ['Downhill','H I L L','fall','The letters of hill slope downward'],
+  ['Little by little','LITTLE  LITTLE','split','Little written beside little'],
+  ['Big fish','FISH','big','Fish printed in huge letters'],
+  ['Half time','TI   ME','split','Time split into equal halves'],
+  ['Over the rainbow','YOU|RAINBOW','stack','You above a rainbow'],
+  ['Under cover','COVER|YOU','stack','You beneath cover'],
+  ['Top secret','SECRET|MIDDLE|BOTTOM','stack','Secret in place of top, above middle and bottom'],
+  ['Backwards and forwards','SDRAWKCAB|FORWARDS','stack','Backwards spelled in reverse above forwards'],
+  ['Falling stars','S T A R S','fall','The letters of stars fall in steps'],
+  ['Small world','WORLD','tiny','World written in very small letters']
+]
+
+const extraRiddles=[
+  ['A pinecone','I grow on an evergreen and open my wooden scales to let seeds fly.'],
+  ['A lighthouse','I stand by the sea and sweep a bright beam over passing ships.'],
+  ['A mitten','Four fingers share one room inside me. Your thumb has its own.'],
+  ['A wheelbarrow','Lift my two handles and my one wheel carries soil to the garden.'],
+  ['A firefly','I carry a blinking lantern on my belly as I fly through dusk.'],
+  ['A snowman','I wear a carrot for a nose and shrink on a sunny winter day.'],
+  ['A seashell','A sea snail made me. Now I whisper on the beach beside your ear.'],
+  ['A pencil','My gray heart leaves a trail of words. Sharpen me to write more.'],
+  ['A spiderweb','I catch dew at dawn and flies by day. Eight feet spun my threads.'],
+  ['A nest','Twigs make my walls. My little tenants leave when they can fly.'],
+  ['An hourglass','My sand falls through a narrow waist. Turn me over to start again.'],
+  ['A scarf','Wrap me around your neck. My two ends dance in the winter wind.'],
+  ['A dandelion','Once yellow, now a ball of fluff, I scatter on a single breath.'],
+  ['A bicycle','My two wheels spin when your feet push my pedals.'],
+  ['A quilt','Many little squares stitched together keep you warm in bed.'],
+  ['A rowboat','Pull my two oars and I glide across the lake.']
+]
+
 function prepareCards(r,rand){
-  const bank=r.kind===16?rebuses:riddles
+  const original=r.kind===16?rebuses:riddles
+  const bank=r.version===1?original:original.concat(r.kind===16?extraRebuses:extraRiddles)
   const count=[1,1,2,3,4,5][r.level]
   const options=r.level===0?3:4
   r.n=1
@@ -4781,7 +4868,7 @@ function tangledEdges(nodes){
   return crossed
 }
 
-function makeMotion(r,original){
+function makeMotion(r,original,version){
   if(original){
     const copy=structuredClone(original)
     return {...copy,date:r.date,done:false,found:false,tiles:copy.initial.slice(),path:copy.route.slice(),pairs:[],rot:[]}
@@ -4789,7 +4876,7 @@ function makeMotion(r,original){
   const {kind,level}=r
   const rand=randomSeed(r.seed)
   const pick=n=>Math.floor(rand()*n)
-  r.version=1
+  r.version=kind===24&&version!==1?2:1
   r.rot=[]
   r.path=[]
   if(kind===21){
@@ -4819,9 +4906,10 @@ function makeMotion(r,original){
   }
   if(kind===24){
     r.n=1
-    r.targets=shuffle(range(silhouettes.length),rand).slice(0,[1,1,2,3,4,5][level])
+    const shapeCount=r.version===1?10:silhouettes.length
+    r.targets=shuffle(range(shapeCount),rand).slice(0,[1,1,2,3,4,5][level])
     r.choices=r.targets.map(id=>{
-      const others=shuffle(range(silhouettes.length).filter(i=>i!==id),rand)
+      const others=shuffle(range(shapeCount).filter(i=>i!==id),rand)
       return shuffle([id,...others.slice(0,level?3:2)],rand)
     })
     r.tiles=r.targets.map(()=>0)
@@ -5046,7 +5134,13 @@ function drawMotion(board){
   ['Bird','M9 46 L37 40 L24 13 L62 38 Q78 24 82 39 L94 44 L81 48 Q70 70 53 66 L28 86 L34 65 L10 68 L24 56 Z'],
   ['House','M9 47 L50 12 L91 47 H82 V85 H59 V60 H41 V85 H18 V47 Z M60 40 h10 v10 H60 Z'],
   ['Boat','M9 62 H91 L74 82 H27 Z M46 13 V57 H16 Z M52 23 L83 57 H52 Z'],
-  ['Butterfly','M50 44 Q9 -7 12 32 Q11 46 29 54 Q6 84 36 81 L50 64 L64 81 Q94 84 71 54 Q89 46 88 32 Q91 -7 50 44 Z']
+  ['Butterfly','M50 44 Q9 -7 12 32 Q11 46 29 54 Q6 84 36 81 L50 64 L64 81 Q94 84 71 54 Q89 46 88 32 Q91 -7 50 44 Z'],
+  ['Umbrella','M7 50 Q11 18 47 16 V10 H53 V16 Q89 18 93 50 Q73 39 54 50 V73 C54 97 23 94 23 73 H31 C31 85 46 85 46 73 V50 Q27 39 7 50Z'],
+  ['Mushroom','M7 56 Q9 14 50 14 Q91 14 93 56 H60 L68 86 H32 L40 56Z M24 43 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M52 30 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0Z'],
+  ['Rabbit','M28 48 C-4 -5 39 -6 43 41 H57 C61 -6 104 -5 72 48 Q95 90 50 90 Q5 90 28 48Z M32 59 h7 v8 h-7Z M61 59 h7 v8 h-7Z'],
+  ['Crown','M9 26 L32 45 L50 14 L68 45 L91 26 L80 70 H20Z M21 75 H79 V84 H21Z'],
+  ['Anchor','M46 32 A13 13 0 1 1 54 32 V39 H72 V46 H54 V77 Q70 73 76 62 L68 60 L91 50 L87 75 L82 69 Q69 86 50 92 Q31 86 18 69 L13 75 L9 50 L32 60 L24 62 Q30 73 46 77 V46 H28 V39 H46Z M44 20 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0Z'],
+  ['Cup','M12 31 H69 V38 C102 27 101 71 65 67 Q59 80 41 80 Q12 80 12 31Z M68 46 L66 60 C88 61 90 39 68 46Z M9 84 H78 V90 H9Z M28 25 Q17 19 28 8 Q25 16 34 25Z M46 25 Q35 19 46 8 Q43 16 52 25Z']
 ]
 
 function chooseSilhouette(id){
@@ -5113,7 +5207,21 @@ function drawIllusion(board){
       save()
       $('#undo').disabled=false
     }
-    control.append(slider)
+    const rail=document.createElement('div')
+    rail.className='stripeRail'
+    const nudge=delta=>{
+      const b=button(delta<0?'−':'+',()=>{
+        const before=slider.value
+        slider.value=+before+delta
+        if(slider.value===before)return
+        slider.oninput()
+        slider.onchange()
+      })
+      b.setAttribute('aria-label',delta<0?'Decrease stripe spacing':'Increase stripe spacing')
+      return b
+    }
+    rail.append(nudge(-1),slider,nudge(1))
+    control.append(rail)
     for(const id of p.choices[i])control.append(button(silhouettes[id][0],()=>chooseSilhouette(id)))
   }else control.textContent=silhouettes[p.targets[i]][0]
   board.after(control)
@@ -6707,7 +6815,7 @@ function puzzleGuide(id){
   trayPage=0
   undo=[]
   const scene=!previous.landing&&previous.p?.kind===7?previous.p.variant??0:1
-  p=id>=29?create(10,5,3,undefined,42,projects[id-28].total):create(id,0,1,undefined,42,0,id===7?scene:undefined)
+  p=id>=29?create(10,5,3,undefined,42,projects[id-28].total):create(id,0,1,undefined,42,0,id===7?scene:undefined,1)
   if(previous.p?.panorama===p.panorama&&p.panorama&&previous.p.artwork)p.artwork=previous.p.artwork
   p.paid=p.bonus=true
   lesson.steps=lessonSteps(id)
