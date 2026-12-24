@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="22e2bf6522378f7b9e55"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="8c4e17cc8a5d33d0ba91"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -986,6 +986,33 @@ section .selectedPuzzle{font:26px/1.2 Georgia;margin:6px 0 12px}
 .house .catalog h3{margin:10px 0 6px}
 .red .houseFrame,.red .favoriteHome,.red .typeStar{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
 @media(max-width:365px){.typeChoice{width:100%}#top button:first-child{font-size:13px}}
+
+/* Furniture preview */
+.catSample{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:20px 0}
+.catSample div{background:#ceab6824;border-radius:16px;padding:10px}
+.catSample svg{width:100%;display:block;margin:0 auto 8px;max-width:195px}
+.house .tinted .item{background:linear-gradient(135deg,var(--paperBase) 53%,var(--paperLight) 53%)}
+.house .sampleProp{pointer-events:none;filter:drop-shadow(0 0 .6cqw #fffce1)}
+.sampleBar,.sampleActions,.paperSamples{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:5px 0}
+.sampleBar h3{text-align:center;font-size:18px;margin:0}
+.house .sampleBar button,.house .paperSamples button,.house .sampleActions button{margin:0;min-height:43px;padding:5px}
+.house .sampleBar button{width:44px;font-size:23px;line-height:1}
+.house .paperSamples button{flex:1;font-size:11px;padding:3px 0;min-width:0;background:none;color:inherit;border-radius:10px}
+.paperSamples button:before{display:block;content:"";width:23px;height:23px;background:var(--pair);border-radius:50%;margin:0 auto 3px}
+.house .sampleActions button{flex:1;font-size:14px}
+.house .sampleActions .primary{flex:1.35}
+.house .sampleTray{position:relative;display:flex;overflow-x:auto;gap:7px;padding:5px;scroll-snap-type:x proximity}
+.house .sampleTray button{flex:0 0 92px;margin:0;padding:4px;font-size:12px;scroll-snap-align:center;border-radius:12px}
+.house .sampleTray .model{margin:auto;scale:.85}
+.storedDesign .model{display:inline-block;vertical-align:middle;scale:.8;margin:-6px 4px -6px -8px}
+.sampleTray small{display:block;margin:3px 0}
+.house :is(.sampleTray,.paperSamples) [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.red :is(.paperSamples,.sampleTray){filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
+@media(max-height:680px) and (orientation:portrait){
+  .house:has(.samplePanel) .houseFrame{width:min(100%,43dvh)}
+  .house .paperSamples button{font-size:10px}
+  .house .sampleBar h3{font-size:16px}
+}
 </style>
 <header><strong id="brand"></strong><button id="wallet" aria-label="Credits and sanctuary"></button><button id="prefs" aria-label="Settings">☼</button></header>
 <main id="play"></main>
@@ -2550,6 +2577,8 @@ async function checkProgress(data){
   requireSave(whole(s.stage,3)&&whole(s.skin,3)&&listOf(s.enabled,flag)&&s.enabled.length<=names.length&&s.enabled.some(Boolean))
   requireSave(listOf(s.owned,x=>x===null||whole(x,shop.length-1))&&s.owned.length<=120)
   const checks={
+    finishes:v=>listOf(v,x=>x===null||whole(x,finishes.length-1))&&v.length<=120,
+    storedFinishes:v=>listOf(v,x=>whole(x,finishes.length-1),s.storage?.length??0),
     positions:v=>listOf(v,pt=>pt===null||listOf(pt,x=>Number.isFinite(x)&&x>=0&&x<=100,2)&&pt[1]<=80)&&v.length<=120,
     favoriteTypes:v=>listOf(v,i=>whole(i,names.length-1))&&new Set(v).size===v.length,
     project:v=>[0,10,1000,5000,10000,100000].includes(v),active:v=>whole(v)&&s.records.some(r=>r.date===v),
@@ -3084,10 +3113,10 @@ const collections=[
  ['Catio garden','#527746','#e89080','Fern print','Garden clock','Seed shelf','Wind chime','Seedling','Seed packets','Firefly jar','Wildflowers','Garden seat','Planter box','Potting stand','Watering can'],
  ['Rescue lodge','#625c92','#e8a666','Night print','Paw clock','Care shelf','Star mobile','Treat jar','Care journals','Night light','Lavender','Lounge chair','Kitten basket','Supply cabinet','Pet tunnel']
 ]
-function decorArt(id){
-  const [theme,c,h]=collections[Math.floor((id-12)/12)]
+function decorArt(id,finish=0){
+  const [,c,h,wood='#95563e',mint='#67a78a']=finish?finishes[finish]:collections[Math.floor((id-12)/12)].slice(0,3)
   const k=(id-12)%12,r=Math.floor((id-12)/12)
-  const wood='#95563e',ink='#603c39',ivory='#fff2d1',mint='#67a78a'
+  const ink='#603c39',ivory='#fff2d1'
   const path=(d,f)=>'<path d="'+d+'" fill="'+f+'"/>'
   const rect=(x,y,w,t,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+t+'" fill="'+f+'"/>'
   const dot=(x,y,a,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+a+'" fill="'+f+'"/>'
@@ -3210,11 +3239,16 @@ function dropItem(r,point){
   const slot=roomSlots(r).includes(moving.slot)?moving.slot:roomSlots(r).find(i=>state.owned[i]==null)
   if(slot==null)return say('Store an item to make space')
   const {id}=moving
-  if(moving.storage!=null)state.storage.splice(moving.storage,1)
-  else{
+  const finish=moving.storage!=null?state.storedFinishes[moving.storage]:state.finishes[moving.slot]
+  if(moving.storage!=null){
+    state.storage.splice(moving.storage,1)
+    state.storedFinishes.splice(moving.storage,1)
+  }else{
+    state.finishes[moving.slot]=0
     state.owned[moving.slot]=null
     state.positions[moving.slot]=null
   }
+  state.finishes[slot]=finish??0
   state.owned[slot]=id
   state.positions[slot]=point?placePoint(id,...point):initialSpot(r,slot,id)
   moving=null
@@ -3230,12 +3264,17 @@ function drawRoom(room,r,fold){
     return [100*(e.clientX-box.left)/box.width,80*(e.clientY-box.top)/box.height]
   }
   room.onclick=e=>{
+    if(decorPreview&&r===state.room&&!decorPreview.before){
+      decorPreview.point=placePoint(decorPreview.id,...point(e))
+      arrange(room.querySelector('.sampleProp'),decorPreview.id,decorPreview.point)
+      return
+    }
     if(!moving||r!==state.room||viewpoint.scale<1.55||e.target.closest('button'))return
     dropItem(r,point(e))
   }
   for(const index of roomSlots(r)){
     const id=state.owned[index]
-    if(id==null)continue
+    if(id==null||decorPreview?.slot===index&&!decorPreview.before)continue
     const b=button('',e=>{
       if(moving)return dropItem(r,e.detail?point(e):state.positions[index])
       moving={slot:index,id}
@@ -3243,9 +3282,17 @@ function drawRoom(room,r,fold){
     },'slot prop'+(moving?.slot===index?' selected':''))
     b.dataset.slot=index
     b.setAttribute('aria-label',shop[id])
-    b.append(furniture(id,fold===index))
+    b.append(furniture(id,fold===index,state.finishes[index]))
     arrange(b,id,state.positions[index]??=initialSpot(r,index,id))
     room.append(b)
+  }
+  if(decorPreview&&r===state.room&&!decorPreview.before){
+    const {id,point,finish}=decorPreview
+    const sample=document.createElement('span')
+    sample.className='slot prop sampleProp'
+    sample.append(furniture(id,false,finish))
+    arrange(sample,id,point)
+    room.append(sample)
   }
   if(moving&&r===state.room){
     const zones={Wall:'M3 21 49 3V36L3 54ZM51 3 97 21V54L51 36Z',Floor:'M5 57 50 39 95 57 50 75Z',Small:'M51 33 63 28 95 41 82 46Z'}
@@ -3266,20 +3313,33 @@ for(const group of collections){
 }
 const walls=['Sage','Peach','Dusk']
 const floors=['Honey','Cedar','Mint']
-let moving=null
+let moving=null,decorPreview=null
+const finishes=[
+  ['Original'],
+  ['Lagoon','#226b77','#83d8c5','#275065','#36756a'],
+  ['Blossom','#bf4c76','#ffb3b0','#82405b','#d97c90'],
+  ['Honey','#cb7023','#ffdb75','#8f4926','#cb9a42'],
+  ['Lilac','#7052a0','#d6b7f2','#533867','#9175b8'],
+  ['Pine','#376944','#bed987','#644a31','#779b55']
+]
 state.storage??=[]
 state.wall??=[0,1,0,0]
 state.floor??=[0,1,0,2]
 state.room??=0
 state.pets??=[0,0,0,0]
 
-function furniture(id,animate=false){
+function furniture(id,animate=false,finish=0){
   const piece=document.createElement('span')
   piece.className='model'+(animate?' unfold':'')
+  if(finish&&id<12){
+    piece.style.setProperty('--paperBase',finishes[finish][1])
+    piece.style.setProperty('--paperLight',finishes[finish][2])
+    piece.classList.add('tinted')
+  }
   for(const side of ['north','west','east','south']){
     const flap=document.createElement('span')
     flap.className='flap '+side
-    flap.innerHTML=id>=12?decorArt(id):'<span class="item obj'+id+'"></span>'
+    flap.innerHTML=id>=12?decorArt(id,finish):'<span class="item obj'+id+'"></span>'
     piece.append(flap)
   }
   return piece
@@ -3302,6 +3362,8 @@ const coatColors=[null,'#98a9b2','#c7798e','#e2be87','#bb613c','#525363','#e7e6d
 let shopPage=0,chosenCat=0,viewpoint
 function prepareHouse(){
   state.positions??=[]
+  state.finishes??=[]
+  state.storedFinishes??=state.storage.map(()=>0)
   state.rug??=[0,0,1,1]
   state.adopted??=residents.map((_,i)=>i<=state.stage)
   state.address??=residents.map((_,i)=>Math.min(i,state.stage))
@@ -3309,9 +3371,9 @@ function prepareHouse(){
   state.closet??=[]
   while(state.pets.length<residents.length)state.pets.push(0)
 }
-function paperCat(i){
-  const [hat,shirt,bag]=state.outfits[i]
-  const fur=i?coatColors[i]:meowCoats[state.skin][0]
+function paperCat(i,outfit=state.outfits[i],skin=state.skin){
+  const [hat,shirt,bag]=outfit
+  const fur=i?coatColors[i]:meowCoats[skin][0]
   return `<svg viewBox="0 0 100 100" aria-hidden="true" style="color:${fur}">
     <ellipse cx="51" cy="92" rx="40" ry="5" fill="#6b382d38"/>
     <g fill="currentColor">
@@ -3321,7 +3383,7 @@ function paperCat(i){
     <path class="paw" d="M22 76 39 79 35 94H18Z"/>
     <path class="paw other" d="M48 78 65 76 68 94H51Z"/>
     ${i?'<path fill="#ffefd6" d="M27 56 53 57 36 85Z"/>':`
-      <path fill="${meowCoats[state.skin][1]}" d="M20 82 35 52 44 86Z"/>
+      <path fill="${meowCoats[skin][1]}" d="M20 82 35 52 44 86Z"/>
       <path fill="#fff9f6" d="M33 54 61 48 56 78Z"/>
       <path fill="#ded6d6" d="M33 54 61 48 63 61Z"/>
       <path fill="#fff9f6" d="M21 86 37 87 35 94H18ZM50 87 66 87 68 94H51Z"/>`}
@@ -3370,8 +3432,9 @@ function houseView(fold){
       b.style.animationDelay=-(j*6+i%2)+'s'
       room.append(b)
     })
-    if(moving)room.classList.add('placing')
+    if(moving||decorPreview)room.classList.add('placing')
     const cover=button(r>state.stage?name+' · Build':name,()=>{
+      if(decorPreview)return
       if(r>state.stage){shopPage=2;sanctuary();return say('Build '+rooms[state.stage+1]+' next')}
       focusRoom(r);save();sanctuary()
     },'areaLabel')
@@ -3392,19 +3455,23 @@ function houseView(fold){
   }
   function paint(){
     const v=viewpoint
-    for(const k of ['x','y'])v[k]=Math.min(0,Math.max(1-v.scale,v[k]))
+    for(const k of ['x','y']){
+      const cell=decorPreview?(k==='x'?state.room%2:Math.floor(state.room/2)):0
+      const span=decorPreview?v.scale/2:v.scale
+      v[k]=Math.min(-cell*span,Math.max(1-(cell+1)*span,v[k]))
+    }
     world.style.transform='translate('+v.x*100+'%,'+v.y*100+'%) scale('+v.scale+')'
     zoom.textContent=Math.round(v.scale*50)+'%'
     zoom.setAttribute('aria-label','Room zoom')
     Array.from(world.children).forEach((el,r)=>{
       const active=r===state.room&&v.scale>=1.55
-      el.querySelector('.areaLabel').hidden=active
-      el.querySelectorAll('.slot,.pet').forEach(b=>b.inert=!active)
+      el.querySelector('.areaLabel').hidden=active||!!decorPreview
+      el.querySelectorAll('.slot,.pet').forEach(b=>b.inert=!active||!!decorPreview)
     })
   }
   function adjust(factor,from=[.5,.5],to=from){
     const v=viewpoint
-    const s=Math.max(1,Math.min(7,v.scale*factor))
+    const s=Math.max(decorPreview?2:1,Math.min(7,v.scale*factor))
     v.x=to[0]-(from[0]-v.x)*s/v.scale
     v.y=to[1]-(from[1]-v.y)*s/v.scale
     v.scale=s
@@ -3474,8 +3541,26 @@ function houseView(fold){
   controls.append(button('House',()=>{viewpoint={x:0,y:0,scale:1};paint()}),button('−',()=>adjust(.8)),zoom,button('+',()=>adjust(1.25)),button('Center',()=>{focusRoom(state.room);paint()}))
   controls.children[1].setAttribute('aria-label','Zoom out')
   controls.children[3].setAttribute('aria-label','Zoom in')
+  if(decorPreview)controls.firstChild.remove()
   panel.append(controls)
   paint()
+}
+function fitWardrobe(i,label,cost,part,value,apply){
+  if(!cost)return purchase(0,apply)
+  const outfit=state.outfits[i].slice()
+  if(part!=null)outfit[part]=value
+  const skin=part==null?value:state.skin
+  const scroll=dialog.scrollTop
+  show('Try on · '+label)
+  const sample=document.createElement('div')
+  sample.className='catSample'
+  sample.innerHTML='<div>'+paperCat(i)+'Current</div><div>'+paperCat(i,outfit,skin)+'Preview</div>'
+  const confirm=button('Buy ◆ '+cost,()=>purchase(cost,apply),'primary')
+  confirm.disabled=state.credits<cost
+  const note=document.createElement('p')
+  note.textContent=residents[i]+' · '+(confirm.disabled?'Need '+(cost-state.credits)+' more credits':'Balance ◆ '+state.credits)
+  panel.append(sample,note,button('Cancel',()=>{sanctuary();dialog.scrollTop=scroll}),confirm)
+  dialog.scrollTop=0
 }
 function wardrobe(){
   const roster=document.createElement('div')
@@ -3513,7 +3598,7 @@ function wardrobe(){
     const labels=['None',...list.map((name,j)=>name+(state.closet.includes(name)?'':' ◆ '+price))]
     choices(['Headwear','Clothes','Accessories'][k],labels,state.outfits[i][k],j=>{
       const name=list[j-1],buy=name&&!state.closet.includes(name)
-      purchase(buy?price:0,()=>{
+      fitWardrobe(i,name,buy?price:0,k,j,()=>{
         if(buy)state.closet.push(name)
         state.outfits[i][k]=j
         focusRoom(state.address[i])
@@ -3523,12 +3608,13 @@ function wardrobe(){
   if(!i){
     const price=j=>j===0||j===3||state['skin'+j]?0:15
     choices('Coat',['Grey tuxedo','Silver','Berry','Ginger'].map((name,j)=>name+(price(j)?' ◆ 15':'')),
-      state.skin,j=>purchase(price(j),()=>{state['skin'+j]=true;state.skin=j}))
+      state.skin,j=>fitWardrobe(i,j===1?'Silver':'Berry',price(j),null,j,()=>{state['skin'+j]=true;state.skin=j}))
   }
 }
 function sanctuary(fold=-1){
   prepareHouse()
   if(!dialog.open||!dialog.classList.contains('house')){
+    decorPreview=null
     focusRoom(state.room)
     shopPage=0
     chosenCat=0
@@ -3542,14 +3628,23 @@ function sanctuary(fold=-1){
   rooms.slice(0,state.stage+1).forEach((label,i)=>tabs.append(button(label,()=>{
     focusRoom(i);save();sanctuary();dialog.scrollTop=0
   },current===i?'active':'')))
-  panel.append(tabs)
+  if(!decorPreview)panel.append(tabs)
   houseView(fold)
+  if(decorPreview){
+    previewControls()
+    dialog.scrollTop=0
+    return
+  }
   const tip=document.createElement('p')
   tip.textContent=moving?'Tap '+(surfaceFor(moving.id)==='Wall'?'either wall':surfaceFor(moving.id)==='Small'?'the desk or floor':'the floor')+' to place '+shop[moving.id]+', or change rooms.':'Pinch to zoom · Drag furniture to move · Tap for more options'
   panel.append(tip)
   if(moving){
+    if(moving.slot!=null&&roomSlots(current).includes(moving.slot)){
+      panel.append(button('Style or swap',()=>beginPreview(moving.id,moving.slot),'primary'))
+    }
     if(moving.slot!=null)panel.append(button('Store item',()=>{
-      state.storage.push(moving.id)
+      storeDecor(moving.slot)
+      state.finishes[moving.slot]=0
       state.owned[moving.slot]=null
       state.positions[moving.slot]=null
       moving=null;save();sanctuary()
@@ -3584,9 +3679,14 @@ function sanctuary(fold=-1){
     if(state.storage.length){
       const stored=document.createElement('div')
       stored.textContent='Storage '
-      state.storage.forEach((id,storage)=>stored.append(button(shop[id],()=>{
-        moving={storage,id};focusRoom(current);sanctuary();dialog.scrollTop=0
-      })))
+      state.storage.forEach((id,storage)=>{
+        const finish=state.storedFinishes[storage]??0
+        const b=button(shop[id]+(finish?' · '+finishes[finish][0]:''),()=>{
+          moving={storage,id};focusRoom(current);sanctuary();dialog.scrollTop=0
+        },'storedDesign')
+        b.prepend(furniture(id,false,finish))
+        stored.append(b)
+      })
       panel.append(stored)
     }
     const catalog=document.createElement('div')
@@ -3600,6 +3700,7 @@ function sanctuary(fold=-1){
       moving={slot,id:state.owned[slot]};focusRoom(current);sanctuary();dialog.scrollTop=0
     }))
     panel.append(inventory)
+    panel.insertAdjacentHTML('beforeend','<p>Tap a design to preview it. Tap a placed item to style or swap.</p>')
     const heading=document.createElement('h3')
     heading.textContent=collections[current][0]+' · '+rooms[current]
     catalog.append(heading)
@@ -3607,11 +3708,7 @@ function sanctuary(fold=-1){
     ids.forEach(i=>{
       const label=shop[i]
       if(i===0)catalog.insertAdjacentHTML('beforeend','<h3>Every room</h3>')
-      const b=button(label+' ◆ '+prices[i],()=>{
-        const index=roomSlots(current).find(j=>state.owned[j]==null)
-        if(index==null)return say('Store an item to free a space')
-        purchase(prices[i],()=>{state.positions[index]=initialSpot(current,index,i);state.owned[index]=i;focusRoom(current)},index)
-      })
+      const b=button(label+' ◆ '+prices[i],()=>beginPreview(i))
       const tag=document.createElement('small')
       tag.textContent=surfaceFor(i)==='Small'?'Desk or floor':surfaceFor(i)
       b.setAttribute('aria-label',label+' ◆ '+prices[i])
@@ -3622,6 +3719,104 @@ function sanctuary(fold=-1){
     panel.append(catalog)
   }
   dialog.scrollTop=fold>=0?0:scroll
+}
+
+function storeDecor(slot){
+  state.storage.push(state.owned[slot])
+  state.storedFinishes.push(state.finishes[slot]??0)
+}
+function beginPreview(id,slot){
+  const index=slot??roomSlots(state.room).find(j=>state.owned[j]==null)
+  if(index==null)return say('Room full. Tap a placed item to swap it.')
+  moving=null
+  decorPreview={
+    id,slot:index,original:state.owned[index],choices:new Map(),
+    finish:slot==null?state.storedFinishes[state.storage.indexOf(id)]??0:state.finishes[index]??0,
+    point:state.positions[index]??initialSpot(state.room,index,id),
+    scroll:dialog.scrollTop
+  }
+  focusRoom(state.room)
+  sanctuary()
+}
+function previewControls(){
+  const draft=decorPreview
+  const {slot,original,id,finish,before}=draft
+  const same=id===original
+  const stored=same?-1:state.storage.indexOf(id)
+  const cost=same||stored>=0?0:prices[id]
+  const box=document.createElement('div')
+  box.className='samplePanel'
+  const title=document.createElement('h3')
+  title.textContent=(before?'Before · '+(shop[original]??'Empty spot'):'Preview · '+shop[id])
+  title.setAttribute('aria-live','polite')
+  const candidates=range(shop.length).filter(i=>surfaceFor(i)===surfaceFor(id)&&(
+    i===original||i<12||Math.floor((i-12)/12)<=state.stage||state.storage.includes(i)))
+  const change=i=>{
+    draft.choices.set(id,finish)
+    draft.finish=draft.choices.get(i)??state.storedFinishes[state.storage.indexOf(i)]??0
+    draft.id=i
+    draft.before=false
+    sanctuary()
+  }
+  const cycle=step=>change(candidates[(candidates.indexOf(id)+step+candidates.length)%candidates.length])
+  const bar=document.createElement('div')
+  bar.className='sampleBar'
+  const prev=button('‹',()=>cycle(-1)),next=button('›',()=>cycle(1))
+  prev.setAttribute('aria-label','Previous design')
+  next.setAttribute('aria-label','Next design')
+  bar.append(prev,title,next)
+  const swatches=document.createElement('div')
+  swatches.className='paperSamples'
+  finishes.forEach(([name,c,h],i)=>{
+    const b=button(name,()=>{draft.finish=i;draft.before=false;sanctuary()})
+    b.style.setProperty('--pair','linear-gradient(135deg,'+(c||'#d79d68')+' 50%,'+(h||'#fae8c2')+' 50%)')
+    b.setAttribute('aria-pressed',String(i===finish))
+    swatches.append(b)
+  })
+  const info=document.createElement('p')
+  info.textContent=state.credits<cost?'Need '+(cost-state.credits)+' more credits.':
+    original!=null&&!same?shop[original]+' will go to storage.':
+    'Tap '+({Wall:'either wall',Floor:'the floor',Small:'the desk or floor'})[surfaceFor(id)]+' to position it.'
+  const actions=document.createElement('div')
+  actions.className='sampleActions'
+  const cancel=button('Cancel',()=>{
+    decorPreview=null
+    sanctuary()
+    dialog.scrollTop=draft.scroll
+  })
+  const compare=button(before?'Preview':'Before',()=>{draft.before=!before;sanctuary()})
+  const confirm=button(same?'Apply style':stored>=0?'Use stored':'Buy ◆ '+cost,()=>{
+    if(decorPreview!==draft||before)return
+    purchase(cost,()=>{
+      if(stored>=0){
+        state.storage.splice(stored,1)
+        state.storedFinishes.splice(stored,1)
+      }
+      if(!same&&original!=null)storeDecor(slot)
+      state.owned[slot]=id
+      state.positions[slot]=draft.point
+      state.finishes[slot]=finish
+      decorPreview=null
+    },slot)
+  },'primary')
+  confirm.disabled=before||state.credits<cost
+  actions.append(cancel,compare,confirm)
+  box.append(bar,swatches,actions,info)
+  const tray=document.createElement('div')
+  tray.className='sampleTray'
+  for(const i of candidates){
+    const b=button(shop[i],()=>change(i))
+    const color=i===id?finish:draft.choices.get(i)??state.storedFinishes[state.storage.indexOf(i)]??0
+    b.prepend(furniture(i,false,color))
+    const tag=document.createElement('small')
+    tag.textContent=i===original?'Current':state.storage.includes(i)?'In storage':'◆ '+prices[i]
+    b.append(tag)
+    b.setAttribute('aria-pressed',String(i===id))
+    tray.append(b)
+  }
+  panel.append(box,tray)
+  const active=tray.querySelector('[aria-pressed=true]')
+  tray.scrollLeft=active.offsetLeft-(tray.clientWidth-active.clientWidth)/2
 }
 </script><script>let trayPage=0
 let zoomed=false
@@ -7531,7 +7726,7 @@ function library(tab=0,page=0){
   if(!entries.length&&tab===2)panel.append(button('Start a project',()=>options({...state,mode:3})))
 }
 $('#close').onclick=()=>dialog.close()
-dialog.onclose=()=>{if(dialog.open)return;setSoundScene('game');moving=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
+dialog.onclose=()=>{if(dialog.open)return;setSoundScene('game');moving=decorPreview=null;dialog.classList.remove('house','mapDialog');if(landing)updateHome();else render()}
 const brandIcon=new Image(38,38)
 brandIcon.src=$('link[rel="icon"]').href
 brandIcon.alt=''
