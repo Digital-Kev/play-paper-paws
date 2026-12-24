@@ -12,7 +12,7 @@ if(location.protocol.startsWith('http')){
   document.head.append(link)
 }
 </script>
-<meta name="lax-release" content="dbc590eb7447f6622481"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
+<meta name="lax-release" content="5986c0fb92ac394fdd40"><title>Lax Pax · Meowigami</title><style>*{box-sizing:border-box}
 :root{--ink:#244947;--paper:#fff9ec;--accent:#236860;--muted:#656657;--line:#dacfb8;--size:min(88vw,49dvh,490px)}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 35%,#fffdf6,#f7efde 72%,#eddfc8);font:16px/1.45 system-ui;min-height:100dvh}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(55deg,transparent 0 3px,#bc976c26 4px,transparent 5px)}
@@ -487,7 +487,7 @@ section li{margin-bottom:12px}
 .ceramic .repairPoint:after{content:'';display:block;width:18%;aspect-ratio:1;border-radius:50%;margin:auto;border:1.5px solid #8e6f4b;background:#f8efd1}
 .ceramic .repairPoint.landing:after{background:#28867d;box-shadow:0 0 0 6px #fff6d9}
 .parts,.viewPad{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;width:min(92vw,430px)}
-.parts button{padding:0;height:clamp(50px,8.5dvh,74px);min-width:36px;font-size:26px}
+.parts button{padding:0;height:clamp(50px,8.5dvh,74px);min-width:44px;font-size:26px}
 .parts .part{width:21%;border-radius:12px;background:#eddfc5;touch-action:none}
 .part.selected{background:#fff5de;outline:3px solid #267469}
 .part canvas{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px #6e502858)}
@@ -1040,6 +1040,11 @@ section .selectedPuzzle{font:26px/1.2 Georgia;margin:6px 0 12px}
 .still .waterGlint{animation:none}
 @media(prefers-reduced-motion:reduce){.waterGlint{animation:none}}
 
+.artRail{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:5px}
+.artRail button{min-width:104px;flex:0 0 30%;margin:0;padding:6px;font-size:13px;scroll-snap-align:start}
+.artRail canvas{width:100%;display:block;margin:0 auto 5px;border-radius:9px}
+.artRail [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.red .artRail canvas{filter:grayscale(1) sepia(1) saturate(5) hue-rotate(320deg)}
 /* Small-screen sanctuary shop and room setups */
 .house .houseTools{padding:3px;border-radius:21px;position:sticky;top:44px;z-index:6;background:var(--paper)}
 .house .houseTools button{font-size:14px;padding-inline:2px;min-width:0}
@@ -1837,6 +1842,10 @@ function create(kind,level,mode,original,seedOverride,project=state.project,vari
     const type=original?original.panorama:mode===3&&[0,1000,5000,10000,100000].indexOf(project)
     if(type>0)return makePanorama(record,type)
   }
+  // A missing variant on import or replay retains the original seeded art.
+  if(!original&&variant!==null&&(variant!==undefined||version!==1)&&artChoices[kind]){
+    record.variant=variant??Math.floor(seed/17)%artChoices[kind].length
+  }
   if(kind>=26)return makeWorkshop(record,original)
   if(kind>=21)return makeMotion(record,original,version)
   if(kind>=12)return makeLogic(record,original,version)
@@ -1871,7 +1880,7 @@ function start(record,resuming=false,artwork=0,variant){
   zoomed=false
   picture=record.panorama?projectPicture(record):record.kind===10?jigsawArt(record.artwork,record.seed,900):null
   if(record.kind===7&&record.variant)picture=jigsawArt(record.variant+4,record.seed,900)
-  if(record.kind===26)picture=plateArt(record.seed)
+  if(record.kind===26)picture=plateArt(record.seed,record.variant)
   p=record
   state.mode=p.mode
   state.level=p.level
@@ -2063,7 +2072,9 @@ function render(){
       b.style.transform='rotate('+(preview?0:p.rot[i]*90)+'deg)'
     }else if(kind===2){
       b.style.backgroundColor='hsl('+(p.seed%360)+' 49% '+(88-value*63/(n-1))+'%)'
-      b.setAttribute('aria-label','Shade '+(value+1)+' of '+n+', light to dark')
+      const tone=value===0?'lightest':value===n-1?'darkest':value/(n-1)<.4?'light':value/(n-1)>.6?'dark':'medium'
+      b.setAttribute('aria-label','Shade '+(value+1)+' of '+n+', '+tone+', position '+(i+1))
+      b.setAttribute('aria-pressed',String(selected===i))
       b.textContent='·'.repeat(value+1)
     }else if(kind===3){
       b.textContent=String.fromCharCode(65+value)
@@ -2556,7 +2567,7 @@ function checkPuzzle(r){
   requireSave(r&&r.recipeVersion===1&&whole(r.kind,names.length-1)&&whole(r.mode,4)&&whole(r.level,5)&&whole(r.seed,4294967295))
   const k=r.kind
   if('panorama' in r)requireSave(k===10&&r.mode===3&&[1,2,3,4].includes(r.panorama))
-  if('variant' in r)requireSave([7,9].includes(k)&&whole(r.variant,k===7?3:4))
+  if('variant' in r)requireSave(artChoices[k]?whole(r.variant,artChoices[k].length-1):[7,9].includes(k)&&whole(r.variant,k===7?3:4))
   const base=create(k,r.level,r.mode,undefined,r.seed,r.panorama?projectInfo(r).total:0,r.variant??null,r.version)
   if('artwork' in r){
     requireSave(k===10&&(r.panorama===4?[3,4]:r.panorama===3?[1,2]:!r.panorama?[1,2,3,4,5,6,7]:[]).includes(r.artwork))
@@ -6234,7 +6245,12 @@ function drawIllusion(board){
   if(!p.done)$('main p').textContent='Slide to reveal the shape · '+(i+1)+' / '+p.targets.length
 }
 
-function village(seed,tiles){
+const sceneObjects=[
+  ['balloon','cloud','birds','tree','red roof','blue roof','flower','double sail','single sail'],
+  ['crescent','star','kite','lighthouse','pine','cottage','tugboat','buoy','sailboat'],
+  ['sun','hawk','balloon','cactus','adobe tower','palm','agave','clay jar','camp tent']
+]
+function village(seed,tiles,scene=0){
   const canvas=document.createElement('canvas')
   canvas.width=1200
   canvas.height=600
@@ -6253,6 +6269,60 @@ function village(seed,tiles){
     ctx.beginPath()
     ctx.arc(x,y,r,0,2*Math.PI)
     ctx.fill()
+  }
+  if(scene){
+    const night=scene===1
+    const sky=ctx.createLinearGradient(0,0,0,212)
+    sky.addColorStop(0,night?'#1a2851':'#72bfce')
+    sky.addColorStop(1,night?'#9e7492':'#ffe0a4')
+    ctx.fillStyle=sky
+    ctx.fillRect(0,0,600,300)
+    for(let i=0;i<8;i++){
+      const x=i*90-15,y=77+rand()*51
+      polygon(night?'#604f79':'#d68355',x-90,210,x,y,x+106,210)
+      polygon(night?'#37446b':'#b25442',x,y,x+106,210,x+27,210)
+    }
+    ctx.fillStyle=night?'#256084':'#f1bf77'
+    ctx.fillRect(0,195,600,105)
+    for(let j=0;j<120;j++){
+      const x=rand()*600,y=200+rand()*100
+      polygon(night?'#9fcdd955':'#bb6a4655',x-19,y,x+19,y,x,y+3)
+      if(night)circle(rand()*600,rand()*91,rand()*1.5,'#fff2c1')
+    }
+    const gold='#ffc45e',cream='#fff5d4',teal='#164d48',red='#de543c',ink='#382f45'
+    tiles.forEach((v,i)=>{
+      ctx.save()
+      ctx.translate(i%6*100+50,Math.floor(i/6)*100+50)
+      function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+      const item=Math.floor(i/6)*3+v
+      if(night){
+        switch(item){
+          case 0: circle(0,0,27,cream);circle(11,-8,23,'#293458');break
+          case 1: polygon(gold,0,-34,8,-9,33,0,8,8,0,34,-8,8,-33,0,-8,-9);break
+          case 2: polygon(red,-26,-6,0,-35,25,-6,0,25);polygon(cream,0,-35,25,-6,0,25);polygon(gold,0,24,12,37,-9,38);break
+          case 3: polygon(cream,-23,43,-11,-20,11,-20,23,43);box(-13,-30,26,13,gold);box(-16,-17,32,6,ink);polygon(red,-21,-30,0,-44,21,-30);polygon(red,-17,11,13,-10,17,6,-21,29);break
+          case 4: box(-5,17,10,27,ink);polygon(teal,-34,30,0,-44,34,30);polygon('#64ada2',-34,30,0,-44,0,30);break
+          case 5: box(-28,-9,56,52,cream);polygon(ink,-39,-5,0,-42,39,-5);box(-17,11,14,32,red);box(7,7,13,14,gold);break
+          case 6: box(-23,-17,35,26,cream);box(-16,-32,11,19,ink);box(-15,-10,12,10,'#315778');polygon(red,-40,5,40,5,22,26,-24,26);break
+          case 7: circle(0,3,25,red);box(-24,-4,48,12,cream);box(-5,-31,10,11,ink);circle(0,-30,7,gold);break
+          case 8: polygon(cream,-28,4,0,-38,0,4);polygon(gold,5,4,5,-24,31,4);polygon(ink,-37,9,37,9,20,27,-20,27)
+        }
+      }else{
+        switch(item){
+          case 0: circle(0,0,31,gold);circle(0,0,21,cream);break
+          case 1: polygon(ink,-41,-20,-10,-10,0,0,12,-12,41,-19,10,9,0,24,-12,8);break
+          case 2: circle(0,-9,23,red);polygon(cream,-9,-29,8,-29,15,-7,0,15,-15,-7);box(-8,16,16,14,ink);break
+          case 3: box(-9,-37,18,82,teal);box(-32,-17,13,31,teal);box(-32,6,31,13,teal);box(7,-5,22,11,teal);box(21,-26,12,29,teal);circle(0,-35,9,gold);break
+          case 4: box(-25,-28,50,72,cream);box(-30,-33,60,11,red);box(-10,11,20,33,ink);box(-5,-12,10,12,ink);break
+          case 5: polygon(ink,-10,45,1,-26,7,-26,4,45);polygon(teal,-43,-4,-22,-30,3,-23,20,-41,42,-12,13,-19,31,6,4,-11,-20,8,-11,-17);break
+          case 6: polygon(teal,0,29,-40,-9,-17,-5,-25,-32,-6,-17,0,-39,9,-9,34,-26,26,0,41,-8);polygon('#47937c',0,29,-25,-32,-6,-17,0,-39);break
+          case 7: polygon('#a34537',-17,-31,17,-31,13,-17,30,3,19,30,-19,30,-30,3,-13,-17);box(-25,-2,50,9,cream);box(-18,-32,36,7,ink);break
+          case 8: polygon(cream,-41,28,0,-35,41,28);polygon(red,0,-35,41,28,10,28);polygon(ink,-18,28,0,-9,6,28)
+        }
+      }
+      ctx.restore()
+    })
+    return canvas
   }
   const sky=ctx.createLinearGradient(0,0,0,190)
   sky.addColorStop(0,'#93c9c9')
@@ -6338,11 +6408,11 @@ function drawDifferences(board){
     const panel=document.createElement('div')
     panel.className='village'
     const tiles=p.tiles.map((v,i)=>side&&p.changes.includes(i)?(v+1)%3:v)
-    panel.append(village(p.seed,tiles))
+    panel.append(village(p.seed,tiles,p.variant))
     tiles.forEach((v,i)=>{
       const b=button('',()=>spotChange(i),'detail'+(p.pairs.includes(i)?' circled':''))
       b.disabled=p.done||p.pairs.includes(i)
-      const item=['balloon','cloud','birds','tree','red roof','blue roof','flower','double sail','single sail'][Math.floor(i/6)*3+v]
+      const item=sceneObjects[p.variant??0][Math.floor(i/6)*3+v]
       b.setAttribute('aria-label',(side?'Lower':'Upper')+' scene, column '+(i%6+1)+', '+item)
       panel.append(b)
     })
@@ -6371,7 +6441,8 @@ function makeWorkshop(r,original){
     r.rot=r.shapes.map(()=>r.level<2?0:Math.floor(rand()*4))
   }else{
     r.n=1
-    r.model=Math.floor(rand()*models.length)
+    const legacy=Math.floor(rand()*4)
+    r.model=r.variant??legacy
     const angle=()=>Math.round((16+rand()*13+r.level*4)*(rand()<.5?1:-1))
     r.tiles=[angle(),r.level===0?0:angle()]
     r.tolerance=[6,6,5,4,3,2][r.level]
@@ -6642,12 +6713,12 @@ function plateCuts(n,seed){
   })
 }
 
-function plateArt(seed){
-  const canvas=artCanvas(800)
+function plateArt(seed,pattern=0,size=800){
+  const canvas=artCanvas(size)
   const g=canvas.getContext('2d')
-  g.scale(8,8)
+  g.scale(size/100,size/100)
   const rand=randomSeed(seed)
-  const glaze=['#264f73','#275f59','#874c53'][Math.floor(rand()*3)]
+  const glaze=[null,'#135859','#272e58','#2e516e','#8b4042','#396337'][pattern]||['#264f73','#275f59','#874c53'][Math.floor(rand()*3)]
   function ring(radius,color,width){
     g.beginPath()
     g.arc(50,50,radius,0,Math.PI*2)
@@ -6660,7 +6731,7 @@ function plateArt(seed){
   ring(40,glaze,10)
   ring(44.8,'#cea04e',.65)
   ring(34,'#bd8c41',.7)
-  const scene=seed%3===0?painting(seed,true):botanicalArt(seed,glaze)
+  const scene=pattern?jigsawArt(pattern,seed,size):seed%3===0?painting(seed,true):botanicalArt(seed,glaze)
   g.save()
   g.beginPath()
   g.arc(50,50,32.6,0,Math.PI*2)
@@ -6668,6 +6739,22 @@ function plateArt(seed){
   g.drawImage(scene,16,16,68,68)
   g.restore()
   g.translate(50,50)
+  if(pattern){
+    const motifs=[
+      null,'M-4 -38 Q0 -46 4 -38 Q0 -42 -4 -38 M-4 -36 Q0 -42 4 -36 Q0 -39 -4 -36',
+      'M0 -44 1 -41 3 -40 1 -39 0 -36 -1 -39 -3 -40 -1 -41Z',
+      'M-3 -37 Q-4 -45 0 -43 Q4 -45 3 -37 L0 -40Z',
+      'M-4 -43 0 -40 4 -43 0 -36Z',
+      'M0 -43 A3 3 0 1 0 .01 -43Z'
+    ]
+    const motif=new Path2D(motifs[pattern])
+    for(let i=0;i<28;i++){
+      g.rotate(Math.PI/14)
+      g.fillStyle=i%2?'#fff1c9':['','#e7995a','#ffc572','#f5afac','#e9b96e','#ed9e34'][pattern]
+      g.fill(motif)
+    }
+    return canvas
+  }
   for(let i=0;i<32;i++){
     g.rotate(Math.PI/16)
     g.fillStyle=i%4?'#f8e7b5':'#ec9a69'
@@ -6802,8 +6889,42 @@ const models=[
       [1,69,50,50,25,50,56],[0,47,55,53,55,50,92],
       [5,16,55,45,70,50,89],[0,84,55,55,70,50,89]
     ]
-  }
+  },
+  {name:'Kingfisher',faces:[
+    [6,8,48,33,32,34,50],[0,33,32,46,21,56,34,34,50],[3,34,50,56,34,73,62],
+    [2,34,50,73,62,42,71],[1,42,71,73,62,56,78],[6,56,34,84,11,73,62],
+    [0,73,62,84,11,89,40],[3,73,62,91,85,56,78]
+  ]},
+  {name:'Pine tree',faces:[
+    [7,43,67,57,67,58,90,42,90],[0,50,30,11,78,50,69],[5,50,30,89,78,50,69],
+    [6,50,18,18,58,50,49],[0,50,18,82,58,50,49],[5,50,6,26,40,50,32],[0,50,6,74,40,50,32]
+  ]},
+  {name:'Koi',faces:[
+    [1,8,49,30,26,30,62],[2,30,26,51,12,58,38],[4,30,26,58,38,30,62],
+    [2,30,62,58,38,70,50],[1,30,62,53,82,58,56],[6,70,50,92,20,86,51],
+    [3,70,50,86,51,92,78],[0,30,26,14,31,8,49]
+  ]},
+  {name:'Fox',faces:[
+    [1,11,10,40,28,19,48],[2,89,10,60,28,81,48],[7,19,48,40,28,50,63],
+    [1,40,28,60,28,50,63],[2,60,28,81,48,50,63],[2,19,48,50,63,50,87],
+    [1,81,48,50,63,50,87],[3,39,78,61,78,50,89]
+  ]}
 ]
+
+function modelThumb(id){
+  const canvas=artCanvas(160),g=canvas.getContext('2d')
+  g.scale(1.6,1.6)
+  for(const [color,...pts] of models[id].faces){
+    g.beginPath()
+    for(let i=0;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1])
+    g.closePath()
+    g.fillStyle=paperColors[color]
+    g.fill()
+    g.strokeStyle='#fff4d7'
+    g.stroke()
+  }
+  return canvas
+}
 
 function alignView(x,y){
   if(p.done||x===p.tiles[0]&&y===p.tiles[1])return
@@ -6875,6 +6996,8 @@ function drawPerspective(board){
   meter.setAttribute('aria-label','Alignment')
   board.after(meter)
   draw(...p.tiles)
+  canvas.setAttribute('role','img')
+  canvas.setAttribute('aria-label',model.name+' · '+(p.done?'aligned':'folded paper model'))
   if(p.done)return
   $('main p').textContent='Drag to line up the '+model.name.toLowerCase()+'.'
   const clamp=v=>Math.max(-55,Math.min(55,Math.round(v)))
@@ -8088,7 +8211,36 @@ const puzzleFilters={
   Logic:[5,13,17,18,19,27]
 }
 
-function options(draft={...state,picked:p?.mode===1,scene:p?.kind===7?p.variant??0:undefined,lock:p?.kind===9?p.variant??1:undefined,artwork:p?.artwork}){
+const artChoices={
+  25:['Mountain village','Midnight harbor','Desert garden'],
+  26:['Classic porcelain','Koi ripples','Starlit pines','Jellyfish bloom','Cranes at dawn','Citrus orchard'],
+  28:models.map(m=>m.name)
+}
+function artSelection(draft){
+  const kind=draft.choice
+  const rail=document.createElement('div')
+  rail.className='artRail'
+  const labels=artChoices[kind]
+  const tiles=range(18).map(i=>i%3)
+  labels.forEach((title,i)=>{
+    const active=i===draft.design
+    const b=button(title,artSelectionUpdate)
+    const thumb=kind===26?plateArt(42,i,176):kind===25?village(42,tiles,i):modelThumb(i)
+    b.prepend(thumb)
+    rail.append(b)
+    function artSelectionUpdate(){
+      draft.design=active?undefined:i
+      const left=rail.scrollLeft,top=dialog.scrollTop
+      options(draft)
+      $('.artRail').scrollLeft=left
+      dialog.scrollTop=top
+    }
+    b.setAttribute('aria-pressed',String(active))
+  })
+  panel.insertAdjacentHTML('beforeend','<h3>'+(draft.design==null?'Surprise me · or choose a design':'Tap again for a random design')+'</h3>')
+  panel.append(rail)
+}
+function options(draft={...state,design:p?.variant,picked:p?.mode===1,scene:p?.kind===7?p.variant??0:undefined,lock:p?.kind===9?p.variant??1:undefined,artwork:p?.artwork}){
   show(modes[draft.mode])
   const description=['A new puzzle each time. Auto advances after a solve.','Choose a favorite puzzle.','Medium or harder, with no timer.','Large pictures saved after every move.','Play with color without a goal.']
   if(draft.mode!==3&&!draft.picked)panel.append(description[draft.mode])
@@ -8115,6 +8267,7 @@ function options(draft={...state,picked:p?.mode===1,scene:p?.kind===7?p.variant?
       }))
     }
     choices('Puzzle',names,draft.choice,i=>{
+      draft.design=undefined
       draft.choice=i
       draft.picked=true
       options(draft)
@@ -8132,7 +8285,7 @@ function options(draft={...state,picked:p?.mode===1,scene:p?.kind===7?p.variant?
         b.setAttribute('aria-pressed',String(b.textContent===group))
       }
       panel.querySelectorAll('.puzzlePicker button').forEach((b,i)=>{
-        const tags=i===7?spyScenes.join(' '):i===9?'puzzle box '+lockChoices.join(' '):''
+        const tags=artChoices[i]?.join(' ')??(i===7?spyScenes.join(' '):i===9?'puzzle box '+lockChoices.join(' '):'')
         b.hidden=!!ids&&!ids.includes(i)||!(b.textContent+' '+tags).toLowerCase().includes(query)
         if(!b.hidden)visible++
       })
@@ -8142,6 +8295,7 @@ function options(draft={...state,picked:p?.mode===1,scene:p?.kind===7?p.variant?
     filterPuzzles()
     return
   }
+  if(draft.mode===1&&artChoices[draft.choice])artSelection(draft)
   if(draft.mode===1&&draft.choice===7)spyPicker(draft)
   if(draft.mode===1&&draft.choice===9)choices('Mechanism',lockChoices,draft.lock??0,i=>{draft.lock=i;options(draft)})
   if(draft.mode===3&&projectMenu(draft))return
@@ -8291,7 +8445,7 @@ function library(tab=0,page=0){
   }
   for(const record of entries.slice(page*size,(page+1)*size)){
     const row=document.createElement('div')
-    row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):(record.artwork?artNames[record.artwork]:record.kind===7?spyScenes[record.variant??0]:record.kind===9&&record.variant?lockChoices[record.variant]:names[record.kind])+' · '+levels[record.level]),()=>{
+    row.append(button((record.done?'✓ ':'')+(record.panorama?projectLabel(record):(record.artwork?artNames[record.artwork]:artChoices[record.kind]&&record.variant!=null?artChoices[record.kind][record.variant]:record.kind===7?spyScenes[record.variant??0]:record.kind===9&&record.variant?lockChoices[record.variant]:names[record.kind])+' · '+levels[record.level]),()=>{
       favoriteStream=null
       dialog.close()
       start(record)
@@ -8327,7 +8481,7 @@ function beginMode(draft){
   state.difficulties[draft.mode]=draft.level
   Object.assign(state,{mode:draft.mode,choice:draft.choice,project:draft.project,level:draft.level})
   dialog.close()
-  start(null,false,draft.artwork,draft.mode===1?(draft.choice===7?draft.scene:draft.lock):undefined)
+  start(null,false,draft.artwork,draft.mode===1?(draft.choice===7?draft.scene:draft.choice===9?draft.lock:draft.design):undefined)
 }
 function chooseMode(mode){
   const draft={...state,mode,level:state.difficulties?.[mode]??[0,0,2,4,0][mode]}
