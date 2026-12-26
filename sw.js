@@ -1,5 +1,5 @@
 // Built beside index.html. Each release keeps its own complete, self-contained page.
-const version='7d130c343c941c9b9336'
+const version='feb8e74269a4e0cd9421'
 const root=self.registration.scope
 const prefix='lax-pax:'+new URL(root).pathname+':'
 const cacheName=prefix+version
@@ -18,7 +18,7 @@ async function storeRelease(){
   const body=await response.blob()
   const header=await body.slice(0,512).text()
   const tail=await body.slice(-128).text()
-  if(body.size!==4821504||!header.includes('<meta name="lax-release" content="'+version+'">')||!tail.trimEnd().endsWith('</html>'))throw Error('Incomplete or mismatched release')
+  if(body.size!==4835847||!header.includes('<meta name="lax-release" content="'+version+'">')||!tail.trimEnd().endsWith('</html>'))throw Error('Incomplete or mismatched release')
   const headers=new Headers(response.headers)
   headers.delete('content-encoding')
   headers.delete('content-length')
