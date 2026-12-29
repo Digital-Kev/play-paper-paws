@@ -1,24 +1,24 @@
 // Built beside index.html. Each release keeps its own complete, self-contained page.
-const version='eb6e36ee14e3aa10c603'
+const version='4b5876a292c26c5fafa6'
 const root=self.registration.scope
 const prefix='lax-pax:'+new URL(root).pathname+':'
 const cacheName=prefix+version
 const entry=new URL('index.html',root).href
 
 let downloading
-function download(){
-  downloading??=storeRelease().finally(()=>{downloading=null})
+function download(response){
+  downloading??=storeRelease(response).finally(()=>{downloading=null})
   return downloading
 }
-async function storeRelease(){
-  const response=await fetch(entry+'?build='+version,{cache:'no-store'})
+async function storeRelease(response){
+  response??=await fetch(entry+'?build='+version,{cache:'no-store'})
   if(!response.ok||response.redirected||!response.headers.get('content-type')?.includes('text/html'))throw Error('Missing game')
   // Read only the header and trailer as text. The browser can spool the
   // decoded bundle to disk without holding another full string in JS.
   const body=await response.blob()
   const header=await body.slice(0,512).text()
   const tail=await body.slice(-128).text()
-  if(body.size!==11909595||!header.includes('<meta name="lax-release" content="'+version+'">')||!tail.trimEnd().endsWith('</html>'))throw Error('Incomplete or mismatched release')
+  if(body.size!==11921298||!header.includes('<meta name="lax-release" content="'+version+'">')||!tail.trimEnd().endsWith('</html>'))throw Error('Incomplete or mismatched release')
   const headers=new Headers(response.headers)
   headers.delete('content-encoding')
   headers.delete('content-length')
@@ -46,8 +46,15 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const saved=await caches.match(root,{cacheName}).catch(()=>null)
     if(saved)return saved
-    try{return await fetch(request)}catch{
-      return new Response('<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lax Pax</title><body style="background:#fff8eb;color:#174d75;font:18px/1.5 system-ui;padding:8vw"><h1>Lax Pax</h1><p>Your offline copy is missing. Reconnect and try again. Keep site data so your browser can reopen any saved progress.</p><button style="font:inherit;padding:12px 24px" onclick="location.reload()">Try again</button>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})
+    try{
+      const response=await fetch(request)
+      if(!response.ok)throw Error('Game unavailable')
+      // When a phone evicts the offline copy, repair it with this navigation
+      // instead of downloading the entire narrated game a second time.
+      if(!downloading)event.waitUntil(download(response.clone()).catch(()=>{}))
+      return response
+    }catch{
+      return new Response('<meta name="viewport" content="width=device-width,initial-scale=1"><title>Lax Pax</title><body style="background:#fff8eb;color:#174d75;font:18px/1.5 system-ui;padding:8vw"><h1>Lax Pax</h1><p>Your offline copy is missing. Reconnect and try again. Keep site data so your browser can reopen any saved progress.</p><button style="font:inherit;padding:12px 24px" onclick="location.reload()">Try again</button><script>addEventListener("online",()=>setTimeout(()=>location.reload(),2000),{once:true})</script>',{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})
     }
   })())
 })
